@@ -13,9 +13,9 @@ from oj_io import prepare_case, compare_output
 CYCLES = re.compile(r"^CPU2026 cycles=(\d+)$", re.MULTILINE)
 
 
-def cases_of(root, kind, case):
-    if case:
-        return [root / case]
+def cases_of(root, kind, cases):
+    if cases:
+        return [root / case for case in cases]
     return sorted(path for path in root.glob(f"{kind}_*") if path.is_dir())
 
 
@@ -80,7 +80,7 @@ def main():
                                  if (Path(__file__).resolve().parent / "testcases").is_dir()
                                  else Path(__file__).resolve().parents[1] / "testcases"))
     parser.add_argument("--kind", choices=("correctness", "perf"), default="correctness")
-    parser.add_argument("--case")
+    parser.add_argument("--case", action="append", help="testcase name; repeat to select multiple cases")
     parser.add_argument("--max-cycles", type=int, default=1_000_000)
     parser.add_argument("--latency", type=int, default=10)
     parser.add_argument("--sim", type=Path, help="prebuilt simulator executable")
@@ -88,8 +88,9 @@ def main():
     cases = cases_of(args.testcases, args.kind, args.case)
     if not cases:
         parser.error(f"no {args.kind}_* testcases in {args.testcases}")
-    if not all(case.is_dir() for case in cases):
-        parser.error(f"testcase does not exist: {cases[0]}")
+    missing = next((case for case in cases if not case.is_dir()), None)
+    if missing is not None:
+        parser.error(f"testcase does not exist: {missing}")
     if args.kind == "perf":
         return performance(args.build, cases, args.max_cycles, args.latency, args.sim)
     return correctness(args.build, cases, args.max_cycles, args.latency, args.sim)

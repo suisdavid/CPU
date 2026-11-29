@@ -61,7 +61,7 @@ sta -version
 scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.Generate
 ```
 
-构建并运行六个官方性能用例：
+构建并运行 `config.mk` 中 `PERF_CASES` 指定的 17 个本地 benchmark：
 
 ```bash
 make build APPIMAGE= VERILATOR=verilator BUILD=build/local JOBS=2
@@ -69,15 +69,43 @@ make perf APPIMAGE= SIM=build/local/sim MAX_CYCLES=100000000 LATENCY=10 \
   | tee build/local/ipc.txt
 ```
 
-`SIM=` 复用刚刚构建的仿真器。终端列出每项 instructions、cycles、IPC，最后一行是 `GEOMEAN`；文本保存在 `build/local/ipc.txt`。历史实测为 **0.302530302**，终端四位小数显示 **0.3025**。六个性能用例均在默认 100 万周期内完成；`pi` 不属于性能集合。
+默认集合来自 `CPU-Simulator` 的 19 个测试点，**只排除 `pi` 和 `qsort`**。`add_to_100` 与另外 16 个程序的目录名如下；此外的六个 `perf_*` 用例不属于这个默认集合：
 
-只运行一个用例：
-
-```bash
-make perf APPIMAGE= SIM=build/local/sim Case=perf_qsort MAX_CYCLES=100000000 LATENCY=10
+```text
+correctness_add_to_100
+correctness_array_test1
+correctness_array_test2
+correctness_basicopt1
+correctness_bulgarian
+correctness_expr
+correctness_gcd
+correctness_hanoi
+correctness_lvalue2
+correctness_magic
+correctness_manyarguments
+correctness_multiarray
+correctness_naive
+correctness_queens
+correctness_statement_test
+correctness_superloop
+correctness_tak
 ```
 
-可选的正确性检查：
+`SIM=` 复用刚刚构建的仿真器。终端列出 17 项的 instructions、cycles、IPC，最后一行是这 17 项的 `GEOMEAN`；文本保存在 `build/local/ipc.txt`。旧的六项 `perf_*` 几何平均值不适用于此集合，最新结果以本次实际运行为准。`tak` 超过默认 100 万周期，因此命令显式使用 `MAX_CYCLES=100000000`。
+
+只运行集合中的一个用例：
+
+```bash
+make perf APPIMAGE= SIM=build/local/sim Case=correctness_hanoi MAX_CYCLES=100000000 LATENCY=10
+```
+
+如需运行仓库原始的六个 `perf_*` 性能用例，可从命令行清空显式列表，恢复自动发现：
+
+```bash
+make perf APPIMAGE= SIM=build/local/sim PERF_CASES= MAX_CYCLES=100000000 LATENCY=10
+```
+
+可选的正确性检查不属于上述 benchmark，按既有验证范围排除 `pi`，但保留 `qsort`：
 
 ```bash
 scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.CommitterTests

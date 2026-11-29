@@ -24,6 +24,7 @@ FILELIST ?= verilog/filelist.f
 PROGRAM ?= program.bin
 EXPECTED ?=
 Case ?=
+PERF_CASES ?=
 JOBS ?= 4
 MAX_CYCLES ?= 1000000
 LATENCY ?= 10
@@ -47,7 +48,7 @@ help:
 	@echo 'make build [FILELIST=verilog/filelist.f BUILD=build JOBS=4]'
 	@echo 'make run PROGRAM=program.bin EXPECTED=186 [WAVE=trace.vcd] [LOG=run.log]'
 	@echo 'make test [Case=correctness_add_to_100] [SIM=/path/to/prebuilt/sim]'
-	@echo 'make perf [Case=perf_median] [SIM=/path/to/prebuilt/sim]'
+	@echo 'make perf [Case=correctness_hanoi] [SIM=/path/to/prebuilt/sim]'
 	@echo 'make synth [MODE=opt|diagnose CLOCK_PERIOD_NS=2.0 FILELIST=verilog/filelist.f]'
 	@echo '  Outputs: SYNTH_OUT/MODE/ (SYNTH_OUT defaults to build/synth)'
 	@echo 'make clean  (removes BUILD, SYNTH_OUT and code)'
@@ -77,7 +78,8 @@ test:
 perf:
 	"$(PYTHON)" "$(FRAMEWORK_DIR)/scripts/testcase.py" --kind perf --build "$(BUILD)" \
 		--testcases "$(TESTCASES)" --max-cycles $(MAX_CYCLES) --latency $(LATENCY) \
-		$(if $(SIM),--sim "$(SIM)",) $(if $(Case),--case "$(Case)",)
+		$(if $(SIM),--sim "$(SIM)",) \
+		$(if $(Case),--case "$(Case)",$(foreach case,$(PERF_CASES),--case "$(case)"))
 
 synth:
 	"$(PYTHON)" "$(FRAMEWORK_DIR)/scripts/synth.py" --filelist "$(FILELIST)" --out "$(SYNTH_OUT)" \

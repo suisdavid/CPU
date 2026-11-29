@@ -29,6 +29,27 @@ ASAP7_LIB ?=
 # For systems without FUSE, uncomment to extract AppImages at launch:
 # export APPIMAGE_EXTRACT_AND_RUN = 1
 
+# Local IPC benchmarks: exactly the 17 CPU-Simulator programs except pi/qsort.
+# Set PERF_CASES= on the command line to discover all perf_* cases instead.
+PERF_CASES ?= \
+	correctness_add_to_100 \
+	correctness_array_test1 \
+	correctness_array_test2 \
+	correctness_basicopt1 \
+	correctness_bulgarian \
+	correctness_expr \
+	correctness_gcd \
+	correctness_hanoi \
+	correctness_lvalue2 \
+	correctness_magic \
+	correctness_manyarguments \
+	correctness_multiarray \
+	correctness_naive \
+	correctness_queens \
+	correctness_statement_test \
+	correctness_superloop \
+	correctness_tak
+
 # Optional prebuilt simulator. When set, run/test/perf skip RTL compilation.
 # test/perf require the CPU2026-OJ stdin/stdout protocol; perf also requires
 # 'CPU2026 cycles=N' on stderr. run requires the framework's positional CLI.
