@@ -207,12 +207,40 @@ int main(int argc, char **argv) {
             if (!trace.isOpen()) throw std::runtime_error("cannot open waveform");
         }
         const bool predictor_stats = std::getenv("PREDICTOR_STATS") != nullptr;
+        const bool prefetch_debug = std::getenv("PREFETCH_DEBUG") != nullptr;
         uint64_t branches=0, mispredicts=0, taken=0, gshare_correct=0, local_correct=0;
         uint64_t gshare_selected=0, disagreements=0;
         auto tick = [&]() {
             top.clock = 0;
             memory.drive(top);
             top.eval();
+            if(prefetch_debug && memory.cycle>0 && memory.cycle<=140) {
+                const auto *r=top.rootp;
+                std::cerr << "RAS cycle=" << memory.cycle
+                          << " pc=" << std::hex << uint32_t(r->student_top__DOT__cpu__DOT__pc>>32)
+                          << "/" << uint32_t(r->student_top__DOT__cpu__DOT__pc)
+                          << " next=" << r->student_top__DOT__cpu__DOT__fetch_next_pc
+                          << " want=" << r->student_top__DOT__cpu__DOT__issuer__DOT__nex_want << std::dec
+                          << " num=" << r->student_top__DOT__cpu__DOT__fetch_group_num
+                          << " active=" << unsigned(r->student_top__DOT__cpu__DOT__fetch_active)
+                          << " done=" << unsigned(r->student_top__DOT__cpu__DOT__fetch_done)
+                          << " hit=" << unsigned(r->student_top__DOT__cpu__DOT__Icache_3__DOT__io_out_hit)
+                          << unsigned(r->student_top__DOT__cpu__DOT__Icache_2__DOT__io_out_hit)
+                          << unsigned(r->student_top__DOT__cpu__DOT__Icache_1__DOT__io_out_hit)
+                          << unsigned(r->student_top__DOT__cpu__DOT__Icache_0__DOT__io_out_hit)
+                          << " complete=" << unsigned(r->student_top__DOT__cpu__DOT__fetch_complete)
+                          << " space=" << unsigned(r->student_top__DOT__cpu__DOT__fetch_space)
+                          << " ras=" << unsigned(r->student_top__DOT__cpu__DOT__ras_use)
+                          << " frozen=" << unsigned(r->student_top__DOT__cpu__DOT__issuer__DOT__frozen)
+                          << " ilr=" << unsigned(r->student_top__DOT__cpu__DOT__issuer__DOT__l)
+                          << "/" << unsigned(r->student_top__DOT__cpu__DOT__issuer__DOT__r)
+                          << " sp=" << unsigned(r->student_top__DOT__cpu__DOT__predictor__DOT__spec_sp)
+                          << " csp=" << unsigned(r->student_top__DOT__cpu__DOT__predictor__DOT__committed_sp)
+                          << " target=" << std::hex << r->student_top__DOT__cpu__DOT__predictor__DOT__io_ras_pred_target << std::dec
+                          << " commit=" << unsigned(r->student_top__DOT__cpu__DOT__committer__DOT__io_out_control_valid)
+                          << " clr=" << unsigned(r->student_top__DOT__cpu__DOT__committer__DOT__l)
+                          << "/" << unsigned(r->student_top__DOT__cpu__DOT__committer__DOT__r) << '\n';
+            }
             uint32_t predictor_res=0;
             if(predictor_stats && predictorUpdate(top.rootp,predictor_res,0)) {
                 const uint32_t res=predictor_res;

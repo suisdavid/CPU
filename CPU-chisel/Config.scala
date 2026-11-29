@@ -41,6 +41,8 @@ object CPUConfig {
   val KSIZE: Int = (1<<(PBIT+KBIT))
   val BTB_SETS: Int = 64
   require(BTB_SETS >= 2 && isPow2(BTB_SETS))
+  val RAS_DEPTH: Int = 8
+  require(RAS_DEPTH >= 1 && isPow2(RAS_DEPTH))
 
   //for Cache
   val setSIZE: Int = 256

@@ -51,6 +51,9 @@ class Committer extends Module{
     val out_predictor_valid = Output(Bool())
     val out_predictor_addr = Output(UInt(32.W))
     val out_predictor_res = Output(UInt(32.W))
+    val out_control_valid = Output(Vec(issueWidth,Bool()))
+    val out_control_return = Output(Vec(issueWidth,Bool()))
+    val out_control_link = Output(Vec(issueWidth,UInt(32.W)))
   })
   val l = RegInit(0.U(4.W))
   val r = RegInit(0.U(4.W))
@@ -60,6 +63,11 @@ class Committer extends Module{
   init.dest := 0.S
   init.value := 0.U
   init.type_ := 0.S
+  init.control := 0.U
+  init.predicted_target := 0.U
+  init.control_target := 0.U
+  init.link_dest := 0.S
+  init.ras := false.B
   init.ready  := false.B
   val robs = RegInit(VecInit(Seq.fill(ROBWidth)(init)))
   io.out_l:=l
@@ -82,6 +90,9 @@ class Committer extends Module{
   io.out_newaddr:=0.U
   io.out_predictor_addr:=0.U
   io.out_predictor_res:=0.U
+  io.out_control_valid.foreach(_:=false.B)
+  io.out_control_return.foreach(_:=false.B)
+  io.out_control_link.foreach(_:=0.U)
   val waiting=RegInit(false.B)
   val retired=WireInit(VecInit(Seq.fill(issueWidth)(false.B)))
   val proceed=Wire(Vec(issueWidth+1,Bool()))
@@ -130,6 +141,7 @@ class Committer extends Module{
             val rb = Wire(new ROB)
             rb:=robs(index)
             if(i==0){when(waiting){rb:=cur_rb}}
+            val ras_mismatch=rb.ras && rb.control_target=/=rb.predicted_target
             when (rb.type_ > 0.S)//store
             {
                 // Keep the existing single store transaction. Even on ACK,
@@ -156,18 +168,40 @@ class Committer extends Module{
                 }
             }.elsewhen(!branch_used(i))//one predictor update port
             {
-                retired(i):=true.B
-                branch_used(i+1):=true.B
-                proceed(i+1):= !rb.value(0)
-                when (rb.value(0)===1.U)
-                {        
+                when(rb.ras){
+                  retired(i):=true.B
+                  branch_used(i+1):=true.B
+                  proceed(i+1):= !ras_mismatch
+                  when(ras_mismatch){
                     io.out_flush:=true.B
                     io.out_flushval:=rb.id
-                    io.out_newaddr:=rb.dest.asUInt                 
+                    io.out_newaddr:=rb.control_target
+                  }
+                  when(rb.link_dest=/=0.S){
+                    io.out_reg_valid(i):=true.B
+                    io.out_reg_id(i):=rb.link_dest.asUInt
+                    io.out_reg_val(i):=rb.value
+                    io.out_reg_prod(i):=rb.id
+                  }
+                }.otherwise{
+                  retired(i):=true.B
+                  branch_used(i+1):=true.B
+                  proceed(i+1):= !rb.value(0)
+                  when (rb.value(0)===1.U)
+                  {
+                    io.out_flush:=true.B
+                    io.out_flushval:=rb.id
+                    io.out_newaddr:=rb.dest.asUInt
+                  }
+                  io.out_predictor_valid := true.B
+                  io.out_predictor_addr := ~(rb.type_.asUInt)
+                  io.out_predictor_res :=  rb.value
                 }
-                io.out_predictor_valid := true.B
-                io.out_predictor_addr := ~(rb.type_.asUInt)
-                io.out_predictor_res :=  rb.value
+            }
+            when(retired(i) && rb.control=/=0.U && !ras_mismatch){
+              io.out_control_valid(i):=true.B
+              io.out_control_return(i):=rb.control===2.U
+              io.out_control_link(i):=rb.value
             }
         }
         when(retired(i)){robs(index).ready:=false.B}

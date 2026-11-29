@@ -19,5 +19,10 @@ class ROB extends Bundle{
     val value = UInt(32.W)
     val dest = SInt(32.W)
     val type_ = SInt(32.W)//if store memory: type=1/2/4; if branch: type<0 ;otherwise type=0
+    val control = UInt(2.W) // 0: other, 1: call, 2: return
+    val predicted_target = UInt(32.W)
+    val control_target = UInt(32.W)
+    val link_dest = SInt(32.W)
+    val ras = Bool()
     val ready = Bool()
 }
