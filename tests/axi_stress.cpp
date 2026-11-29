@@ -1,16 +1,40 @@
 // Independent AXI4-Lite slave: separate AW/W stalls, delayed held responses,
 // and stability checks on every stalled master channel. Uses the OJ input format.
 #include "Vstudent_top.h"
+#include "Vstudent_top___024root.h"
 #include "verilated.h"
 #include <cstdint>
 #include <cstdlib>
 #include <deque>
+#include <iomanip>
 #include <iostream>
 #include <random>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
+
+template <typename Root>
+auto predictorUpdate(Root* root, uint32_t& res, int)
+    -> decltype(root->student_top__DOT__cpu__DOT__committer__DOT__io_out_predictor_valid,
+                root->student_top__DOT__cpu__DOT__committer__DOT__io_out_predictor_res, bool()) {
+    if (!root->student_top__DOT__cpu__DOT__committer__DOT__io_out_predictor_valid) return false;
+    res = root->student_top__DOT__cpu__DOT__committer__DOT__io_out_predictor_res;
+    return true;
+}
+template <typename Root>
+auto predictorUpdate(Root* root, uint32_t& res, long)
+    -> decltype(root->student_top__DOT__cpu__DOT___committer_io_out_predictor_valid,
+                root->student_top__DOT__cpu__DOT___committer_io_out_predictor_res, bool()) {
+    if (!root->student_top__DOT__cpu__DOT___committer_io_out_predictor_valid) return false;
+    res = root->student_top__DOT__cpu__DOT___committer_io_out_predictor_res;
+    return true;
+}
+template <typename Root>
+bool predictorUpdate(Root*, uint32_t& res, ...) {
+    res = 0;
+    return false;
+}
 
 static void require(bool condition, const char* message) {
   if (!condition) throw std::runtime_error(message);
@@ -50,8 +74,11 @@ int main(int argc, char** argv) {
     uint32_t write_addr=0, write_data=0; unsigned write_mask=0;
     uint64_t write_due=0;
     bool exit_pending=false; uint32_t exit_value=0;
-    uint64_t separated=0, instruction_during_data=0;
-    size_t max_reads=0;
+    uint64_t separated=0, instruction_during_data=0, data_during_data=0;
+    size_t max_reads=0, max_data_reads=0;
+    const bool predictor_stats = std::getenv("PREDICTOR_STATS") != nullptr;
+    uint64_t branches=0, mispredicts=0, taken=0, gshare_correct=0, local_correct=0;
+    uint64_t gshare_selected=0, disagreements=0;
     for(uint64_t cycle=0;cycle<max_cycles;++cycle) {
       // Long, independent backpressure; neither ready depends on valid.
       d.arready = reads.size() < read_depth && random()%4 == 0;
@@ -62,6 +89,19 @@ int main(int argc, char** argv) {
       // Capture each word once; hold both RVALID and RDATA until its handshake.
       d.rdata = reads.empty() ? 0 : reads.front().data;
       d.clock=0; d.eval();
+      uint32_t predictor_res=0;
+      if(predictor_stats && predictorUpdate(d.rootp,predictor_res,0)) {
+        const uint32_t res=predictor_res;
+        const bool mispredict=res&1, predicted=(res>>1)&1;
+        const bool used_gshare=(res>>2)&1, disagree=(res>>3)&1;
+        const bool actual=predicted!=mispredict;
+        const bool gshare_prediction=predicted!=(!used_gshare && disagree);
+        const bool local_prediction=predicted!=(used_gshare && disagree);
+        ++branches; mispredicts+=mispredict; taken+=actual;
+        gshare_correct+=gshare_prediction==actual;
+        local_correct+=local_prediction==actual;
+        gshare_selected+=used_gshare; disagreements+=disagree;
+      }
       require(!ar_wait || (d.arvalid && d.araddr==old_ar), "AR changed while stalled");
       require(!aw_wait || (d.awvalid && d.awaddr==old_aw), "AW changed while stalled");
       require(!w_wait || (d.wvalid && d.wdata==old_wdata && d.wstrb==old_mask), "W changed while stalled");
@@ -76,12 +116,18 @@ int main(int argc, char** argv) {
       if(ar) {
         require(reads.size() < read_depth && !(d.araddr&3) && d.araddr<0x10000000, "invalid AR");
         // Regression programs place code below 1 MiB and data at/above 1 MiB.
-        if(d.araddr < 0x100000)
+        if(d.araddr < 0x100000) {
           for(const auto& old : reads) if(old.addr >= 0x100000) { ++instruction_during_data; break; }
+        } else {
+          for(const auto& old : reads) if(old.addr >= 0x100000) { ++data_during_data; break; }
+        }
         uint32_t data=0;
         for(int j=0;j<4;++j) data |= uint32_t(mem[d.araddr+j]) << (8*j);
         reads.push_back({d.araddr, data, cycle+latency+1+random()%19});
         if(reads.size() > max_reads) max_reads = reads.size();
+        size_t data_reads=0;
+        for(const auto& read : reads) if(read.addr >= 0x100000) ++data_reads;
+        if(data_reads > max_data_reads) max_data_reads = data_reads;
       }
       if(aw) { require(!have_aw, "duplicate AW"); have_aw=true; write_addr=d.awaddr; }
       if(w) { require(!have_w, "duplicate W"); have_w=true; write_data=d.wdata; write_mask=d.wstrb; }
@@ -101,7 +147,22 @@ int main(int argc, char** argv) {
         std::cout << exit_value << '\n';
         std::cerr << "CPU2026 cycles=" << cycle+1 << "\nAXI separated_handshakes=" << separated << '\n';
         std::cerr << "AXI max_outstanding_reads=" << max_reads
-                  << " instruction_during_data=" << instruction_during_data << '\n';
+                  << " max_outstanding_data=" << max_data_reads
+                  << " instruction_during_data=" << instruction_during_data
+                  << " data_during_data=" << data_during_data << '\n';
+        if(predictor_stats) {
+          const auto percent=[&](uint64_t value) {
+            return branches ? 100.0*value/branches : 0.0;
+          };
+          std::cerr << std::fixed << std::setprecision(2)
+                    << "PREDICTOR branches=" << branches << " mispredicts=" << mispredicts
+                    << " accuracy=" << percent(branches-mispredicts) << "%"
+                    << " taken=" << percent(taken) << "%\n"
+                    << "PREDICTOR local_accuracy=" << percent(local_correct)
+                    << "% gshare_accuracy=" << percent(gshare_correct)
+                    << "% gshare_selected=" << percent(gshare_selected)
+                    << "% disagreements=" << percent(disagreements) << "%\n";
+        }
         d.final(); return 0;
       }
     }

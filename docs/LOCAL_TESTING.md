@@ -61,7 +61,7 @@ sta -version
 scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.Generate
 ```
 
-构建并运行 `config.mk` 中 `PERF_CASES` 指定的 17 个本地 benchmark：
+构建并运行官方六个性能用例：
 
 ```bash
 make build APPIMAGE= VERILATOR=verilator BUILD=build/local JOBS=2
@@ -69,41 +69,38 @@ make perf APPIMAGE= SIM=build/local/sim MAX_CYCLES=100000000 LATENCY=10 \
   | tee build/local/ipc.txt
 ```
 
-默认集合来自 `CPU-Simulator` 的 19 个测试点，**只排除 `pi` 和 `qsort`**。`add_to_100` 与另外 16 个程序的目录名如下；此外的六个 `perf_*` 用例不属于这个默认集合：
+默认集合由 `testcases/perf_*` 自动发现，包含且仅包含 `perf_median`、`perf_multiply`、`perf_qsort`、`perf_rsort`、`perf_towers` 和 `perf_vvadd`。`config.mk` 不再配置 correctness 程序作为默认 IPC benchmark。
 
-```text
-correctness_add_to_100
-correctness_array_test1
-correctness_array_test2
-correctness_basicopt1
-correctness_bulgarian
-correctness_expr
-correctness_gcd
-correctness_hanoi
-correctness_lvalue2
-correctness_magic
-correctness_manyarguments
-correctness_multiarray
-correctness_naive
-correctness_queens
-correctness_statement_test
-correctness_superloop
-correctness_tak
-```
+`SIM=` 复用刚刚构建的仿真器。终端列出六项的 instructions、cycles、IPC，最后一行是这六项的 `GEOMEAN`；文本保存在 `build/local/ipc.txt`。当前256 sets/4-way、BTB与store/load replay合并版本在 `LATENCY=10` 下实测 GEOMEAN 为 **0.5610**，六项均少于默认 100 万周期；命令保留更高的周期上限以兼容后续修改。
 
-`SIM=` 复用刚刚构建的仿真器。终端列出 17 项的 instructions、cycles、IPC，最后一行是这 17 项的 `GEOMEAN`；文本保存在 `build/local/ipc.txt`。旧的六项 `perf_*` 几何平均值不适用于此集合，最新结果以本次实际运行为准。`tak` 超过默认 100 万周期，因此命令显式使用 `MAX_CYCLES=100000000`。
-
-只运行集合中的一个用例：
+只运行一个官方性能用例：
 
 ```bash
-make perf APPIMAGE= SIM=build/local/sim Case=correctness_hanoi MAX_CYCLES=100000000 LATENCY=10
+make perf APPIMAGE= SIM=build/local/sim Case=perf_qsort MAX_CYCLES=100000000 LATENCY=10
 ```
 
-如需运行仓库原始的六个 `perf_*` 性能用例，可从命令行清空显式列表，恢复自动发现：
+### 条件分支方向预测准确率
+
+正常仿真器支持可选的 `PREDICTOR_STATS=1` 统计。下面命令使用相同官方六项和 `LATENCY=10`，检查退出答案并打印每项的已提交条件分支数、误预测数、taken 比例、local/gshare 准确率及 chooser 数据：
 
 ```bash
-make perf APPIMAGE= SIM=build/local/sim PERF_CASES= MAX_CYCLES=100000000 LATENCY=10
+PREDICTOR_STATS=1 python3 - <<'PY'
+import os, subprocess, sys
+from pathlib import Path
+sys.path.insert(0, str(Path('scripts').resolve()))
+from oj_io import prepare_case, compare_output
+sim = Path('build/local/sim').resolve()
+for case in sorted(Path('testcases').glob('perf_*')):
+    data, answer = prepare_case(case, 100000000, 10)
+    run = subprocess.run([str(sim)], input=data, text=True,
+                         capture_output=True, env=os.environ)
+    assert run.returncode == 0 and compare_output(run.stdout, answer) is None
+    print(case.name)
+    print('\n'.join(x for x in run.stderr.splitlines() if x.startswith('PREDICTOR')))
+PY
 ```
+
+这些统计只覆盖已提交的**条件分支方向**，不包括 JAL/JALR 目标预测，也不直接表示 BTB 命中率。BTB 前后总方向准确率为 79.80% 与 79.83%；`qsort` 当前为 71.46%，`towers` 为 65.13%。因此 BTB 的 IPC 收益来自 fetch 目标重定向，而不是方向表准确率提高。
 
 可选的正确性检查不属于上述 benchmark，按既有验证范围排除 `pi`，但保留 `qsort`：
 
@@ -120,6 +117,24 @@ done
 正确性用例 `qsort`、`tak` 的历史周期数为 2,629,393 和 1,884,271，因此需要提高周期上限。
 
 ## 3. 课程默认综合：面积和时序
+
+### 有边界的 FakeRAM 估算（本次使用）
+
+本次使用 Docker `cpu2026-local`：Yosys 0.63 (`70a11c6bf`)、sv2v 0.0.13、Verilator 5.020、OpenSTA 3.1.0、Python 3.12.3。当前容器可用内存约 7.2 GiB，低于历史默认扁平化综合被杀的环境，**不能保证全设计综合在20分钟内完成，因此本次没有启动全量 Yosys/ABC 综合**。
+
+可以只生成 RTL、elaboration 和 RAM 清单；这些步骤本次耗时约139秒：
+
+```bash
+scala-cli run CPU-chisel tests/GenerateArea.scala --server=false --jvm system \
+  -M cpu2026.GenerateArea -- build/area-current-input
+timeout 240 python3 tests/measure_area.py --mode hierarchy --prepare-only \
+  --filelist build/area-current-input/filelist.f --out build/area-current \
+  --yosys yosys --abc yosys-abc --sv2v sv2v --asap7-lib /opt/asap7/lib
+```
+
+准备结果位于 `build/area-current/hierarchy/`，其中 `elaborated.json` 用于核对实际 SRAM 实例，`ram/manifest.json` 包含 FakeRAM 模型。当前256 sets/4-way配置的SRAM估算为 **11,265.52 µm²**。该数值不包含标准单元逻辑，不能当作CPU总面积；完整面积和频率仍需在内存充足且能证明20分钟内完成的平台上执行后续综合。
+
+### 课程默认综合
 
 不能直接把当前包含聚合类型的提交 RTL 交给 Yosys 前端。先从同一 Chisel 源码生成无聚合 RTL，再用 sv2v 规范化语法，不修改 CPU 配置和架构：
 

@@ -345,13 +345,14 @@ class Issuer extends Module{
                                     }
                                 }
                                 rs.dest:=predictor_buffer(ringIndex(startingPoint,i.U))(0).asUInt.zext
+                                val btb_applied=predictor_buffer(ringIndex(startingPoint,i.U))(31)
                                 executer_type:=(ALU_NUM+1).U//bru
                                 rob.id:=clk+i.U
                                 rob.dest:=Mux(rs.dest=/=0.S,id_buffer(ringIndex(startingPoint,i.U))+4.U,(id_buffer(ringIndex(startingPoint,i.U)).asSInt+rd(12, 0).asSInt).asUInt).asSInt
                                 rob.type_ := (~id_buffer(ringIndex(startingPoint,i.U))).asSInt
                                 rob.value:=predictor_buffer(ringIndex(startingPoint,i.U))
                                 out_pc_val(i+1):=Mux(rs.dest=/=0.S,(out_pc_val(i).asSInt+rd(12,0).asSInt).asUInt,out_pc_val(i)+4.U)
-                                halt := Mux(rs.dest =/= 0.S, 2.U, 0.U)// if doesn't jump by prediction, no need to halt
+                                halt := Mux(rs.dest =/= 0.S && !btb_applied, 2.U, 0.U)
                             }
                         }
                         is(OP_TYPE.OP_JAL){
@@ -366,7 +367,8 @@ class Issuer extends Module{
                                 rob.id:=clk+i.U
                                 rob.dest:=rd.asSInt
                                 out_pc_val(i+1):=(out_pc_val(i).asSInt+r1(20,0).asSInt).asUInt
-                                halt:=2.U
+                                val btb_applied=predictor_buffer(ringIndex(startingPoint,i.U))(31)
+                                halt:=Mux(btb_applied,0.U,2.U)
                             }
                         }
                         is(OP_TYPE.OP_JALR){

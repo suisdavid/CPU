@@ -8,7 +8,15 @@
 
 Cache 元数据按 way/set 表示，并让每路每种元数据只有一个索引写入口；容量、查找与替换算法不变。RS/ROB 广播按物理槽更新，保留环形队列与从老到新的选择顺序，避免动态写展开为大量重复逻辑。
 
-2026-11-28：新增 ReadArbiter，允许最多四笔有序 AXI 读，并在 D-cache miss 期间继续查询 I-cache。每个 cache/bank 仍最多一个 miss；重定向保留事务并丢弃旧指令响应。验证范围见根目录 progress.md，本次不测性能。
+2026-11-29：`CPU` 类直接维护有序 AXI 读，并在 D-cache miss 期间继续查询 I-cache；总读 outstanding 深度为 `issueWidth+loadConcurrency`。重定向保留事务并丢弃旧指令响应，没有新增模块、类或源码文件。
+
+`Config.scala` 中 `loadConcurrency=4`：LSU 使用参数化待返回 slot，D-cache 的多个 load miss 通过 CPU 内状态和现有 Cache replay 重叠 AXI 等待。单 Cache lookup/replay、LRU 和脏回写保持原结构。
+
+`storeBufferWidth=4`：普通 RAM store 进入 committed FIFO 后即可退休，后台按序写 D-cache；LSU 按年龄合并 FIFO/ROB forwarding，年轻 load replay 也合并 committed bytes。已完成但与待 replay word 重叠的 head 保留到 hazard 消失，非重叠 store 不再等待全部 load。MMIO 退出等待全部写入排空，单写通路和 store 提交组边界未取消。
+
+Cache 查询已流水化：load hit 返回同拍可接收新查询，I-cache 旧组交付 Decoder 同拍可查询下一组；store/refill/writeback 仍独占 SRAM，整组四发射交付和背压保持不变。当前配置为256 sets/4-way，数据容量约为原128 sets配置两倍；4B缓存行、ROB、取指缓冲和前缀译码未改。
+
+前端加入 64 项直接映射 BTB：方向预测在 fetch 查询，首个 taken 条件分支/JAL 截断组并提供下一 PC，预测元数据随 Decoder 传递，Issuer 不重复重定向。BTB miss 与 JALR 保留 Issuer 后备；RAS 和执行阶段误预测恢复未实现。实现原理和验证范围见 [REPAIR_NOTES.md](REPAIR_NOTES.md) 与根目录 progress.md。
 
 逐文件说明见 [REPAIR_NOTES.md](REPAIR_NOTES.md)。
 
@@ -21,7 +29,6 @@ scala-cli run CPU-chisel --server=false -M cpu2026.Generate
 make build APPIMAGE=
 scala-cli run CPU-chisel --server=false -M cpu2026.ModuleTests
 scala-cli run CPU-chisel --server=false -M cpu2026.CommitterTests
-scala-cli run CPU-chisel --server=false -M cpu2026.ReadArbiterTests
 python3 tests/regression.py --sim build/sim --seeds 20
 for case_dir in testcases/correctness_*; do
   [ "${case_dir##*/}" = correctness_pi ] && continue

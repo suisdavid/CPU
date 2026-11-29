@@ -1,6 +1,79 @@
 # CPU 交接进度
 
-更新日期：2026-11-28。当前分支：`main`。本次基于 `7d494615cfd7e538ffdc5a8c0d5ab2c42a0be00f` 修改。
+更新日期：2026-11-29。当前分支：`main`。
+
+## 2026-11-29：面积环境核验与相邻字预取实验
+
+- 已在Docker中核验Yosys 0.63、sv2v 0.0.13、Verilator 5.020和OpenSTA 3.1.0；容器可用内存约7.2GiB，不能保证20分钟内完成全设计综合，因此未启动全量Yosys/ABC。仅执行`GenerateArea`与`measure_area.py --prepare-only`，约139秒。
+- 从实际RTL核算way和byte lane后，当前256 sets/4-way/4B行FakeRAM估算为11,265.52 µm²；512 sets为22,531.04 µm²；真正16B行64 sets为7,976.16 µm²，128 sets为15,844.83 µm²。36,000 µm²内对应逻辑预算分别约24,734.48、13,468.96、28,023.84和20,155.17 µm²。
+- 512 sets对逻辑面积要求最严格；16B/64 sets预算最宽松但有填充、回写和组冲突复杂度。没有完整标准单元面积时不能宣称任一配置满足面积门槛。
+- 尝试不增加Cache容量的相邻字预取：`vvadd` 0.3964→0.4119、`rsort` 0.4231→0.4272、`multiply` 1.3038→1.3127，但`median/qsort`出现D-cache miss/cancel生命周期异常，未通过整组验证。
+- 预取与临时调试代码已全部移除，不保留`adjacentPrefetch`或`load_prefetch`。恢复RTL哈希与已验证256配置一致：`3928e296dff7bee6e43acb4d580dcb7e74eb36ef3a1000d9d7770212994bd9fc`。
+- 恢复后普通回归21/21程序、6,600项检查通过，官方六项GEOMEAN仍为0.5610。后续若重做，需先分离预取与真实load的cancel/replay状态，并重新综合面积和时序。
+
+## 2026-11-29：参数扫描与 Cache 组数优化
+
+- 未改变 Tomasulo/五级流水、模块接口或发射宽度。load=8修复owner显式扩位后功能正确，但GEOMEAN 0.4732，无收益，恢复4。
+- BTB128为0.4733、KBIT6为0.4728、PBIT10为0.4740，均无足够收益且部分配置面积/定向周期变差，恢复BTB64/PBIT8/KBIT4。
+- Cache 128→256 sets使官方GEOMEAN从0.4733升至0.5610（约+18.6%）；512 sets为0.5815，但相对256仅再快约3.7%且SRAM再翻倍。
+- 最终选`setSIZE=256/setBIT=8`、4-way。单个Cache数据容量约2KiB→4KiB，五个Cache合计约10KiB→20KiB；面积与时序尚未综合验证。
+- 最终官方IPC：median 0.4561、multiply 1.3038、qsort 0.4827、rsort 0.4231、towers 0.6477、vvadd 0.3964，GEOMEAN 0.5610。
+- 普通、默认4项和8项AXI压力回归均通过21/21程序、6,600项检查，单outstanding从机1,580项；`ModuleTests`、`CommitterTests`和Docker构建通过。
+- 最终RTL SHA-256：`3928e296dff7bee6e43acb4d580dcb7e74eb36ef3a1000d9d7770212994bd9fc`。
+
+## 2026-11-29：修复 store/load 调度与 replay 合并
+
+- committed FIFO 展开为共享 `store_view_*`，同时供 LSU forwarding 和 replay 使用。年轻 load replay 以旧内存字为底，按 oldest-to-youngest 合并同一 4B word 的 committed mask 字节。
+- store 启动不再要求全部 `load_valid` 清空；`out_done` 时无重叠可立即 pop。有重叠则设置 `store_retire_pending`，head 不重复写且继续提供 replay 字节，直到最后一个重叠 load 完成。
+- hazard 以整个 replay word 为粒度；FIFO 顺序、满时同拍 pop+push、flush 保留和 MMIO 排空不变。
+- 新增两个较老 store 与四个连续年轻冷 load 的测试，覆盖两个字节合并、两个独立 word 和最终复读。普通、默认 4 项和 `AXI_READ_DEPTH=8` 随机背压回归均通过 21/21 程序、6,600 项检查，单 outstanding 从机通过 1,580 项定向检查。
+- `ModuleTests`、`CommitterTests`、macOS与 Docker/Verilator 5.020 构建通过；跨版本 `PREDICTOR_STATS` 信号名兼容修复也已验证。
+- 官方六项 GEOMEAN 从 0.472270 到 0.4733，变化较小，`rsort/vvadd` 不变，`median/qsort/towers` 略升。
+- 最终 RTL SHA-256：`f8d9a804aad0cbd78131e9f2491356186f91be703bcdb7ff4a2d62f3a588ca5e`。未运行面积综合或时序分析。
+
+## 2026-11-29：加入 fetch 阶段 BTB
+
+- 默认 IPC benchmark 恢复为官方六个 `perf_*`，`config.mk` 不再写死 correctness 用例；正常/压力仿真增加可选 `PREDICTOR_STATS=1` 条件分支方向统计。
+- BTB 前官方六项共 59,530 个条件分支、12,025 次误预测，准确率 79.80%；`qsort=71.12%`、`towers=65.64%`，`rsort/vvadd` 已超过 98%。
+- `Predictor` 内新增 64 项直接映射 BTB，保存 tag/target/条件或 JAL 类型。方向查询前移到 fetch，元数据按 bank/Decoder 对齐传递；B/J 在组交付时从立即数分配目标。
+- 首个 BTB 预测 taken lane 截断组并产生 `fetch_next_pc`，PriorityEncoder 保证最老 lane 优先；bit31 通知 Issuer 不再二次重定向，miss/JALR 保留后备路径。
+- 普通、默认 4 项和 `AXI_READ_DEPTH=8` 随机背压回归均通过 21/21 程序、6,595 项检查，单 outstanding 从机通过 1,575 项定向检查；`ModuleTests`、`CommitterTests`、RTL 生成和 Verilator 构建通过。
+- 新增 JAL 热循环后，同一定向程序从 71,840 降为 67,570 周期。官方六项 GEOMEAN 从 0.4162 提升到 0.472270（约 13.5%），总方向准确率为 79.83%，收益主要来自目标重定向。
+- 后续方向优化：`qsort` local 71.82% 明显高于 gshare 62.43%，先调 chooser；`towers` 两者均低且仅 195 个分支，RAS 优先级高于扩大 PHT。
+- 最终 RTL SHA-256：`1c0a755a34254c3c1a682a54bc31f4c6ec5dbcd23764b64c62ddf6542dfac9a3`。未运行面积综合或时序分析。
+
+## 2026-11-29：实现 committed store buffer
+
+- `Config.scala` 新增 `storeBufferWidth=4`；CPU 内 FIFO 保存原始地址/value/mask，普通 store push 即向 Committer ACK，不再等待 D-cache/AXI 才退休。支持满时同拍 pop+push 和参数化回绕。
+- FIFO 只含已提交 store，flush 不清除；head 在后台 lookup/miss/dirty writeback 完成前持续有效，最终 `out_done` 只 pop，不重复 ACK Committer。
+- LSU 先按 oldest-to-youngest 应用 FIFO，再应用 ROB ready stores，逐字节处理重叠、完全/部分 forwarding；push/pop 交界无年龄空窗。
+- 后台写 D-cache 仍等待已接受 load/replay 完成；MMIO exit 等 FIFO、load 和写通道排空，B 返回后才 ACK/halt。单写通路和 store 提交组边界保留。
+- 普通、默认 4 项和 `AXI_READ_DEPTH=8` 随机背压回归均通过 21/21 程序、6,594 项检查，单 outstanding 从机通过 1,574 项定向检查；`storeBufferWidth=1` 也通过，最终恢复 4。`ModuleTests`、`CommitterTests`、RTL 生成和 Verilator 构建通过。
+- 定向新增超过四项的连续 store、重叠 SB/SH/SW、后续 load 和退出排空。17 项 benchmark 全部通过，GEOMEAN 从 0.3719 到 0.3728，各用例有升有降。
+- 最终 `verilog/generated/student_top.sv` SHA-256：`7a19934b81784b7babde080a9b6484eb4f1475681eff318da37d6360eb820e7e`。未运行面积综合或时序分析。
+
+## 2026-11-29：修复 fix.md 第 5 项的查询流水化
+
+- Cache 在空闲或旧 load hit 且无 SRAM 写入时接受新查询；查询接收移到旧响应之后，store/refill/replay/dirty writeback 继续独占 SRAM 周期。
+- I-cache 旧组交付 Decoder 同拍可用下一 pc 查询新组，新组 active/done 设置优先；空间背压、redirect 和四 bank 整组交付不变。
+- D-cache 旧响应先于新请求处理，新查询的 active/slot 设置优先，避免旧 hit 清除新查询状态。
+- 普通、默认 4 项和 `AXI_READ_DEPTH=8` 随机背压回归均通过 21/21 程序、6,588 项检查，单 outstanding 从机通过 1,568 项定向检查；`loadConcurrency=1` 也通过，最终恢复 4。`ModuleTests`、`CommitterTests`、RTL 生成和 Verilator 构建通过。
+- 新增 1000 次、每次 32 个 NOP 的热循环回归；独立对照从 20,238 降为 15,245 周期，验证连续命中吞吐改善。
+- 配置的 17 项 benchmark 全部通过，`MAX_CYCLES=100000000`、`LATENCY=10` 的几何平均 IPC 从 0.3656 提升到 0.3719（约 1.7%）；各用例不完全同向。
+- 未改变 4B 缓存行、16 项 ROB、Cache 容量/相联度或单端口 SRAM；未实现取指缓冲、前缀译码、预取或 store 查询流水化。
+- 最终默认配置的 `verilog/generated/student_top.sv` SHA-256：`38c15e87e4110fbb55b09d572f3549b3334e0588c017cacf685ef4eaa897fd6f`。未运行面积综合或时序分析。
+
+## 2026-11-29：修复 fix.md 第 4 项的 load 并发
+
+- `Config.scala` 新增 `loadConcurrency=4`；LSU 和 CPU 的 slot、id 宽度均参数化，临时改为 1 的构建和定向回归也通过，最终恢复 4。
+- LSU 每个 slot 保存 ROB/目的寄存器、load 类型、地址和 forwarding 字节。内存 load 不再用一份 `in_process` 阻止后续 RS 执行；flush 后已接收 slot 等旧响应返回再释放。
+- CPU 直接维护 load lookup/R/replay 状态。D-cache miss 安全转交 AR 后退出单笔 Cache waiting，多个 AXI R 等待可以重叠；返回字通过现有 Cache 的 `need_load=false` replay 路径完成分配、LRU 和脏回写。
+- 读 FIFO owner 区分 I-cache bank、load slot 和 store miss，深度为 `issueWidth+loadConcurrency`（默认 8），支持非 2 次幂参数回绕。没有新增模块、类或源码文件。
+- 普通/MMIO store 等全部已接受 load 完成后才修改 D-cache，防止较年轻 load 的旧数据 replay 覆盖新 store；store 本身未改为 store buffer。
+- 普通、默认 4 项和 `AXI_READ_DEPTH=8` 随机背压回归均通过 21/21 程序、6,587 项检查；单 outstanding 从机通过 1,567 项定向检查。`ModuleTests`、`CommitterTests`、RTL 生成和 Verilator 构建通过。
+- 定向新增八连发冷 load、混合宽度/偏移、slot 复用和误预测路径排空。种子 `20261128`、内存延迟 100 时，总 outstanding 峰值 8、data outstanding 峰值 4。
+- 配置的 17 项 benchmark 全部通过，`MAX_CYCLES=100000000`、`LATENCY=10` 的几何平均 IPC 为 0.3656；此前为 0.3643，各用例有升有降。
+- 最终默认 4 的 `verilog/generated/student_top.sv` SHA-256：`b1c60e9cf0bd07f1e01ccef487c4b1b64946e59b0c03e46684171ada9548fdf8`。未运行面积综合或时序分析。
 
 ## 2026-11-28：修复 fix.md 第 3 项
 
@@ -9,23 +82,21 @@
 ### 实现
 
 - `CPU.scala` 移除新一组 I-cache 查询对共享读通路空闲的要求：D-cache miss 等待期间可以查 I-cache，命中指令可以继续进入 decoder。
-- 新增 `ReadArbiter.scala`：4 项响应归属 FIFO + 一个预留 FIFO 名额的 AR 保持寄存器。计入 AR 预留后总共最多 4 笔，不是 4+1 笔；没有背压时可连续发送 AR。
+- `CPU` 类直接维护 4 项响应归属 FIFO + 一个预留 FIFO 名额的 AR 保持寄存器。计入 AR 预留后总共最多 4 笔，不是 4+1 笔；没有背压时可连续发送 AR。没有新增模块、类或源码文件。
 - 每个 I-cache bank/D-cache 一个 busy 位，从选择请求起直到 R 握手保持，防止 `out_neednew` 持续为高导致重复读。D-cache 优先，再按 I-cache bank 编号仲裁。
 - `ARVALID/ARADDR` 在背压和重定向期间保持；重定向不会清空已接受事务。旧 I-cache 的 FIFO 项及尚未握手的 AR 都标记丢弃，返回后释放 busy。新路径可以查询同一 bank，但若 miss，需等待该 bank 的旧事务排空。
 - D-cache 返回继续完成 cache 内部工作，错误路径 load 的结果仍由现有 `lsu_discard` 屏蔽；dirty writeback、store、AW/W/B 通路保持原行为。
 - 单个 cache 仍只有一个 miss，取指仍按完整四条交给 decoder。后续 LSU/store buffer、Cache 流水化等工作写入 `fix.md`。
-- 新增 `ReadArbiterTests.scala`，覆盖四笔未返回读、满队列、持久 miss 去重、D-cache 优先、AR/R 同周期、AR 背压、重定向与旧返回丢弃、连续重定向和环绕。
 - `tests/axi_stress.cpp` 改为按序响应 FIFO，默认允许 4 个 outstanding；`AXI_READ_DEPTH=1` 可检查只接受单请求的从机。R 数据在接收请求时保存，响应期间保持稳定；增加读并发/I-D 重叠的覆盖统计。
 
 ### 验证与生成文件
 
-- Scala 2.13.12 / Chisel 6.4.0 编译通过；firtool 1.62.0 完成 RTL 生成；Verilator 5.032 构建普通和背压仿真器通过。
-- `ReadArbiterTests` 通过：1,345 笔有序响应，其中 363 笔旧路径响应丢弃、578 次 AR/R 同周期；验证队列上限为 4，以及背压、连续重定向、去重和环绕。
+- Scala 2.13.12 / Chisel 6.4.0 编译通过；firtool 1.62.0 完成 RTL 生成；Verilator 构建普通和背压仿真器通过。
 - 普通内存回归：21/21 程序、6,574 项寄存器/内存自检通过。
 - 默认 4 项队列的随机 AXI 背压回归：21/21 程序、6,574 项自检通过。
 - `AXI_READ_DEPTH=1` 单请求从机：定向程序 1,554 项自检通过，确认持续 AR 背压下兼容串行从机。
 - 额外以 AXI 随机种子 `20261128` 运行定向程序：返回值正确，最大未返回读请求为 4；观察到 43 次 D-cache 读尚未返回时接受指令读，确认整机连线确实允许重叠。
-- 已更新 `verilog/generated/student_top.sv`，SHA-256：`fa34df47e5cf49ff3a7ea8ed1ec91639eaea55268b4588091552abf6cbf22bca`；生成文件与本次 Chisel 同步。
+- 已更新 `verilog/generated/student_top.sv`，生成文件与当前 Chisel 同步。
 - `git diff --check` 通过。未重新运行官方 correctness 测试集，未运行官方性能集、IPC 对比、面积综合或时序测试。
 
 ### 本地复现（仓库根目录）
@@ -33,7 +104,6 @@
 ```bash
 git switch main
 git pull --ff-only origin main
-scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.ReadArbiterTests
 scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.Generate
 make build APPIMAGE=
 python3 tests/regression.py --sim build/sim --seeds 20

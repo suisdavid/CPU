@@ -1,15 +1,40 @@
 // Simulation-only RAM and AXI4-Lite slave. The DUT needs no debug ports.
 #include "Vstudent_top.h"
+#include "Vstudent_top___024root.h"
 #include "verilated.h"
 #include "verilated_vcd_c.h"
 #include <cstdint>
+#include <cstdlib>
 #include <deque>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
+
+template <typename Root>
+auto predictorUpdate(Root* root, uint32_t& res, int)
+    -> decltype(root->student_top__DOT__cpu__DOT__committer__DOT__io_out_predictor_valid,
+                root->student_top__DOT__cpu__DOT__committer__DOT__io_out_predictor_res, bool()) {
+    if (!root->student_top__DOT__cpu__DOT__committer__DOT__io_out_predictor_valid) return false;
+    res = root->student_top__DOT__cpu__DOT__committer__DOT__io_out_predictor_res;
+    return true;
+}
+template <typename Root>
+auto predictorUpdate(Root* root, uint32_t& res, long)
+    -> decltype(root->student_top__DOT__cpu__DOT___committer_io_out_predictor_valid,
+                root->student_top__DOT__cpu__DOT___committer_io_out_predictor_res, bool()) {
+    if (!root->student_top__DOT__cpu__DOT___committer_io_out_predictor_valid) return false;
+    res = root->student_top__DOT__cpu__DOT___committer_io_out_predictor_res;
+    return true;
+}
+template <typename Root>
+bool predictorUpdate(Root*, uint32_t& res, ...) {
+    res = 0;
+    return false;
+}
 
 constexpr uint32_t EXIT_ADDRESS = 0x80000000;
 constexpr size_t DEPTH = 16;
@@ -181,10 +206,26 @@ int main(int argc, char **argv) {
             trace.open(argv[5]);
             if (!trace.isOpen()) throw std::runtime_error("cannot open waveform");
         }
+        const bool predictor_stats = std::getenv("PREDICTOR_STATS") != nullptr;
+        uint64_t branches=0, mispredicts=0, taken=0, gshare_correct=0, local_correct=0;
+        uint64_t gshare_selected=0, disagreements=0;
         auto tick = [&]() {
             top.clock = 0;
             memory.drive(top);
             top.eval();
+            uint32_t predictor_res=0;
+            if(predictor_stats && predictorUpdate(top.rootp,predictor_res,0)) {
+                const uint32_t res=predictor_res;
+                const bool mispredict=res&1, predicted=(res>>1)&1;
+                const bool used_gshare=(res>>2)&1, disagree=(res>>3)&1;
+                const bool actual=predicted!=mispredict;
+                const bool gshare_prediction=predicted!=(!used_gshare && disagree);
+                const bool local_prediction=predicted!=(used_gshare && disagree);
+                ++branches; mispredicts+=mispredict; taken+=actual;
+                gshare_correct+=gshare_prediction==actual;
+                local_correct+=local_prediction==actual;
+                gshare_selected+=used_gshare; disagreements+=disagree;
+            }
             if (argc == 6) trace.dump(context.time());
             context.timeInc(1);
             memory.step(top, latency);
@@ -207,6 +248,19 @@ int main(int argc, char **argv) {
             }
             std::cout << memory.result << '\n';
             std::cerr << "CPU2026 cycles=" << memory.cycle << '\n';
+            if(predictor_stats) {
+                const auto percent=[&](uint64_t value) {
+                    return branches ? 100.0*value/branches : 0.0;
+                };
+                std::cerr << std::fixed << std::setprecision(2)
+                          << "PREDICTOR branches=" << branches << " mispredicts=" << mispredicts
+                          << " accuracy=" << percent(branches-mispredicts) << "%"
+                          << " taken=" << percent(taken) << "%\n"
+                          << "PREDICTOR local_accuracy=" << percent(local_correct)
+                          << "% gshare_accuracy=" << percent(gshare_correct)
+                          << "% gshare_selected=" << percent(gshare_selected)
+                          << "% disagreements=" << percent(disagreements) << "%\n";
+            }
             return 0;
         }
         bool pass = memory.done && memory.result == expected;

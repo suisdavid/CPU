@@ -24,6 +24,10 @@ object CPUConfig {
   }
 
   val issueWidth: Int = 4
+  val loadConcurrency: Int = 4
+  require(loadConcurrency >= 1)
+  val storeBufferWidth: Int = 4
+  require(storeBufferWidth >= 1)
   val ROBWidth: Int = 16
   val RSWidth: Int = 16
   val ALU_NUM: Int = 4
@@ -35,9 +39,11 @@ object CPUConfig {
   val HISTORY_MASK: Int = (1<<PBIT)-1
   val KBIT: Int = 4
   val KSIZE: Int = (1<<(PBIT+KBIT))
+  val BTB_SETS: Int = 64
+  require(BTB_SETS >= 2 && isPow2(BTB_SETS))
 
   //for Cache
-  val setSIZE: Int = 128
-  val setBIT: Int = 7
-  val lineNum: Int = 4 
+  val setSIZE: Int = 256
+  val setBIT: Int = 8
+  val lineNum: Int = 4
 }

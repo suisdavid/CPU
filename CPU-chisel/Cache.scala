@@ -82,7 +82,7 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
     val dirty_next=Wire(Vec(lineNum,Bool()));val dirty_en=WireInit(VecInit(Seq.fill(lineNum)(false.B)))
     val age_next=Wire(Vec(lineNum,UInt(2.W)));val age_en=WireInit(VecInit(Seq.fill(lineNum)(false.B)))
     for(i<-0 until lineNum){valid_next(i):=valid(i)(lstIdx);dirty_next(i):=dirty(i)(lstIdx);age_next(i):=age(i)(lstIdx)}
-    io.out_ready:=waiting===0.U && !lstLoad && !lstStore
+    io.out_ready:=false.B
     io.out_done:=false.B;io.out_hit:=false.B;io.out_rdata:=0.U
     io.out_neednew:=waiting===1.U
     io.out_addr:=pendingAddr
@@ -105,14 +105,6 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
 
     when (waiting===0.U)
     {
-        when(io.out_ready && (io.load_valid || io.store_valid)){
-          needTag:=tag;lstLoad:=io.load_valid;lstStore:=io.store_valid
-          lstData:=io.wdata;lstMask:=io.wmask;lstIdx:=set_idx;pendingAddr:=io.addr
-          for(i<-0 until lineNum){
-            tagRams(i).en:=true.B;tagRams(i).addr:=set_idx
-            dataRams(i).en:=true.B;dataRams(i).addr:=set_idx
-          }
-        }
         when ((lstLoad|lstStore)===true.B)
         {
             flag:=0.U//0 for invalid
@@ -171,7 +163,15 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
                 isdirty:=true.B //dirty val
             }.otherwise
             {
-                waiting:=1.U
+                when(!io.need_load){
+                  // A replay already has its memory word; use the normal victim,
+                  // SRAM allocation and dirty-writeback path without another AXI read.
+                  write_data:=true.B
+                  data:=io.new_data
+                  isdirty:=false.B
+                }.otherwise{
+                  waiting:=1.U
+                }
             }
         }
     }.elsewhen (waiting===1.U){
@@ -235,6 +235,18 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
                 age_en(i):=true.B;age_next(i):=Mux(age(i)(lstIdx)===(lineNum-1).U,age(i)(lstIdx),age(i)(lstIdx)+1.U)
             }
         }
+    }
+    // Accept a new query after an idle cycle or a load hit. Stores, allocation
+    // and refill write SRAM above, so they cannot share that cycle with a query.
+    io.out_ready:=waiting===0.U && !write_data && !io.clear_status &&
+      (!(lstLoad||lstStore) || (lstLoad && io.out_done))
+    when(io.out_ready && (io.load_valid || io.store_valid)){
+      needTag:=tag;lstLoad:=io.load_valid;lstStore:=io.store_valid
+      lstData:=io.wdata;lstMask:=io.wmask;lstIdx:=set_idx;pendingAddr:=io.addr
+      for(i<-0 until lineNum){
+        tagRams(i).en:=true.B;tagRams(i).addr:=set_idx
+        dataRams(i).en:=true.B;dataRams(i).addr:=set_idx
+      }
     }
     // Branch recovery may cancel a speculative read, never a dirty writeback.
     when(io.clear_status && !lstStore && waiting=/=2.U){

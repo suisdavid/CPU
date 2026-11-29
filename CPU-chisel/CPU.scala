@@ -28,7 +28,7 @@ import _root_.circt.stage.ChiselStage
 
 import Config.CPUConfig.issueWidth
 
-class CPU extends Module{//priority: ready instruction< read data < write data < Dcache write back
+class CPU extends Module{
     val io=IO(new Bundle{
         val araddr  = Output(UInt(32.W))
         val arvalid = Output(Bool())
@@ -83,25 +83,56 @@ class CPU extends Module{//priority: ready instruction< read data < write data <
     val decoder = Module(new Decoder)
     val predictor = Module(new Predictor)
 
-    // Four ordered read credits, with at most one miss per cache/bank.
-    val readArbiter = Module(new ReadArbiter(issueWidth + 1))
+    // Ordered AXI responses name an I-cache bank, a load slot, or a store miss.
+    val loadIndexWidth=math.max(1,log2Ceil(loadConcurrency))
+    val readDepth=issueWidth+loadConcurrency
+    val readPtrWidth=math.max(1,log2Ceil(readDepth))
+    val readOwnerWidth=math.max(1,log2Ceil(issueWidth+loadConcurrency+1))
+    val storeReadOwner=issueWidth+loadConcurrency
+    val read_busy=RegInit(VecInit(Seq.fill(issueWidth+loadConcurrency+1)(false.B)))
+    val read_pending=RegInit(false.B)
+    val read_addr=Reg(UInt(32.W))
+    val read_owner=Reg(UInt(readOwnerWidth.W))
+    val read_discard=RegInit(false.B)
+    val read_owners=Reg(Vec(readDepth,UInt(readOwnerWidth.W)))
+    val read_discards=RegInit(VecInit(Seq.fill(readDepth)(false.B)))
+    val read_head=RegInit(0.U(readPtrWidth.W))
+    val read_tail=RegInit(0.U(readPtrWidth.W))
+    val read_count=RegInit(0.U(log2Ceil(readDepth+1).W))
     val Dcache_waiting = RegInit(0.U(2.W)) // 0 idle, 1 AW/W, 2 B
     val write_addr = Reg(UInt(32.W));val write_data=Reg(UInt(32.W));val write_mask=Reg(UInt(4.W))
     val write_mmio=RegInit(false.B)
     val aw_sent=RegInit(false.B);val w_sent=RegInit(false.B)
-    val lsu_waiting=RegInit(false.B);val lsu_lst_addr=Reg(UInt(32.W));val lsu_discard=RegInit(false.B)
+    val load_valid=RegInit(VecInit(Seq.fill(loadConcurrency)(false.B)))
+    val load_stage=Reg(Vec(loadConcurrency,UInt(2.W))) // 0 lookup, 1 R, 2 replay ready, 3 replaying
+    val load_addr=Reg(Vec(loadConcurrency,UInt(32.W)))
+    val load_data=Reg(Vec(loadConcurrency,UInt(32.W)))
+    val load_dcache_active=RegInit(false.B)
+    val load_dcache_slot=Reg(UInt(loadIndexWidth.W))
+    val load_cancel=RegInit(false.B)
+    val storePtrWidth=math.max(1,log2Ceil(storeBufferWidth))
+    val store_buffer_addr=Reg(Vec(storeBufferWidth,UInt(32.W)))
+    val store_buffer_value=Reg(Vec(storeBufferWidth,UInt(32.W)))
+    val store_buffer_mask=Reg(Vec(storeBufferWidth,UInt(4.W)))
+    val store_head=RegInit(0.U(storePtrWidth.W))
+    val store_tail=RegInit(0.U(storePtrWidth.W))
+    val store_count=RegInit(0.U(log2Ceil(storeBufferWidth+1).W))
     val committer_waiting=RegInit(false.B)
+    val store_retire_pending=RegInit(false.B)
     val fetch_active=RegInit(false.B)
     val fetch_done=RegInit(VecInit(Seq.fill(issueWidth)(false.B)))
     val fetch_data=Reg(Vec(issueWidth,UInt(32.W)))
+    val fetch_predictor=Reg(Vec(issueWidth,UInt(32.W)))
+    val decode_predictor=Reg(Vec(issueWidth,UInt(32.W)))
+    val fetch_next_pc=Reg(UInt(32.W))
+    val fetch_group_num=RegInit(issueWidth.U(32.W))
     val redirect=flush || issuer.io.out_pc_val_changed || io.flush_valid
     val redirect_addr=Mux(flush || io.flush_valid,newaddr,issuer.io.out_new_pc_val)
 
-    io.arvalid:=readArbiter.io.arvalid;io.araddr:=readArbiter.io.araddr
-    io.rready:=readArbiter.io.rready
-    readArbiter.io.arready:=io.arready
-    readArbiter.io.rvalid:=io.rvalid;readArbiter.io.rdata:=io.rdata
-    readArbiter.io.redirect:=redirect
+    io.arvalid:=read_pending;io.araddr:=read_addr
+    io.rready:=read_count=/=0.U
+    val read_ar_fire=io.arvalid&&io.arready
+    val read_r_fire=io.rvalid&&io.rready
     io.awvalid:=Dcache_waiting===1.U && !aw_sent;io.awaddr:=write_addr
     io.wvalid:=Dcache_waiting===1.U && !w_sent;io.wdata:=write_data;io.wstrb:=write_mask
     io.bready:=Dcache_waiting===2.U
@@ -128,7 +159,7 @@ class CPU extends Module{//priority: ready instruction< read data < write data <
     issuer.io.valid_num:=decoder.io.out_num
     issuer.io.id:=decoder.io.out_id
     issuer.io.cur_op:=decoder.io.out_op
-    issuer.io.predictor_result:=predictor.io.out
+    issuer.io.predictor_result:=decode_predictor
     issuer.io.robs:=committer.io.out_robs
     issuer.io.committer_space:=committer.io.out_space
     for(i<-0 until ALU_NUM+2){issuer.io.executer_space(i):=executers(i).io.out_space}
@@ -145,7 +176,6 @@ class CPU extends Module{//priority: ready instruction< read data < write data <
     decoder.io.clear_valid:=redirect
     decoder.io.valid_num:=0.U
     decoder.io.id.foreach(_:=0.U);decoder.io.opcode.foreach(_:=0.U)
-    predictor.io.qaddrs:=decoder.io.out_id
     predictor.io.uvalid:=committer.io.out_predictor_valid
     predictor.io.uaddr:=committer.io.out_predictor_addr
     predictor.io.ures:=committer.io.out_predictor_res
@@ -153,7 +183,35 @@ class CPU extends Module{//priority: ready instruction< read data < write data <
     div.io.a:=0.U;div.io.b:=0.U;div.io.op:=false.B;div.io.valid:=0.U
     mult.io.clear_valid:=flush || io.flush_valid;div.io.clear_valid:=flush || io.flush_valid
     lsu.lsuIO.l:=committer.io.out_l;lsu.lsuIO.r:=committer.io.out_r;lsu.lsuIO.robs:=committer.io.out_robs
-    lsu.lsuIO.addr_valid:=false.B;lsu.lsuIO.addr_received:=false.B;lsu.lsuIO.addr_value:=0.U
+    lsu.lsuIO.addr_valid:=false.B;lsu.lsuIO.addr_id:=0.U;lsu.lsuIO.addr_value:=0.U
+    lsu.lsuIO.addr_received:=false.B;lsu.lsuIO.addr_received_id:=0.U
+    val store_view_valid=Wire(Vec(storeBufferWidth,Bool()))
+    val store_view_addr=Wire(Vec(storeBufferWidth,UInt(32.W)))
+    val store_view_value=Wire(Vec(storeBufferWidth,UInt(32.W)))
+    val store_view_mask=Wire(Vec(storeBufferWidth,UInt(4.W)))
+    for(i<-0 until storeBufferWidth){
+      val raw_index=store_head+&i.U
+      val index=Wire(UInt(storePtrWidth.W))
+      index:=Mux(raw_index>=storeBufferWidth.U,raw_index-storeBufferWidth.U,raw_index)
+      store_view_valid(i):=i.U<store_count
+      store_view_addr(i):=store_buffer_addr(index)
+      store_view_value(i):=store_buffer_value(index)
+      store_view_mask(i):=store_buffer_mask(index)
+      lsu.lsuIO.store_valid(i):=store_view_valid(i)
+      lsu.lsuIO.store_addr(i):=store_view_addr(i)
+      lsu.lsuIO.store_value(i):=store_view_value(i)
+      lsu.lsuIO.store_mask(i):=store_view_mask(i)
+    }
+    val store_head_hazard=VecInit((0 until loadConcurrency).map{load=>
+      load_valid(load) && VecInit((0 until 4).map{byte=>
+        store_buffer_mask(store_head)(byte) &&
+          ((store_buffer_addr(store_head)+byte.U)&"hfffffffc".U)===(load_addr(load)&"hfffffffc".U)
+      }).asUInt.orR
+    }).asUInt.orR
+    val store_complete=Dcache.io.out_done && committer_waiting
+    val store_pop=(store_complete || store_retire_pending) && !store_head_hazard
+    val store_push=committer.io.out_store_valid && committer.io.out_store_addr=/="h80000000".U &&
+      (store_count<storeBufferWidth.U || store_pop) && !flush && !io.flush_valid
     for(cache<-Icache.toSeq :+ Dcache){
       cache.io.load_valid:=false.B;cache.io.store_valid:=false.B;cache.io.need_load:=true.B
       cache.io.addr:=0.U;cache.io.wdata:=0.U;cache.io.wmask:=0.U
@@ -245,81 +303,238 @@ class CPU extends Module{//priority: ready instruction< read data < write data <
                 }
 
 
-    // One group requests all four physical I-cache banks; retain early hits.
-    when(!fetch_active && !halt && !redirect &&
-      issuer.io.out_space >= issueWidth.U + decoder.io.out_num && Icache.map(_.io.out_ready).reduce(_ && _)){
-      fetch_active:=true.B
-      for(bank<-0 until issueWidth){
-        val offset=(bank.U(2.W)-pc.value(3,2))
-        Icache(bank).io.addr:=pc.value+(offset<<2)
-        Icache(bank).io.load_valid:=true.B
-        fetch_done(bank):=false.B
-      }
-    }
+    // Predict direction and target at fetch, then carry metadata with the group.
+    val fetch_space=issuer.io.out_space>=issueWidth.U+decoder.io.out_num
     val all_hits=VecInit((0 until issueWidth).map(i=>fetch_done(i)||Icache(i).io.out_hit)).asUInt.andR
+    val fetch_complete=fetch_active && all_hits && !redirect && fetch_space
+    val fetch_start = !halt && !redirect && fetch_space && (!fetch_active || fetch_complete) && Icache.map(_.io.out_ready).reduce(_ && _)
+    val fetch_pc=Mux(fetch_complete,fetch_next_pc,pc.value)
+    val btb_applied=Wire(Vec(issueWidth,Bool()))
+    for(i<-0 until issueWidth){
+      predictor.io.qaddrs(i):=fetch_pc+(4*i).U
+      btb_applied(i):=predictor.io.btb_hit(i) &&
+        (predictor.io.btb_unconditional(i) || predictor.io.out(i)(0))
+      predictor.io.btb_write_valid(i):=false.B
+      predictor.io.btb_write_addr(i):=0.U
+      predictor.io.btb_write_target(i):=0.U
+      predictor.io.btb_write_unconditional(i):=false.B
+    }
+    val btb_hit=btb_applied.asUInt.orR
+    val btb_lane=PriorityEncoder(btb_applied.asUInt)
+    val btb_next_pc=Mux(btb_hit,predictor.io.btb_target(btb_lane),fetch_pc+(4*issueWidth).U)
+    val btb_group_num=Mux(btb_hit,btb_lane.pad(32)+1.U,issueWidth.U(32.W))
     for(i<-0 until issueWidth){
       when(fetch_active && Icache(i).io.out_hit){fetch_done(i):=true.B;fetch_data(i):=Icache(i).io.out_rdata}
     }
-    when(fetch_active && all_hits && !redirect && issuer.io.out_space>=issueWidth.U+decoder.io.out_num){
+    when(fetch_complete){
       for(start<-0 until issueWidth){when(pc.value(3,2)===start.U){
         for(i<-0 until issueWidth){
           val bank=(start+i)%issueWidth
           decoder.io.id(i):=pc.value+(4*i).U
           decoder.io.opcode(i):=Mux(fetch_done(bank),fetch_data(bank),Icache(bank).io.out_rdata)
+          decode_predictor(i):=fetch_predictor(bank)
         }
       }}
-      decoder.io.valid_num:=issueWidth.U
-      pc.value:=pc.value+(4*issueWidth).U
+      decoder.io.valid_num:=fetch_group_num
+      pc.value:=fetch_next_pc
       fetch_active:=false.B
     }
-
-    // The oldest retired store owns D-cache before a new speculative load.
-    when(!lsu_waiting && !committer_waiting && Dcache.io.out_ready && !flush && !io.flush_valid){
-      when(committer.io.out_store_valid){
-        when(committer.io.out_store_addr=/="h80000000".U){
-          Dcache.io.store_valid:=true.B
-          Dcache.io.addr:=committer.io.out_store_addr & "hfffffffc".U
-          Dcache.io.wdata:=committer.io.out_store_value << Cat(committer.io.out_store_addr(1,0),0.U(3.W))
-          Dcache.io.wmask:=committer.io.out_store_mask << committer.io.out_store_addr(1,0)
-          committer_waiting:=true.B
+    // B and J targets are static in the instruction encoding. Allocation may be
+    // speculative, but a matching PC always installs the same architectural target.
+    for(i<-0 until issueWidth){
+      val op=decoder.io.opcode(i)
+      val instruction_pc=decoder.io.id(i)
+      val is_conditional=op(6,0)==="b1100011".U
+      val is_jal=op(6,0)==="b1101111".U
+      val b_imm=Cat(Fill(19,op(31)),op(31),op(7),op(30,25),op(11,8),0.U(1.W))
+      val j_imm=Cat(Fill(11,op(31)),op(31),op(19,12),op(20),op(30,21),0.U(1.W))
+      predictor.io.btb_write_valid(i):=fetch_complete && i.U<fetch_group_num && (is_conditional || is_jal)
+      predictor.io.btb_write_addr(i):=instruction_pc
+      predictor.io.btb_write_target(i):=instruction_pc+Mux(is_jal,j_imm,b_imm)
+      predictor.io.btb_write_unconditional(i):=is_jal
+    }
+    when(fetch_start){
+      fetch_active:=true.B
+      fetch_next_pc:=btb_next_pc
+      fetch_group_num:=btb_group_num
+      for(start<-0 until issueWidth){when(fetch_pc(3,2)===start.U){
+        for(i<-0 until issueWidth){
+          val bank=(start+i)%issueWidth
+          fetch_predictor(bank):=Cat(btb_applied(i),predictor.io.out(i)(30,0))
         }
+      }}
+      for(bank<-0 until issueWidth){
+        val offset=(bank.U(2.W)-fetch_pc(3,2))
+        Icache(bank).io.addr:=fetch_pc+(offset<<2)
+        Icache(bank).io.load_valid:=true.B
+        fetch_done(bank):=false.B
+      }
+    }
+
+    // Replay reuses the existing Cache allocation and dirty-writeback path.
+    load_cancel:=false.B
+    when(load_cancel){Dcache.io.clear_status:=true.B}
+    when(load_dcache_active && load_stage(load_dcache_slot)===3.U){
+      Dcache.io.need_load:=false.B
+      val replay_bytes=Wire(Vec(4,UInt(8.W)))
+      for(byte<-0 until 4){replay_bytes(byte):=load_data(load_dcache_slot)(8*byte+7,8*byte)}
+      // Committed stores are older than the replaying load. Apply them in FIFO
+      // age order so the youngest store wins each byte of the old memory word.
+      for(k<-0 until storeBufferWidth){
+        for(byte<-0 until 4){
+          val byte_addr=store_view_addr(k)+byte.U
+          when(store_view_valid(k) && store_view_mask(k)(byte) &&
+            (byte_addr&"hfffffffc".U)===(load_addr(load_dcache_slot)&"hfffffffc".U)){
+            replay_bytes(byte_addr(1,0)):=store_view_value(k)(8*byte+7,8*byte)
+          }
+        }
+      }
+      Dcache.io.new_data:=replay_bytes.asUInt
+    }
+    val replay_slots=WireInit(VecInit((0 until loadConcurrency).map{i=>
+      load_valid(i)&&load_stage(i)===2.U
+    }))
+    val replay_slot=PriorityEncoder(replay_slots.asUInt)
+    when(Dcache.io.out_done){
+      when(committer_waiting){
+        committer_waiting:=false.B
+        when(store_head_hazard){store_retire_pending:=true.B}
+      }.elsewhen(load_dcache_active){
+        lsu.lsuIO.addr_valid:=true.B
+        lsu.lsuIO.addr_id:=load_dcache_slot
+        lsu.lsuIO.addr_value:=Dcache.io.out_rdata >> Cat(load_addr(load_dcache_slot)(1,0),0.U(3.W))
+        load_valid(load_dcache_slot):=false.B
+        load_dcache_active:=false.B
+      }
+    }
+    // A new query may follow a load hit immediately; its active assignment must
+    // take priority over the completing query above.
+    when(!committer_waiting && Dcache.io.out_ready && !flush && !io.flush_valid){
+      when(replay_slots.asUInt.orR){
+        Dcache.io.load_valid:=true.B
+        Dcache.io.addr:=load_addr(replay_slot)&"hfffffffc".U
+        load_dcache_active:=true.B
+        load_dcache_slot:=replay_slot
+        load_stage(replay_slot):=3.U
+      }.elsewhen(!store_retire_pending && store_count=/=0.U){
+        Dcache.io.store_valid:=true.B
+        Dcache.io.addr:=store_buffer_addr(store_head)&"hfffffffc".U
+        Dcache.io.wdata:=store_buffer_value(store_head) << Cat(store_buffer_addr(store_head)(1,0),0.U(3.W))
+        Dcache.io.wmask:=store_buffer_mask(store_head) << store_buffer_addr(store_head)(1,0)
+        committer_waiting:=true.B
       }.elsewhen(lsu.lsuIO.out_valid){
         Dcache.io.load_valid:=true.B
         Dcache.io.addr:=lsu.lsuIO.out_addr & "hfffffffc".U
-        lsu_lst_addr:=lsu.lsuIO.out_addr
-        lsu_waiting:=true.B;lsu_discard:=false.B
+        load_valid(lsu.lsuIO.out_id):=true.B
+        load_stage(lsu.lsuIO.out_id):=0.U
+        load_addr(lsu.lsuIO.out_id):=lsu.lsuIO.out_addr
+        load_dcache_active:=true.B
+        load_dcache_slot:=lsu.lsuIO.out_id
         lsu.lsuIO.addr_received:=true.B
-      }
-    }
-    when(Dcache.io.out_done){
-      when(committer_waiting){committer.io.store_received:=true.B;committer_waiting:=false.B}
-      when(lsu_waiting){
-        lsu_waiting:=false.B
-        when(!lsu_discard && !flush && !io.flush_valid){
-          lsu.lsuIO.addr_valid:=true.B
-          lsu.lsuIO.addr_value:=Dcache.io.out_rdata >> Cat(lsu_lst_addr(1,0),0.U(3.W))
-        }
+        lsu.lsuIO.addr_received_id:=lsu.lsuIO.out_id
       }
     }
 
-    // Misses from different banks overlap; AXI-Lite responses return in AR order.
+    // Committed entries survive redirects. Normal-store ACK means FIFO push;
+    // only the final MMIO B response acknowledges the exit store separately.
+    when(store_push){
+      committer.io.store_received:=true.B
+      store_buffer_addr(store_tail):=committer.io.out_store_addr
+      store_buffer_value(store_tail):=committer.io.out_store_value
+      store_buffer_mask(store_tail):=committer.io.out_store_mask
+      store_tail:=Mux(store_tail===(storeBufferWidth-1).U,0.U,store_tail+1.U)
+    }
+    when(store_pop){
+      store_head:=Mux(store_head===(storeBufferWidth-1).U,0.U,store_head+1.U)
+      store_retire_pending:=false.B
+    }
+    when(store_push=/=store_pop){
+      store_count:=Mux(store_push,store_count+1.U,store_count-1.U)
+    }
+
+    // AXI-Lite responses return in AR order and name their original requester.
     for(i<-0 until issueWidth){
-      readArbiter.io.request(i).valid:=fetch_active && Icache(i).io.out_neednew
-      readArbiter.io.request(i).bits:=Icache(i).io.out_addr
-      Icache(i).io.new_valid:=readArbiter.io.refill(i).valid
+      Icache(i).io.new_valid:=read_r_fire && read_owners(read_head)===i.U &&
+        !read_discards(read_head) && !redirect
     }
-    readArbiter.io.request(issueWidth).valid:=Dcache.io.out_neednew
-    readArbiter.io.request(issueWidth).bits:=Dcache.io.out_addr
-    // Complete D-cache work even on flush; wrong-path LSU results are suppressed above.
-    Dcache.io.new_valid:=readArbiter.io.refill(issueWidth).valid
+    Dcache.io.new_valid:=read_r_fire && read_owners(read_head)===storeReadOwner.U
+    for(i<-0 until loadConcurrency){
+      when(read_r_fire && read_owners(read_head)===(issueWidth+i).U &&
+        load_valid(i) && load_stage(i)===1.U){
+        load_data(i):=io.rdata
+        load_stage(i):=2.U
+      }
+    }
 
-    // AW and W can be acknowledged in different cycles. Do not retire before B.
+    // Redirects only discard instruction reads. Loads drain to their LSU slots.
+    when(redirect){
+      read_discards.foreach(_:=true.B)
+      when(read_pending && read_owner<issueWidth.U){read_discard:=true.B}
+    }
+    when(read_ar_fire){
+      read_owners(read_tail):=read_owner
+      read_discards(read_tail):=read_discard || (redirect && read_owner<issueWidth.U)
+      read_tail:=Mux(read_tail===(readDepth-1).U,0.U,read_tail+1.U)
+      read_pending:=false.B
+    }
+    when(read_r_fire){
+      read_busy(read_owners(read_head)):=false.B
+      read_head:=Mux(read_head===(readDepth-1).U,0.U,read_head+1.U)
+    }
+    when(read_ar_fire=/=read_r_fire){
+      read_count:=Mux(read_ar_fire,read_count+1.U,read_count-1.U)
+    }
+
+    // D-cache first, then the lowest numbered I-cache bank. Each load slot has
+    // its own busy bit, so independent D-cache misses can share the read FIFO.
+    val read_selected=WireDefault(false.B)
+    val read_selected_owner=WireDefault(0.U(readOwnerWidth.W))
+    val read_selected_addr=WireDefault(0.U(32.W))
+    for(i<-(issueWidth-1) to 0 by -1){
+      when(fetch_active && Icache(i).io.out_neednew && !read_busy(i) && !redirect){
+        read_selected:=true.B
+        read_selected_owner:=i.U
+        read_selected_addr:=Icache(i).io.out_addr
+      }
+    }
+    val load_read_owner=Wire(UInt(readOwnerWidth.W))
+    load_read_owner:=issueWidth.U(readOwnerWidth.W)+load_dcache_slot
+    when(load_dcache_active && load_stage(load_dcache_slot)===0.U && Dcache.io.out_neednew &&
+      !read_busy(load_read_owner)){
+      read_selected:=true.B
+      read_selected_owner:=load_read_owner
+      read_selected_addr:=Dcache.io.out_addr
+    }
+    when(committer_waiting && Dcache.io.out_neednew && !read_busy(storeReadOwner)){
+      read_selected:=true.B
+      read_selected_owner:=storeReadOwner.U
+      read_selected_addr:=Dcache.io.out_addr
+    }
+
+    // Reserving AR also reserves a credit. A load miss leaves Cache waiting only
+    // after its address is safely held; replay later installs the returned word.
+    val read_credit_available=(read_count+&read_pending.asUInt)<readDepth.U || read_r_fire
+    when((!read_pending || read_ar_fire) && read_credit_available && read_selected){
+      read_pending:=true.B
+      read_addr:=read_selected_addr
+      read_owner:=read_selected_owner
+      read_discard:=false.B
+      read_busy(read_selected_owner):=true.B
+      when(load_dcache_active && load_stage(load_dcache_slot)===0.U && Dcache.io.out_neednew &&
+        read_selected_owner===load_read_owner){
+        load_stage(load_dcache_slot):=1.U
+        load_dcache_active:=false.B
+        load_cancel:=true.B
+      }
+    }
+
+    // Cache writeback and MMIO share one AXI write channel; only MMIO waits for B to retire.
     when(Dcache_waiting===0.U){
       when(Dcache.io.out_wvalid){
         write_addr:=Dcache.io.out_waddr;write_data:=Dcache.io.out_wdata;write_mask:=15.U
         write_mmio:=false.B;aw_sent:=false.B;w_sent:=false.B;Dcache_waiting:=1.U
       }.elsewhen(committer.io.out_store_valid && committer.io.out_store_addr==="h80000000".U &&
-        !committer_waiting && !lsu_waiting && !flush && !io.flush_valid){
+        !committer_waiting && !load_valid.asUInt.orR && store_count===0.U && !flush && !io.flush_valid){
         write_addr:=committer.io.out_store_addr;write_data:=committer.io.out_store_value
         write_mask:=committer.io.out_store_mask;write_mmio:=true.B
         aw_sent:=false.B;w_sent:=false.B;Dcache_waiting:=1.U
@@ -342,6 +557,5 @@ class CPU extends Module{//priority: ready instruction< read data < write data <
     when(flush || io.flush_valid){
       cdbs.foreach(_:=0.U.asTypeOf(new CDB))
       for(i<-0 until 32){regs(i).prod:=(-1).S}
-      when(lsu_waiting){lsu_discard:=true.B}
     }
 }

@@ -5,7 +5,7 @@
 ## 已处理
 
 - **2. 预测 not-taken 分支不再中断顺序取指**：用户已在 `0d16da1` 修复；`Issuer.scala` 保留 `halt := Mux(rs.dest =/= 0.S, 2.U, 0.U)`。`rob.dest` 仍保存误预测恢复地址，不应交换两个分支。
-- **3. I/D-cache 读通路串行等待**：已解除新一组 I-cache 查询对读总线空闲的依赖；新增 4 项读响应归属 FIFO，可连续发送不同 bank/cache 的 miss。每个 cache 仍最多一个 miss；D-cache 优先，AR 背压时保持地址，重定向后的旧 I-cache 返回按序丢弃，D-cache 事务继续完成。代码见 [ReadArbiter.scala](CPU-chisel/ReadArbiter.scala) 和 [CPU.scala](CPU-chisel/CPU.scala)。性能、面积和时序尚未重测。
+- **3. I/D-cache 读通路串行等待**：已解除新一组 I-cache 查询对读总线空闲的依赖；读响应归属 FIFO 可连续发送不同 bank/cache 的 miss，当前深度由 `issueWidth+loadConcurrency` 派生（默认 8）。D-cache 优先，AR 背压时保持地址，重定向后的旧 I-cache 返回按序丢弃，D-cache 事务继续完成。读仲裁直接保留在 [CPU.scala](CPU-chisel/CPU.scala) 中，不使用独立模块、类或源码文件。
 
 ## 1. 需要补充停顿分类，确定下一步优先级
 
@@ -13,42 +13,36 @@
 
 建议在用户下一轮测试时统计：提交 0～4 条的分布、ROB 满/空、I/D-cache miss、读请求 outstanding 数、分支重定向、LSU 等待及 store 阻塞提交周期。尚无这些数据，不能给各瓶颈分配百分比，也不能预估本次 IPC 收益。
 
-## 4. LSU 单请求和 store 提交仍限制并行度
+## 4. 参数化 load 并发与 committed store buffer 已处理
 
-现状：
+- `Config.scala` 的 `loadConcurrency=4` 控制 LSU/CPU 待返回 slot 数；每个 slot 保存 ROB/目的寄存器、访问类型、地址和 forwarding 字节，内存 load 不再用一份 `in_process` 阻塞后续 RS 执行。
+- CPU 让多个 D-cache load miss 的 AXI 等待重叠，R 按 slot 保存后经现有 Cache replay 完成分配、LRU 和脏回写。flush 后旧 slot 排空再复用。
+- `storeBufferWidth=4` 实现 committed store FIFO：普通 RAM store 入队即可退休，后台仍按序写 D-cache；满时背压，支持同拍 push/pop 和回绕，flush 不清除已提交项。
+- LSU forwarding 先按年龄应用 committed FIFO，再应用 ROB ready stores；部分覆盖由 load slot 与内存返回合并。in-flight head 在 pop 前持续参与 forwarding。
+- 后台 store 不再等待全部 load 清空：年轻 load replay 按年龄合并 committed bytes；已完成但与待 replay word 重叠的 head 以 `store_retire_pending` 保留，hazard 消失后才 pop，非重叠 store 可立即完成。MMIO exit 仍等 FIFO、load 和写通道全部排空，最终 B 后才 ACK/halt。
+- 单 Cache lookup/replay、单 AXI AR、单 D-cache/AW/W/B 写通路和 store 提交组边界不变。详细原理与验证见 [REPAIR_NOTES.md](CPU-chisel/REPAIR_NOTES.md)。
 
-- `Executer.scala` 的 LSU 发出 load 后，`in_process` 一直占用到返回；后续独立 load 和 store 的地址/数据执行仍可能被挡住。
-- `Committer.scala` 在 store 到达 ROB 头部后等待 D-cache 完成，且 store 会结束当前提交组。命中 store 等待的是 D-cache 完成，不一定等待外部 AXI B。
+## 5. Cache 查询流水化已处理，其余缓存行与 ROB 项保留
 
-候选方案：
-
-| 方案 | 收益 | 必须同时处理的内容 |
-| --- | --- | --- |
-| 4 项 committed store buffer | store 入缓冲后即可退休，后台按序写 D-cache | 后续 load 的按字节转发、重叠地址、缓冲满、退出 MMIO 等待旧写入 |
-| 2～4 个待返回 load | 重叠独立 load 的等待 | 每笔请求的 ROB 标识、访问宽度、转发信息，以及 D-cache 多 miss 记录 |
-
-本次仅让**不同 cache/bank**并发，没有让单个 D-cache 支持多个 miss。不能直接删除 LSU 的 `in_process` 判断：目前只有一份 `cur_rs`，会丢失响应归属。
-
-## 5. Cache 命中吞吐、取指组、缓存行与 ROB
-
-- Cache 处理当前请求时不接收下一个请求；顺序命中取指仍有查询间隔。可考虑查询流水化和取指缓冲，但须处理 SRAM 端口冲突、refill 和背压。
-- 一组取指仍需四个 bank 全部返回才能进入 decoder。可让按 PC 顺序已返回的连续前缀提前译码，但须保留剩余指令及 PC，防止重复分发。
-- 缓存行仍为 4B。16B 行或相邻字预取可以利用局部性；需实现逐字填充、有效位、写回和关键字优先，避免必须整行等完。
+- 已实现 load-hit 查询流水化：旧 load hit 返回同拍可接收新查询；store、refill/replay 和 dirty writeback 仍独占 SRAM 周期，避免端口冲突。
+- I-cache 旧取指组交付 Decoder 同拍可用 `pc+4*issueWidth` 查询下一组，D-cache 旧响应与新 active 设置也有明确优先级。空间不足和 redirect 仍保留/清除旧组。
+- 一组取指仍需四个 bank 全部返回才能进入 decoder；没有新增取指缓冲或连续前缀提前译码。后续若实现前缀译码，须保留剩余指令及 PC，防止重复分发。
+- 缓存行仍为 4B，未实现 16B 行或相邻字预取。若扩展，需处理逐字填充、有效位、写回和关键字优先。
 - ROB 配置 16 项、实际可用 15 项；`ringIndex` 和多处指针固定 4 位。若扩到 32 项，必须一并修正宽度、环绕和所有索引，不能只改 `ROBWidth`。
 
-这些都需结合停顿数据评估；扩大 ROB/缓存也会增加面积和时序压力。
+查询流水化原理和验证见 [REPAIR_NOTES.md](CPU-chisel/REPAIR_NOTES.md)。扩大 ROB/缓存行仍需结合停顿、面积和时序数据评估。
 
-## 6. taken 分支前端气泡、误预测恢复和乘除法解耦
+## 6. BTB 已处理，RAS、误预测恢复和乘除法解耦保留
 
-- taken 分支仍到 Issuer 才重定向；预测正确也可能产生气泡。候选为小型 BTB + RAS，并处理取指组截断和预测元数据。
+- 64 项直接映射 BTB 已在 fetch 同时查询方向/目标，首个预测 taken 的条件分支或 JAL 会截断当前组并保存 target 为下一 PC；预测元数据随 Decoder 对齐传递，bit31 防止 Issuer 二次重定向。
+- BTB miss 条件分支和 JALR 仍由 Issuer 重定向。JALR 尚未使用 RAS；自修改代码和 BTB 同索引替换属于当前精度/功能边界，课程程序不依赖自修改取指。
 - 误预测仍到提交阶段恢复；若前面有长延迟 load，会继续占用错误路径资源。执行阶段恢复必须保留老指令、撤销年轻指令并恢复重命名，不能把 BRU 结果直接接到当前清空整个 ROB 的 flush。
 - 乘除法仍占住发起它的 ALU。可通过独立 MDU 请求队列、结果标识及写回仲裁解耦；是否优先改取决于阻塞统计。
+- 当前方向预测总准确率约 79.83%；`qsort` 应优先优化 chooser/local 选择，`towers` 更适合后续 RAS，不能把 BTB 命中率与方向准确率混为一谈。
 
-## 第 3 项之后仍需用户验证的范围
+## 后续验证范围与边界
 
-- 运行官方正确性集和性能集，使用最新生成的 RTL；旧结果不能代表本次修改。
-- 按用户要求，本次不运行性能、面积或时序测试。IPC、面积增加量和目标频率均待确认。
-- AXI-Lite 无读 ID，本实现要求按 AR 握手顺序返回 R，与现有仿真内存一致；不支持乱序返回。
-- 读通路仍有顺序返回造成的队头等待，每个 bank/cache 仍最多一笔 miss；这是本版边界，不是遗漏了 FIFO 并发。
-
-建议先复测第 2、3 项的联合结果，再根据统计在第 4、5、6 项中选择下一项，不在本次继续扩大架构改动。
+- 最新 RTL 已通过普通/随机 AXI 回归及官方六个 `perf_*` benchmark；最终256 sets/4-way配置的 GEOMEAN 为0.5610，512 sets实验为0.5815但SRAM面积更高。面积综合和时序分析尚未运行。
+- AXI-Lite 无读 ID，本实现要求按 AR 握手顺序返回 R，与现有仿真内存一致；不支持乱序返回，顺序 R 仍有队头等待。
+- 每个 I-cache bank 仍最多一笔 miss；D-cache load 使用参数化 slot，store 保持单事务。单 Cache lookup/replay、单 AR 通道和整组四发射交付不变。
+- 后续架构改动仍需写入 `REPAIR_NOTES.md`，并重新生成 RTL、运行正确性和压力回归。

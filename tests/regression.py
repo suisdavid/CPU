@@ -44,10 +44,11 @@ def arithmetic(f3, f7, a, b):
             lambda: a|b, lambda: a&b][f3]() & MASK
 
 class Program:
-    def __init__(self): self.code=[]; self.checks=0
+    def __init__(self): self.code=[]; self.checks=0; self.data=[]
     @property
     def pc(self): return len(self.code)*4
     def emit(self, *xs): self.code.extend(x & MASK for x in xs)
+    def emit_data(self, address, *words): self.data.append((address,words))
     def li(self, rd, value):
         value &= MASK
         hi = ((value+2048) >> 12) & 0xfffff
@@ -59,7 +60,11 @@ class Program:
     def finish(self):
         self.li(30,SUCCESS); self.emit(0x80000fb7, st(2,31,30), jal(0,0))
         data = b''.join(x.to_bytes(4,'little') for x in self.code)
-        return 'CPU2026-OJ 1\n1000000 10\n@00000000\n'+'\n'.join(data[n:n+16].hex(' ') for n in range(0,len(data),16))+'\n'
+        image = 'CPU2026-OJ 1\n1000000 10\n@00000000\n'+'\n'.join(data[n:n+16].hex(' ') for n in range(0,len(data),16))+'\n'
+        for address,words in self.data:
+            data = b''.join(x.to_bytes(4,'little') for x in words)
+            image += f'@{address:08x}\n'+'\n'.join(data[n:n+16].hex(' ') for n in range(0,len(data),16))+'\n'
+        return image
 
 def directed():
     p=Program()
@@ -144,6 +149,66 @@ def directed():
                i(0x13,11,0,0,33+k),i(0x13,12,0,0,44+k),
                i(0x13,10,0,10,1),r(13,0,10,11))
         p.check(10,23+k);p.check(11,33+k);p.check(12,44+k);p.check(13,56+2*k)
+    # Eight independent cold loads exceed the four load slots and force reuse.
+    # Delay the checks so misses overlap and mixed widths exercise saved metadata.
+    burst=0x280000
+    values=[0x80ff7f01,0x00008001,0x11228044,0xff7f0080,
+            0x01020304,0x0080abcd,0x80011234,0xdeadbeef]
+    p.emit_data(burst,*values)
+    for k in range(8): p.li(20+k,burst+4*k)
+    p.emit(i(3,10,2,20,0),i(3,11,5,21,0),i(3,12,0,22,1),i(3,13,2,23,0),
+           i(3,14,2,24,0),i(3,15,4,25,2),i(3,16,1,26,2),i(3,17,2,27,0))
+    expected=[values[0],0x8001,0xffffff80,values[3],values[4],0x80,0xffff8001,values[7]]
+    for k,value in enumerate(expected): p.check(10+k,value)
+    # Keep a taken branch behind DIV so wrong-path cold loads become outstanding.
+    # Flush must drain them without delivering their data after slot reuse.
+    p.li(6,0x7fffffff);p.li(7,3);p.emit(r(15,4,6,7,1))
+    p.li(5,1);p.li(6,1)
+    branch_pc=p.pc;branch_index=len(p.code);p.emit(0)
+    for k in range(4): p.li(20+k,burst+4*k)
+    p.emit(i(3,10,2,20,0),i(3,11,2,21,0),i(3,12,2,22,0),i(3,13,2,23,0),
+           i(0x13,10,0,0,99))
+    p.code[branch_index]=branch(0,5,6,p.pc-branch_pc)
+    p.li(10,0x55);p.check(10,0x55)
+    for k in range(4): p.li(20+k,burst+4*k)
+    p.emit(i(3,10,2,20,0),i(3,11,2,21,0),i(3,12,2,22,0),i(3,13,2,23,0))
+    for k in range(4): p.check(10+k,values[k])
+    # Exceed the committed-store capacity and overlap byte/halfword/word writes.
+    # Loads must observe buffer age order, then younger ROB stores, before drain.
+    committed=0x290000
+    p.li(20,committed);p.li(5,0x11223344);p.emit(st(2,20,5))
+    p.li(5,0xaa);p.emit(st(0,20,5,1))
+    p.li(5,0xbeef);p.emit(st(1,20,5,2))
+    for k in range(5):
+        p.li(21,committed+0x10+4*k);p.li(5,0x100+k);p.emit(st(2,21,5))
+    p.emit(i(3,10,2,20,0));p.check(10,0xbeefaa44)
+    for k in range(5):
+        p.li(21,committed+0x10+4*k);p.emit(i(3,11,2,21,0));p.check(11,0x100+k)
+    # Young cold loads overlap older committed bytes in two words and miss in two
+    # independent words. Replay must preserve stores before the head can retire.
+    p.emit_data(committed+0x40,0x11223344,0x55667788,0x99aabbcc,0xddeeff00)
+    p.li(20,committed+0x40);p.li(5,0xaa);p.emit(st(0,20,5,1))
+    p.li(5,0xbeef);p.emit(st(1,20,5,2))
+    p.li(21,committed+0x44);p.li(5,0x01020304);p.emit(st(2,21,5))
+    p.li(22,committed+0x48);p.li(23,committed+0x4c)
+    p.emit(i(3,10,2,20,0),i(3,11,2,21,0),i(3,12,2,22,0),i(3,13,2,23,0))
+    p.check(10,0xbeefaa44);p.check(11,0x01020304)
+    p.check(12,0x99aabbcc);p.check(13,0xddeeff00)
+    p.emit(i(3,14,2,20,0));p.check(14,0xbeefaa44)
+    # A hot multi-group loop exercises back-to-back load-hit queries and redirects.
+    p.li(5,1000);loop=p.pc
+    for _ in range(32): p.emit(i(0x13,0,0,0,0))
+    p.emit(i(0x13,5,0,5,-1))
+    p.emit(branch(1,5,0,loop-p.pc))
+    p.check(5,0)
+    # A warmed BTB must redirect JAL at fetch without a second Issuer redirect.
+    p.li(5,1000);loop=p.pc
+    for _ in range(8): p.emit(i(0x13,0,0,0,0))
+    p.emit(i(0x13,5,0,5,-1))
+    exit_pc=p.pc;exit_index=len(p.code);p.emit(0)
+    p.emit(jal(0,loop-p.pc))
+    p.code[exit_index]=branch(0,5,0,p.pc-exit_pc)
+    p.check(5,0)
     return p
 
 def random_program(seed):

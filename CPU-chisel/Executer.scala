@@ -626,152 +626,167 @@ class ALU(val id: Int) extends Executer {
 }
 
 class LSU extends Executer{
+  val loadIndexWidth=math.max(1,log2Ceil(loadConcurrency))
   val lsuIO= IO(new Bundle {
     val robs = Input(Vec(ROBWidth,new ROB))
     val l = Input(UInt(4.W))
     val r = Input(UInt(4.W))
 
     val addr_valid = Input(Bool())
+    val addr_id = Input(UInt(loadIndexWidth.W))
     val addr_received = Input(Bool())
+    val addr_received_id = Input(UInt(loadIndexWidth.W))
     val addr_value = Input(UInt(32.W))
     val out_valid = Output(Bool())
+    val out_id = Output(UInt(loadIndexWidth.W))
     val out_addr = Output(UInt(32.W))
+    val store_valid = Input(Vec(storeBufferWidth,Bool()))
+    val store_addr = Input(Vec(storeBufferWidth,UInt(32.W)))
+    val store_value = Input(Vec(storeBufferWidth,UInt(32.W)))
+    val store_mask = Input(Vec(storeBufferWidth,UInt(4.W)))
   })
-  val res=WireDefault(0.U(32.W))
-  val wanted=Reg(UInt(32.W))
-  val waiting=RegInit(false.B)//0 already received, 1 wait for memory
-  val canOutput= Wire(Bool())
-  canOutput:=true.B
-  lsuIO.out_valid:=false.B
-  lsuIO.out_addr:=wanted
-  val forwarded=Reg(Vec(4,UInt(9.W)))
-  val merged=Wire(Vec(4,UInt(8.W)))
-  for(j<-0 until 4){ merged(j):=Mux(forwarded(j)(8),lsuIO.addr_value(8*j+7,8*j),forwarded(j)(7,0)) }
-  val load_value=merged.asUInt
+
+  val load_valid=RegInit(VecInit(Seq.fill(loadConcurrency)(false.B)))
+  val load_issued=RegInit(VecInit(Seq.fill(loadConcurrency)(false.B)))
+  val load_discard=RegInit(VecInit(Seq.fill(loadConcurrency)(false.B)))
+  val load_rs=Reg(Vec(loadConcurrency,new RS))
+  val load_addr=Reg(Vec(loadConcurrency,UInt(32.W)))
+  val load_forwarded=Reg(Vec(loadConcurrency,Vec(4,UInt(9.W))))
+
+  def isLoad(op:OP_TYPE.Type):Bool={
+    op===OP_TYPE.OP_LB || op===OP_TYPE.OP_LBU || op===OP_TYPE.OP_LH ||
+      op===OP_TYPE.OP_LHU || op===OP_TYPE.OP_LW
+  }
+  def extended(op:OP_TYPE.Type,value:UInt):UInt={
+    val result=WireDefault(value)
+    switch(op){
+      is(OP_TYPE.OP_LB){result:=Cat(Fill(24,value(7)),value(7,0))}
+      is(OP_TYPE.OP_LBU){result:=value(7,0)}
+      is(OP_TYPE.OP_LH){result:=Cat(Fill(16,value(15)),value(15,0))}
+      is(OP_TYPE.OP_LHU){result:=value(15,0)}
+    }
+    result
+  }
+
+  val request_slots=WireInit(VecInit((0 until loadConcurrency).map{i=>
+    load_valid(i) && !load_issued(i) && !load_discard(i)
+  }))
+  val request_id=PriorityEncoder(request_slots.asUInt)
+  lsuIO.out_valid:=request_slots.asUInt.orR && !io.clear_valid
+  lsuIO.out_id:=request_id
+  lsuIO.out_addr:=load_addr(request_id)
+
+  val response_rs=load_rs(lsuIO.addr_id)
+  val response_bytes=Wire(Vec(4,UInt(8.W)))
+  for(j<-0 until 4){
+    response_bytes(j):=Mux(load_forwarded(lsuIO.addr_id)(j)(8),
+      lsuIO.addr_value(8*j+7,8*j),load_forwarded(lsuIO.addr_id)(j)(7,0))
+  }
+  val response_fire=lsuIO.addr_valid && load_valid(lsuIO.addr_id)
+  when(response_fire && !io.clear_valid && !load_discard(lsuIO.addr_id)){
+    io.out_cdb.valid:=true.B
+    io.out_cdb.id:=response_rs.id
+    io.out_cdb.dest:=response_rs.dest
+    io.out_cdb.value:=extended(response_rs.type_,response_bytes.asUInt)
+  }
+
   // A load may not bypass an older store whose address/data is still unknown.
+  // A response owns the single LSU CDB port; a full table only blocks new loads.
   for(i<-0 until RSWidth){
     val candidate=woken(ringIndex(l,i.U))
-    val load=candidate.type_ ===OP_TYPE.OP_LB || candidate.type_ ===OP_TYPE.OP_LBU || candidate.type_ ===OP_TYPE.OP_LH || candidate.type_ ===OP_TYPE.OP_LHU || candidate.type_ ===OP_TYPE.OP_LW
+    when(lsuIO.addr_valid || (load_valid.asUInt.andR && isLoad(candidate.type_))){
+      can_issue(i):=false.B
+    }
     for(j<-0 until ROBWidth){
-      when(load && (j.U(4.W)-lsuIO.l)<(lsuIO.r-lsuIO.l) && lsuIO.robs(j).id<candidate.id && lsuIO.robs(j).type_ >0.S && !lsuIO.robs(j).ready){ can_issue(i):=false.B }
+      when(isLoad(candidate.type_) && (j.U(4.W)-lsuIO.l)<(lsuIO.r-lsuIO.l) &&
+        lsuIO.robs(j).id<candidate.id && lsuIO.robs(j).type_ >0.S && !lsuIO.robs(j).ready){
+        can_issue(i):=false.B
+      }
     }
   }
 
-  when (io.clear_valid===true.B){
-    waiting:=false.B
+  when(io.clear_valid){
+    for(i<-0 until loadConcurrency){
+      when(load_valid(i) && load_issued(i) && !(response_fire && lsuIO.addr_id===i.U)){
+        load_discard(i):=true.B
+      }.otherwise{
+        load_valid(i):=false.B
+        load_issued(i):=false.B
+        load_discard(i):=false.B
+      }
+    }
   }.otherwise{
-  when (in_process===true.B){
-      when (waiting===true.B)
-      {
-        lsuIO.out_valid:=true.B
-        lsuIO.out_addr:=wanted
-        when (lsuIO.addr_received===true.B)
-        {
-          waiting:=false.B
-        }.otherwise
-        {
-          lsuIO.out_valid:=true.B
-          lsuIO.out_addr:=wanted
-          canOutput:=false.B
-        }
-      }
-      when (canOutput===true.B&&lsuIO.addr_valid===true.B){
-        io.out_cdb.valid:=true.B
-        io.out_cdb.id:=cur_rs.id
-        switch (cur_rs.type_)
-        {
-          is (OP_TYPE.OP_LB){
-            io.out_cdb.value:=Cat(Fill(24, load_value(7)), load_value(7,0))
-          }
-          is (OP_TYPE.OP_LBU){
-            io.out_cdb.value:=load_value(7,0)
-          }
-          is (OP_TYPE.OP_LH){
-            io.out_cdb.value:=Cat(Fill(16, load_value(15)), load_value(15,0))
-          }
-          is (OP_TYPE.OP_LHU){
-            io.out_cdb.value:=load_value(15,0)
-          }
-          is (OP_TYPE.OP_LW){
-            io.out_cdb.value:=load_value
+    when(lsuIO.addr_received){
+      load_issued(lsuIO.addr_received_id):=true.B
+    }
+    when(response_fire){
+      load_valid(lsuIO.addr_id):=false.B
+      load_issued(lsuIO.addr_id):=false.B
+      load_discard(lsuIO.addr_id):=false.B
+    }
+
+    val len=WireDefault(0.U(32.W))
+    val L=WireDefault(0.U(32.W))
+    val R=WireDefault(0.U(32.W))
+    val vals=Wire(Vec(4,UInt(9.W)))
+    for(i<-0 until 4){vals(i):=0x100.U}
+    when(start_process){
+      len:=Mux(temp_rs.type_ === OP_TYPE.OP_LW,4.U,
+        Mux(temp_rs.type_ === OP_TYPE.OP_LH || temp_rs.type_ === OP_TYPE.OP_LHU,2.U,
+          Mux(temp_rs.type_ === OP_TYPE.OP_LB || temp_rs.type_ === OP_TYPE.OP_LBU,1.U,0.U)))
+      when(len=/=0.U){
+        L:=(temp_rs.v1.asSInt+temp_rs.v2(11,0).asSInt).asUInt
+        R:=L+len
+        // Committed stores are older than every ROB store. Apply them first so
+        // younger buffer entries and then younger ROB entries override in order.
+        for(k<-0 until storeBufferWidth){
+          for(j<-0 until 4){
+            val byte_addr=lsuIO.store_addr(k)+j.U
+            val offset=byte_addr-L
+            when(lsuIO.store_valid(k) && lsuIO.store_mask(k)(j) && byte_addr>=L && byte_addr<R){
+              vals(offset(1,0)):=lsuIO.store_value(k)(8*j+7,8*j)
+            }
           }
         }
-        io.out_cdb.dest:=cur_rs.dest
-        in_process:=false.B
-      }
-  }
-    
-  val len=WireDefault(0.U(32.W))
-  val L=WireDefault(0.U(32.W))
-  val R=WireDefault(0.U(32.W))
-  val vals=Wire(Vec(4,UInt(9.W)))
-  for (i<-0 until 4){vals(i):=0x100.U}
-  when (start_process===true.B){
-    len:=Mux(temp_rs.type_ ===OP_TYPE.OP_LW,4.U,Mux(temp_rs.type_ ===OP_TYPE.OP_LH || temp_rs.type_ ===OP_TYPE.OP_LHU,2.U,Mux(temp_rs.type_ ===OP_TYPE.OP_LB || temp_rs.type_ ===OP_TYPE.OP_LBU,1.U,0.U)))
-    when (len=/=0.U){//load
-      L:=(temp_rs.v1.asSInt+temp_rs.v2(11,0).asSInt).asUInt
-      R:=L+len
-      for (i<-0 until ROBWidth){
-        when (i.U<(lsuIO.r-lsuIO.l)){
-          val rb=Wire(new ROB)
-          rb:=lsuIO.robs(ringIndex(lsuIO.l,i.U))
-          when (rb.ready && rb.id < temp_rs.id && rb.type_ > 0.S && rb.dest.asUInt < R && rb.dest.asUInt+rb.type_.asUInt > L){
-            for (j<-0 until 4){
-              val offset = Wire(UInt(32.W))
-              offset:=rb.dest.asUInt+j.U-L
-              when (j.S < rb.type_ && offset.asSInt >= 0.S && offset< len){
-                vals(offset(1,0)):=rb.value(8*j+7,8*j)
+        for(i<-0 until ROBWidth){
+          when(i.U<(lsuIO.r-lsuIO.l)){
+            val rb=Wire(new ROB)
+            rb:=lsuIO.robs(ringIndex(lsuIO.l,i.U))
+            when(rb.ready && rb.id<temp_rs.id && rb.type_ > 0.S &&
+              rb.dest.asUInt<R && rb.dest.asUInt+rb.type_.asUInt>L){
+              for(j<-0 until 4){
+                val offset=Wire(UInt(32.W))
+                offset:=rb.dest.asUInt+j.U-L
+                when(j.S<rb.type_ && offset.asSInt>=0.S && offset<len){
+                  vals(offset(1,0)):=rb.value(8*j+7,8*j)
+                }
               }
             }
           }
         }
-      }
-      forwarded:=vals
-      val flag=Wire(Bool())
-      flag:=false.B
-      for (i<-0 until 4)
-      {
-          when (i.U < len && vals(i)===0x100.U)
-          {
-            lsuIO.out_addr:=L
-            lsuIO.out_valid:=true.B
-            wanted:=L
-            waiting:= !lsuIO.addr_received
-            in_process:=true.B
-            flag:=true.B
-          }
-      }
-      when (flag===false.B){
-        switch (temp_rs.type_)
-        {
-          is (OP_TYPE.OP_LB){
-            res:=Cat(Fill(24, vals(0)(7)), vals(0)(7,0))
-          }
-          is (OP_TYPE.OP_LBU){
-            res:=vals(0)(7,0)
-          }
-          is (OP_TYPE.OP_LH){
-            res:=Cat(Fill(16, vals(1)(7)), vals(1)(7,0),vals(0)(7,0))
-          }
-          is (OP_TYPE.OP_LHU){
-            res:=Cat(vals(1)(7,0),vals(0)(7,0))
-          }
-          is (OP_TYPE.OP_LW){
-            res:=Cat(vals(3)(7,0),vals(2)(7,0),vals(1)(7,0),vals(0)(7,0))
-          }
+        val needs_memory=VecInit((0 until 4).map{i=>i.U<len && vals(i)===0x100.U}).asUInt.orR
+        when(needs_memory){
+          val alloc_id=PriorityEncoder(VecInit(load_valid.map(!_)).asUInt)
+          load_valid(alloc_id):=true.B
+          load_issued(alloc_id):=false.B
+          load_discard(alloc_id):=false.B
+          load_rs(alloc_id):=temp_rs
+          load_addr(alloc_id):=L
+          for(j<-0 until 4){load_forwarded(alloc_id)(j):=vals(j)}
+        }.otherwise{
+          val forwarded_value=Cat(vals(3)(7,0),vals(2)(7,0),vals(1)(7,0),vals(0)(7,0))
+          io.out_cdb.valid:=true.B
+          io.out_cdb.id:=temp_rs.id
+          io.out_cdb.value:=extended(temp_rs.type_,forwarded_value)
+          io.out_cdb.dest:=temp_rs.dest
         }
+      }.otherwise{
         io.out_cdb.valid:=true.B
         io.out_cdb.id:=temp_rs.id
-        io.out_cdb.value:=res
-        io.out_cdb.dest:=temp_rs.dest
+        io.out_cdb.value:=temp_rs.v2
+        io.out_cdb.dest:=temp_rs.v1.asSInt+temp_rs.dest(11,0).asSInt
       }
-    }.otherwise{//store
-      io.out_cdb.valid:=true.B
-        io.out_cdb.id:=temp_rs.id
-      io.out_cdb.value:=temp_rs.v2
-      io.out_cdb.dest:=temp_rs.v1.asSInt+temp_rs.dest(11,0).asSInt
     }
-  }
   }
 }
 
