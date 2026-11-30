@@ -62,6 +62,9 @@ class Committer extends Module{
   init.type_ := 0.S
   init.ready  := false.B
   val robs = RegInit(VecInit(Seq.fill(ROBWidth)(init)))
+  // Mispredictions redirect at writeback, but still train/retire in ROB order.
+  val recovered = RegInit(VecInit(Seq.fill(ROBWidth)(false.B)))
+  val recovery_index = WireDefault(l)
   io.out_l:=l
   io.out_r:=r
   io.out_space:=(ROBWidth-1).U-(r-l)
@@ -98,7 +101,7 @@ class Committer extends Module{
     l:=0.U
     r:=0.U
     waiting:=false.B
-    for(i<-0 until ROBWidth){robs(i).ready:=false.B}
+    for(i<-0 until ROBWidth){robs(i).ready:=false.B;recovered(i):=false.B}
   }.otherwise{
     for (i<-0 until ALU_NUM+2)//receive CDBs
     {
@@ -121,6 +124,7 @@ class Committer extends Module{
     {
       when (i.U<io.valid_num){
         robs(ringIndex(r,i.U)):=io.in_robs(i)
+        recovered(ringIndex(r,i.U)):=false.B
       }
     }
     r:=r+io.valid_num
@@ -158,12 +162,13 @@ class Committer extends Module{
             {
                 retired(i):=true.B
                 branch_used(i+1):=true.B
-                proceed(i+1):= !rb.value(0)
-                when (rb.value(0)===1.U)
+                proceed(i+1):= !rb.value(0) || recovered(index)
+                when (rb.value(0)===1.U && !recovered(index))
                 {        
                     io.out_flush:=true.B
                     io.out_flushval:=rb.id
                     io.out_newaddr:=rb.dest.asUInt                 
+                    recovery_index:=index
                 }
                 io.out_predictor_valid := true.B
                 io.out_predictor_addr := ~(rb.type_.asUInt)
@@ -173,5 +178,33 @@ class Committer extends Module{
         when(retired(i)){robs(index).ready:=false.B}
     }
     l:=l+io.out_commit_num
+    // The BRU broadcasts through the registered CDB. Only live, unresolved ROB
+    // entries may redirect; a stale result from a squashed branch is ignored.
+    // There is one BRU result port and at most one live entry with this id.
+    // Physical indexing avoids a bank of rotating ROB muxes in this scan.
+    val branch_result=io.cdbs(ALU_NUM+1)
+    for(index<-0 until ROBWidth){
+        when((index.U(4.W)-l)<(r-l) && !robs(index).ready && robs(index).type_ < 0.S &&
+          branch_result.valid && branch_result.dest===(-2).S &&
+          branch_result.id===robs(index).id && branch_result.value(0)){
+          io.out_flush:=true.B
+          io.out_flushval:=robs(index).id
+          io.out_newaddr:=robs(index).dest.asUInt
+          recovery_index:=index.U
+        }
+    }
+    when(io.out_flush){
+      // Keep the branch and its predecessors. Older retirement/CDB updates above
+      // remain effective; only the younger suffix is removed from the window.
+      r:=recovery_index+1.U
+      recovered(recovery_index):=true.B
+      for(index<-0 until ROBWidth){
+        val age=index.U(4.W)-l
+        when(age<(r-l) && age>(recovery_index-l)){
+          robs(index).ready:=false.B
+          recovered(index):=false.B
+        }
+      }
+    }
   }
 }

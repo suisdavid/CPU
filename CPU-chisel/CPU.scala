@@ -64,9 +64,9 @@ class CPU extends Module{
     val halt=RegInit(false.B)
     val waiting_val=Reg(UInt(32.W))
     
-    val flush=RegInit(false.B)
-    val flush_val=Reg(SInt(32.W))
-    val newaddr=Reg(UInt(32.W))
+    val flush=Wire(Bool())
+    val flush_val=Wire(SInt(32.W))
+    val newaddr=Wire(UInt(32.W))
 
     regs(0).value:=0.U(32.W)
     regs(0).prod:=(-1).S(32.W)
@@ -146,12 +146,13 @@ class CPU extends Module{
     for(i<-0 until ALU_NUM+2){
       cdbs(i):=executers(i).io.out_cdb
       executers(i).io.cdbs:=cdbs
-      executers(i).io.clear_valid:=flush || io.flush_valid
+      executers(i).io.clear_valid:=io.flush_valid
+      executers(i).io.squash_valid:=flush
       executers(i).io.clear_id:=flush_val
       executers(i).io.rs.foreach(_:=0.U.asTypeOf(new RS))
     }
     committer.io.cdbs:=cdbs
-    committer.io.clear_valid:=flush || io.flush_valid
+    committer.io.clear_valid:=io.flush_valid
     committer.io.store_received:=false.B
     issuer.io.cdbs:=cdbs
     issuer.io.clear_valid:=flush || io.flush_valid
@@ -181,7 +182,7 @@ class CPU extends Module{
     predictor.io.ures:=committer.io.out_predictor_res
     mult.io.a:=0.U;mult.io.b:=0.U;mult.io.op:=false.B;mult.io.valid:=0.U
     div.io.a:=0.U;div.io.b:=0.U;div.io.op:=false.B;div.io.valid:=0.U
-    mult.io.clear_valid:=flush || io.flush_valid;div.io.clear_valid:=flush || io.flush_valid
+    mult.io.clear_valid:=io.flush_valid;div.io.clear_valid:=io.flush_valid
     lsu.lsuIO.l:=committer.io.out_l;lsu.lsuIO.r:=committer.io.out_r;lsu.lsuIO.robs:=committer.io.out_robs
     lsu.lsuIO.addr_valid:=false.B;lsu.lsuIO.addr_id:=0.U;lsu.lsuIO.addr_value:=0.U
     lsu.lsuIO.addr_received:=false.B;lsu.lsuIO.addr_received_id:=0.U
@@ -554,7 +555,21 @@ class CPU extends Module{
       fetch_active:=false.B;fetch_done.foreach(_:=false.B)
       Icache.foreach(_.io.clear_status:=true.B)
     }
-    when(flush || io.flush_valid){
+    when(flush){
+      // Rebuild rename from surviving, unretired ROB entries in program order.
+      // Same-cycle architectural writeback above is retained. In particular,
+      // exclude the retiring prefix so it cannot recreate a dead producer tag.
+      for(reg<-1 until 32){regs(reg).prod:=(-1).S}
+      for(age<-0 until ROBWidth){
+        val rb=committer.io.out_robs(ringIndex(committer.io.out_l,age.U))
+        when(age.U>=committer.io.out_commit_num &&
+          age.U<(committer.io.out_r-committer.io.out_l) && rb.id<=flush_val.asUInt &&
+          rb.type_ === 0.S){
+          for(reg<-1 until 32){when(rb.dest===reg.S){regs(reg).prod:=rb.id.asSInt}}
+        }
+      }
+    }
+    when(io.flush_valid){
       cdbs.foreach(_:=0.U.asTypeOf(new CDB))
       for(i<-0 until 32){regs(i).prod:=(-1).S}
     }

@@ -281,6 +281,7 @@ class Executer extends Module{
 
     val clear_valid = Input(Bool())
     val clear_id = Input(SInt(32.W))
+    val squash_valid = Input(Bool())
 
     val out_cdb = Output(new CDB)
     val out_space = Output(UInt(32.W))
@@ -333,7 +334,7 @@ class Executer extends Module{
       }
     }
     r:=r+io.valid_num
-    when (in_process===false.B)
+    when (in_process===false.B && !io.squash_valid)
     {
       selected(0):=false.B
       for (i<-0 until RSWidth)
@@ -385,6 +386,14 @@ class Executer extends Module{
       rss(j):=woken((j+RSWidth-1)%RSWidth)
     }
   }
+  when(io.squash_valid && !io.clear_valid){
+    // Queue compaction preserves program order, so younger entries form a suffix.
+    // Wakeups of retained entries still happen in the recovery cycle.
+    val keep=VecInit((0 until RSWidth).map{index=>
+      (index.U(4.W)-l)<(r-l) && rss(index).id<=io.clear_id.asUInt
+    })
+    r:=l+PopCount(keep)
+  }
 
 }
 
@@ -430,10 +439,14 @@ class ALU(val id: Int) extends Executer {
   val isMulDiv=Wire(Bool())
   isMulDiv:=false.B
   val waiting=RegInit(false.B)
+  val discard=RegInit(false.B)
   val sgn = RegInit(false.B)//for mul and div
   when (io.clear_valid===true.B){
     waiting:=false.B
+    discard:=false.B
   }.otherwise{
+  val squash_current=io.squash_valid && in_process && cur_rs.id>io.clear_id.asUInt
+  when(squash_current){discard:=true.B}
   when (in_process===true.B)
   {
       when (waiting===true.B)
@@ -469,6 +482,7 @@ class ALU(val id: Int) extends Executer {
     }
   }
   when (start_process===true.B){
+    discard:=false.B
     temp_out_mult_valid:=false.B
     temp_out_div_valid:=false.B
     switch (temp_rs.type_){
@@ -622,6 +636,9 @@ class ALU(val id: Int) extends Executer {
         io.out_cdb.value:=res
     }
   }
+  // MDU responses identify the ALU, not the instruction. Drain a killed request
+  // before reusing cur_rs, otherwise an old response could complete a new op.
+  when(in_process && (discard || squash_current)){io.out_cdb.valid:=false.B}
   }
 }
 
@@ -672,7 +689,7 @@ class LSU extends Executer{
     load_valid(i) && !load_issued(i) && !load_discard(i)
   }))
   val request_id=PriorityEncoder(request_slots.asUInt)
-  lsuIO.out_valid:=request_slots.asUInt.orR && !io.clear_valid
+  lsuIO.out_valid:=request_slots.asUInt.orR && !io.clear_valid && !io.squash_valid
   lsuIO.out_id:=request_id
   lsuIO.out_addr:=load_addr(request_id)
 
@@ -683,7 +700,8 @@ class LSU extends Executer{
       lsuIO.addr_value(8*j+7,8*j),load_forwarded(lsuIO.addr_id)(j)(7,0))
   }
   val response_fire=lsuIO.addr_valid && load_valid(lsuIO.addr_id)
-  when(response_fire && !io.clear_valid && !load_discard(lsuIO.addr_id)){
+  when(response_fire && !io.clear_valid && !load_discard(lsuIO.addr_id) &&
+    !(io.squash_valid && response_rs.id>io.clear_id.asUInt)){
     io.out_cdb.valid:=true.B
     io.out_cdb.id:=response_rs.id
     io.out_cdb.dest:=response_rs.dest
@@ -705,11 +723,17 @@ class LSU extends Executer{
     }
   }
 
-  when(io.clear_valid){
+  when(io.clear_valid || io.squash_valid){
     for(i<-0 until loadConcurrency){
-      when(load_valid(i) && load_issued(i) && !(response_fire && lsuIO.addr_id===i.U)){
-        load_discard(i):=true.B
-      }.otherwise{
+      when(io.clear_valid || load_rs(i).id>io.clear_id.asUInt){
+        when(load_valid(i) && load_issued(i) && !(response_fire && lsuIO.addr_id===i.U)){
+          load_discard(i):=true.B
+        }.otherwise{
+          load_valid(i):=false.B
+          load_issued(i):=false.B
+          load_discard(i):=false.B
+        }
+      }.elsewhen(response_fire && lsuIO.addr_id===i.U){
         load_valid(i):=false.B
         load_issued(i):=false.B
         load_discard(i):=false.B

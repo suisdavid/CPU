@@ -173,6 +173,42 @@ def directed():
     for k in range(4): p.li(20+k,burst+4*k)
     p.emit(i(3,10,2,20,0),i(3,11,2,21,0),i(3,12,2,22,0),i(3,13,2,23,0))
     for k in range(4): p.check(10+k,values[k])
+    # Early recovery must preserve older unresolved producers/stores and rebuild
+    # rename across WAWs on the discarded path, at each instruction alignment.
+    for pad in range(4):
+        p.li(5,1000);p.li(6,7);p.li(20,0x2b0000+pad*4)
+        for _ in range(pad): p.emit(i(0x13,0,0,0,0))
+        p.emit(r(10,5,5,6,1),i(0x13,11,0,10,1),st(2,20,11))
+        branch_pc=p.pc;branch_index=len(p.code);p.emit(0)
+        p.emit(i(0x13,10,0,0,99),i(0x13,11,0,0,88),st(2,20,11))
+        p.code[branch_index]=branch(0,5,5,p.pc-branch_pc)
+        p.emit(i(0x13,12,0,10,2),i(3,13,2,20,0))
+        p.check(10,142);p.check(11,143);p.check(12,144);p.check(13,143)
+    # Resolve a branch from a cold load while younger DIVs/loads are in flight.
+    # Correct-path requests reuse the same execution units after stale responses.
+    for k in range(4):
+        cold=0x2c0000+k*0x100
+        p.emit_data(cold,1,0xdeadbeef,0xabcdef01,0x12345678)
+        p.li(20,cold);p.li(5,1000);p.li(6,7);p.li(7,1)
+        p.emit(i(3,10,2,20,0))
+        branch_pc=p.pc;branch_index=len(p.code);p.emit(0)
+        for rd in range(11,15): p.emit(r(rd,5,5,6,1))
+        p.emit(i(3,15,2,20,4),i(3,16,2,20,8),st(2,20,5,12))
+        p.code[branch_index]=branch(0,10,7,p.pc-branch_pc)
+        p.emit(r(11,7,5,6,1),i(3,15,2,20,4),i(3,16,2,20,12))
+        p.check(10,1);p.check(11,6);p.check(15,0xdeadbeef);p.check(16,0x12345678)
+    # A younger branch can recover first; the older DIV-dependent branch then
+    # overrides it. Neither its wrong-path store nor younger renames may survive.
+    p.li(5,1000);p.li(6,7);p.li(7,142);p.li(20,0x2d0000)
+    p.li(11,33);p.emit(st(2,20,11),r(10,5,5,6,1))
+    older_pc=p.pc;older_index=len(p.code);p.emit(0)
+    younger_pc=p.pc;younger_index=len(p.code);p.emit(0)
+    p.emit(i(0x13,11,0,0,99))
+    p.code[younger_index]=branch(0,5,5,p.pc-younger_pc)
+    p.emit(i(0x13,11,0,0,44),st(2,20,11))
+    for _ in range(16): p.emit(i(0x13,0,0,0,0))
+    p.code[older_index]=branch(0,10,7,p.pc-older_pc)
+    p.emit(i(3,12,2,20,0));p.check(10,142);p.check(11,33);p.check(12,33)
     # Exceed the committed-store capacity and overlap byte/halfword/word writes.
     # Loads must observe buffer age order, then younger ROB stores, before drain.
     committed=0x290000

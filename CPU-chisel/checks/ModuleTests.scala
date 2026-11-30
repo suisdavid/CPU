@@ -39,7 +39,7 @@ object ModuleTests extends App {
   }
   println(s"PASS divider: ${vectors.size} consecutive requests and flush")
   test(new ALU(0),Seq(VerilatorBackendAnnotation)){d=>
-    d.io.valid_num.poke(0.U);d.io.clear_valid.poke(false.B);d.io.clear_id.poke(0.S)
+    d.io.valid_num.poke(0.U);d.io.clear_valid.poke(false.B);d.io.clear_id.poke(0.S);d.io.squash_valid.poke(false.B)
     d.io.cdbs.foreach{c=>c.valid.poke(false.B);c.id.poke(0.U);c.dest.poke(0.S);c.value.poke(0.U)}
     d.aluIO.mult_valid.poke(0.U);d.aluIO.mult_res.poke(0.U);d.aluIO.mult_low_nonzero.poke(false.B);d.aluIO.mult_received.poke(0.U)
     d.aluIO.div_valid.poke(0.U);d.aluIO.div_res.poke(0.U);d.aluIO.div_received.poke(0.U)
@@ -56,6 +56,33 @@ object ModuleTests extends App {
       d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect((10*k+1).U);d.io.out_cdb.value.expect(16.U)
       d.clock.step();d.io.cdbs(0).valid.poke(false.B);d.io.out_cdb.valid.expect(false.B)
     }
+    // A killed DIV still owns this ALU's MDU response tag. Retain an older
+    // waiting ADD, and do not let the stale DIV response complete a new DIV.
+    d.io.clear_valid.poke(true.B);d.clock.step();d.io.clear_valid.poke(false.B)
+    d.io.valid_num.poke(2.U)
+    d.io.rs(0).type_.poke(OP_TYPE.OP_ADD);d.io.rs(0).id.poke(1001.U)
+    d.io.rs(0).q1.poke(7000.S);d.io.rs(0).q2.poke((-1).S);d.io.rs(0).v2.poke(7.U)
+    d.io.rs(1).type_.poke(OP_TYPE.OP_DIVU);d.io.rs(1).id.poke(1002.U)
+    d.io.rs(1).q1.poke((-1).S);d.io.rs(1).q2.poke((-1).S)
+    d.io.rs(1).v1.poke(1000.U);d.io.rs(1).v2.poke(7.U)
+    d.clock.step();d.io.valid_num.poke(0.U);d.aluIO.out_div_valid.expect(true.B)
+    d.clock.step();d.aluIO.div_received.poke(1.U)
+    d.io.squash_valid.poke(true.B);d.io.clear_id.poke(1001.S)
+    d.clock.step();d.io.squash_valid.poke(false.B);d.aluIO.div_received.poke(0.U)
+    d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke(7000.U);d.io.cdbs(0).value.poke(9.U)
+    d.io.valid_num.poke(1.U);d.io.rs(0).type_.poke(OP_TYPE.OP_DIVU)
+    d.io.rs(0).id.poke(1004.U);d.io.rs(0).q1.poke((-1).S)
+    d.io.rs(0).v1.poke(1000.U);d.io.rs(0).v2.poke(7.U)
+    d.clock.step();d.io.valid_num.poke(0.U);d.io.cdbs(0).valid.poke(false.B)
+    d.aluIO.div_valid.poke(1.U);d.aluIO.div_res.poke(999.U);d.io.out_cdb.valid.expect(false.B)
+    d.clock.step();d.aluIO.div_valid.poke(0.U)
+    d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(1001.U);d.io.out_cdb.value.expect(16.U)
+    d.clock.step();d.aluIO.out_div_valid.expect(true.B)
+    d.clock.step();d.aluIO.div_received.poke(1.U)
+    d.clock.step();d.aluIO.div_received.poke(0.U)
+    d.aluIO.div_valid.poke(1.U);d.aluIO.div_res.poke(142.U)
+    d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(1004.U);d.io.out_cdb.value.expect(142.U)
+    d.clock.step();d.aluIO.div_valid.poke(0.U);d.io.out_cdb.valid.expect(false.B)
   }
   println("PASS reservation station: younger ready issue, wakeup, and 40 ring wrap rounds")
 }
