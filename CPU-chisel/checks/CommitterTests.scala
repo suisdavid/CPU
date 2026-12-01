@@ -97,6 +97,47 @@ object CommitterTests extends App {
     d.clock.step();d.io.out_commit_num.expect(2.U);d.io.out_predictor_addr.expect(0x104.U)
     wb(1,Entry(4,value=44));d.clock.step()
 
+    // Recover before an older missing result completes. A same-cycle enqueue and
+    // a stale younger branch result must not survive the truncated ROB window.
+    clear();enqueue(Entry(101,5,ready=false),Entry(102,0x500,0,-0x201,ready=false),
+      Entry(103,0x600,0,-0x205,ready=false),Entry(104,0x800,123,4))
+    d.clock.step();idle();enqueue(Entry(105,6,55))
+    d.io.cdbs(ALU_NUM+1).valid.poke(true.B);d.io.cdbs(ALU_NUM+1).id.poke(102.U)
+    d.io.cdbs(ALU_NUM+1).dest.poke((-2).S);d.io.cdbs(ALU_NUM+1).value.poke(1.U)
+    d.io.out_flush.expect(true.B);d.io.out_flushval.expect(102.U)
+    d.io.out_newaddr.expect(0x500.U);d.io.out_commit_num.expect(0.U)
+    d.clock.step();idle();d.io.out_r.expect(2.U);d.io.out_l.expect(0.U)
+    d.io.out_space.expect((ROBWidth-3).U);d.io.out_flush.expect(false.B)
+    d.io.cdbs(ALU_NUM+1).valid.poke(true.B);d.io.cdbs(ALU_NUM+1).id.poke(103.U)
+    d.io.cdbs(ALU_NUM+1).dest.poke((-2).S);d.io.cdbs(ALU_NUM+1).value.poke(1.U)
+    d.io.out_flush.expect(false.B)
+    d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke(101.U)
+    d.io.cdbs(0).dest.poke(5.S);d.io.cdbs(0).value.poke(77.U)
+    d.clock.step();idle();enqueue(Entry(110,7,88));d.io.out_commit_num.expect(2.U)
+    wb(0,Entry(101,5,77));d.io.out_predictor_valid.expect(true.B)
+    d.io.out_predictor_res.expect(1.U);d.io.out_flush.expect(false.B)
+    d.clock.step();idle();d.io.out_commit_num.expect(1.U);wb(0,Entry(110,7,88))
+    d.io.out_store_valid.expect(false.B);d.clock.step()
+
+    // An older unresolved branch may squash a previously recovered younger one.
+    // Exercise every physical ROB position, including tail wrap at slot 15.
+    for(start<-0 until ROBWidth){
+      clear()
+      for(n<-0 until start){enqueue(Entry(n+1));d.clock.step();idle();d.clock.step()}
+      enqueue(Entry(201,0x700,0,-0x301,ready=false),Entry(202,0x800,0,-0x305,ready=false),Entry(203,9,99))
+      d.clock.step();idle()
+      d.io.cdbs(ALU_NUM+1).valid.poke(true.B);d.io.cdbs(ALU_NUM+1).id.poke(202.U)
+      d.io.cdbs(ALU_NUM+1).dest.poke((-2).S);d.io.cdbs(ALU_NUM+1).value.poke(1.U)
+      d.io.out_flush.expect(true.B);d.io.out_newaddr.expect(0x800.U)
+      d.clock.step();idle();d.io.out_r.expect(((start+2)%ROBWidth).U)
+      d.io.cdbs(ALU_NUM+1).valid.poke(true.B);d.io.cdbs(ALU_NUM+1).id.poke(201.U)
+      d.io.cdbs(ALU_NUM+1).dest.poke((-2).S);d.io.cdbs(ALU_NUM+1).value.poke(1.U)
+      d.io.out_flush.expect(true.B);d.io.out_newaddr.expect(0x700.U)
+      d.clock.step();idle();d.io.out_r.expect(((start+1)%ROBWidth).U)
+      d.io.out_commit_num.expect(1.U);d.io.out_flush.expect(false.B)
+      d.clock.step();d.io.out_commit_num.expect(0.U)
+    }
+
     // Mispredict at every lane: commit the branch, suppress all younger effects.
     for(branchLane<-0 until issueWidth){
       clear()

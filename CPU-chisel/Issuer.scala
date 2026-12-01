@@ -37,7 +37,6 @@ class Issuer extends Module{
     val robs = Input(Vec(ROBWidth,new ROB))
 
     val predictor_result = Input(Vec(issueWidth,UInt(32.W)))
-    val predictor_target = Input(Vec(issueWidth,UInt(32.W)))
 
     val out_executer_RS = Output(Vec(issueWidth,new RS))
     val out_executer_type = Output(Vec(issueWidth, UInt(32.W)))//0 for nothing, 1-ALU_NUM for alus, ALU_NUM+1 for LSU, ALU_NUM+2 for BRU
@@ -68,7 +67,6 @@ class Issuer extends Module{
   io.out_valid:=0.U
   io.out_new_pc_val:=nex_want
   val predictor_buffer=Reg(Vec(issuerBufferWidth,UInt(32.W)))
-  val predictor_target_buffer=Reg(Vec(issuerBufferWidth,UInt(32.W)))
   for(i<-0 until issueWidth){
     io.out_executer_RS(i):=0.U.asTypeOf(new RS)
     io.out_executer_type(i):=0.U
@@ -89,7 +87,6 @@ class Issuer extends Module{
        op_buffer(ringIndex(r,i.U)):=io.cur_op(i)
        id_buffer(ringIndex(r,i.U)):=io.id(i)
         predictor_buffer(ringIndex(r,i.U)):=io.predictor_result(i)
-        predictor_target_buffer(ringIndex(r,i.U)):=io.predictor_target(i)
     }
    }
     r:=l-1.U
@@ -99,7 +96,6 @@ class Issuer extends Module{
         op_buffer(ringIndex(r,i.U)):=io.cur_op(i)
         id_buffer(ringIndex(r,i.U)):=io.id(i)
         predictor_buffer(ringIndex(r,i.U)):=io.predictor_result(i)
-        predictor_target_buffer(ringIndex(r,i.U)):=io.predictor_target(i)
     }
    }
     r:=r+io.valid_num
@@ -171,11 +167,6 @@ class Issuer extends Module{
                     rob.id:=0.U
                     rob.value:= 0.U
                     rob.dest:= 0.S
-                    rob.control:=0.U
-                    rob.predicted_target:=0.U
-                    rob.control_target:=0.U
-                    rob.link_dest:=0.S
-                    rob.ras:=false.B
                     rob.type_ := 0.S
                     rob.ready := false.B
                     val rd=Wire(UInt(32.W))
@@ -375,9 +366,6 @@ class Issuer extends Module{
                                 executer_type:=alu_id
                                 rob.id:=clk+i.U
                                 rob.dest:=rd.asSInt
-                                rob.control:=Mux(rd===1.U || rd===5.U,1.U,0.U)
-                                rob.control_target:=(out_pc_val(i).asSInt+r1(20,0).asSInt).asUInt
-                                rob.link_dest:=rd.asSInt
                                 out_pc_val(i+1):=(out_pc_val(i).asSInt+r1(20,0).asSInt).asUInt
                                 val btb_applied=predictor_buffer(ringIndex(startingPoint,i.U))(31)
                                 halt:=Mux(btb_applied,0.U,2.U)
@@ -393,19 +381,10 @@ class Issuer extends Module{
 
                                 executer_type:=alu_id
                                 rob.id:=clk+i.U
+                                rob.dest:=rd.asSInt
                                 val base=Mux(lane_prods(r1(4,0))===(-1).S,io.reg(r1(4,0)).value,temp1)
-                                val actual_target=(base+r2(11,0).asSInt.pad(32).asUInt)&"hfffffffe".U
-                                val ras_predicted=predictor_buffer(ringIndex(startingPoint,i.U))(30)
-                                val target_applied=predictor_buffer(ringIndex(startingPoint,i.U))(31)
-                                rob.control:=Mux(rd===0.U,2.U,Mux(rd===1.U || rd===5.U,1.U,0.U))
-                                rob.control_target:=actual_target
-                                rob.predicted_target:=predictor_target_buffer(ringIndex(startingPoint,i.U))
-                                rob.link_dest:=rd.asSInt
-                                rob.ras:=ras_predicted
-                                rob.type_ := Mux(ras_predicted,(~id_buffer(ringIndex(startingPoint,i.U))).asSInt,0.S)
-                                rob.dest:=Mux(ras_predicted,actual_target.asSInt,rd.asSInt)
-                                out_pc_val(i+1):=Mux(target_applied,predictor_target_buffer(ringIndex(startingPoint,i.U)),actual_target)
-                                halt:=Mux(target_applied,0.U,2.U)
+                                out_pc_val(i+1):=(base+r2(11,0).asSInt.pad(32).asUInt)&"hfffffffe".U
+                                halt:=2.U
                             }
                         }
                         is(OP_TYPE.OP_AUIPC){

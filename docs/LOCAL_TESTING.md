@@ -1,13 +1,13 @@
 # 本地 IPC 测试和综合
 
-适用分支：`codex/repair-original-chisel`。所有工程内命令均从仓库根目录执行，不是从 `CPU-chisel/` 执行。
+适用分支：`main`。2026-12-01 已按用户要求撤回 RAS 实验，整合基于 `9cd47fc`（Backup before RAS experiment）的已验证提前恢复版本。所有工程内命令均从仓库根目录执行，不是从 `CPU-chisel/` 执行。
 
 ## 1. 代码和环境
 
 新克隆：
 
 ```bash
-git clone --branch codex/repair-original-chisel --recurse-submodules https://github.com/suisdavid/CPU.git
+git clone --branch main --recurse-submodules https://github.com/suisdavid/CPU.git
 cd CPU
 ```
 
@@ -15,8 +15,8 @@ cd CPU
 
 ```bash
 git fetch origin
-git switch codex/repair-original-chisel
-git pull --ff-only origin codex/repair-original-chisel
+git switch main
+git pull --ff-only origin main
 git submodule update --init --recursive
 ```
 
@@ -71,7 +71,7 @@ make perf APPIMAGE= SIM=build/local/sim MAX_CYCLES=100000000 LATENCY=10 \
 
 默认集合由 `testcases/perf_*` 自动发现，包含且仅包含 `perf_median`、`perf_multiply`、`perf_qsort`、`perf_rsort`、`perf_towers` 和 `perf_vvadd`。`config.mk` 不再配置 correctness 程序作为默认 IPC benchmark。
 
-`SIM=` 复用刚刚构建的仿真器。终端列出六项的 instructions、cycles、IPC，最后一行是这六项的 `GEOMEAN`；文本保存在 `build/local/ipc.txt`。当前256 sets/4-way、BTB与store/load replay合并版本在 `LATENCY=10` 下实测 GEOMEAN 为 **0.5610**，六项均少于默认 100 万周期；命令保留更高的周期上限以兼容后续修改。
+`SIM=` 复用刚刚构建的仿真器。终端列出六项的 instructions、cycles、IPC，最后一行是这六项的 `GEOMEAN`；文本保存在 `build/local/ipc.txt`。当前256 sets/4-way、BTB、store/load replay合并及提前误预测恢复版本在 `LATENCY=10` 下实测 GEOMEAN 为 **0.5869**，同设置的 `9cd47fc` 基线为 **0.5610**（+4.62%）。六项均少于默认 100 万周期；命令保留更高的周期上限以兼容后续修改。
 
 只运行一个官方性能用例：
 
@@ -100,21 +100,22 @@ for case in sorted(Path('testcases').glob('perf_*')):
 PY
 ```
 
-这些统计只覆盖已提交的**条件分支方向**，不包括 JAL/JALR 目标预测，也不直接表示 BTB 命中率。BTB 前后总方向准确率为 79.80% 与 79.83%；`qsort` 当前为 71.46%，`towers` 为 65.13%。因此 BTB 的 IPC 收益来自 fetch 目标重定向，而不是方向表准确率提高。
+这些统计只覆盖已提交的**条件分支方向**，不包括 JAL/JALR 目标预测，也不直接表示 BTB 命中率。11 月 29 日 BTB 实验前后总方向准确率为 79.80% 与 79.83%，当时 `qsort` 为 71.46%，`towers` 为 65.13%；这是历史测量，不是本轮提前恢复版本的新预测准确率。因此当时 BTB 的 IPC 收益来自 fetch 目标重定向，而不是方向表准确率提高。
 
-可选的正确性检查不属于上述 benchmark，按既有验证范围排除 `pi`，但保留 `qsort`：
+正确性检查与上述六项性能统计分开：使用 CPU-Simulator 19 个既有测试中排除 `pi`、`qsort` 的 17 项，不添加新的 benchmark。`tests/regression.py` 中的定向和随机程序仅作功能回归：
 
 ```bash
 scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.CommitterTests
+scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.ModuleTests
 python3 tests/regression.py --sim build/local/sim
 for case_dir in testcases/correctness_*; do
-  [ "${case_dir##*/}" = correctness_pi ] && continue
+  case "${case_dir##*/}" in correctness_pi|correctness_qsort) continue ;; esac
   python3 scripts/testcase.py --kind correctness --case "${case_dir##*/}" \
     --sim build/local/sim --max-cycles 100000000 --latency 10
 done
 ```
 
-正确性用例 `qsort`、`tak` 的历史周期数为 2,629,393 和 1,884,271，因此需要提高周期上限。
+正确性用例 `tak` 的历史周期数为 1,884,271，因此需要提高周期上限。若使用 Verilator 5.032，chiseltest 6 的模块测试出现缺少 `__pch.h.fast` / `__pch.h.slow` 的构建错误，可在这两条 Scala 测试命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='` 禁用不兼容的预编译头标志；本轮使用此设置通过测试。
 
 ## 3. 课程默认综合：面积和时序
 

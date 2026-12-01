@@ -34,15 +34,6 @@ class Predictor extends Module {//0 cycle
     val btb_write_addr = Input(Vec(issueWidth,UInt(32.W)))
     val btb_write_target = Input(Vec(issueWidth,UInt(32.W)))
     val btb_write_unconditional = Input(Vec(issueWidth,Bool()))
-    val ras_pred_valid = Output(Bool())
-    val ras_pred_target = Output(UInt(32.W))
-    val ras_fetch_call = Input(Vec(issueWidth,Bool()))
-    val ras_fetch_return = Input(Vec(issueWidth,Bool()))
-    val ras_fetch_link = Input(Vec(issueWidth,UInt(32.W)))
-    val ras_commit_valid = Input(Vec(issueWidth,Bool()))
-    val ras_commit_return = Input(Vec(issueWidth,Bool()))
-    val ras_commit_link = Input(Vec(issueWidth,UInt(32.W)))
-    val ras_flush = Input(Bool())
   })
   val PHT = RegInit(VecInit(Seq.fill(KSIZE)(1.U(3.W))))//2 bit saturate predictor,used for local prediction
   val LHT = RegInit(VecInit(Seq.fill(PSIZE)(0.U(KBIT.W))))//k-bit LOCAL HISTORY
@@ -55,16 +46,6 @@ class Predictor extends Module {//0 cycle
   val btb_tags=Reg(Vec(BTB_SETS,UInt(btbTagWidth.W)))
   val btb_targets=Reg(Vec(BTB_SETS,UInt(32.W)))
   val btb_types=Reg(Vec(BTB_SETS,Bool()))
-  val spec_stack=Reg(Vec(RAS_DEPTH,UInt(32.W)))
-  val committed_stack=Reg(Vec(RAS_DEPTH,UInt(32.W)))
-  val spec_sp=RegInit(0.U(log2Ceil(RAS_DEPTH+1).W))
-  val committed_sp=RegInit(0.U(log2Ceil(RAS_DEPTH+1).W))
-  val spec_sp_lanes=Wire(Vec(issueWidth+1,UInt(log2Ceil(RAS_DEPTH+1).W)))
-  val committed_sp_lanes=Wire(Vec(issueWidth+1,UInt(log2Ceil(RAS_DEPTH+1).W)))
-  spec_sp_lanes(0):=spec_sp
-  committed_sp_lanes(0):=committed_sp
-  io.ras_pred_valid:=spec_sp=/=0.U
-  io.ras_pred_target:=spec_stack(spec_sp-1.U)
 
 //query
   for (i<-0 until issueWidth)
@@ -98,33 +79,6 @@ class Predictor extends Module {//0 cycle
       btb_targets(index):=io.btb_write_target(i)
       btb_types(index):=io.btb_write_unconditional(i)
     }
-  }
-  for(i<-0 until issueWidth){
-    spec_sp_lanes(i+1):=spec_sp_lanes(i)
-    when(io.ras_fetch_call(i) && spec_sp_lanes(i)<RAS_DEPTH.U){
-      spec_stack(spec_sp_lanes(i)):=io.ras_fetch_link(i)
-      spec_sp_lanes(i+1):=spec_sp_lanes(i)+1.U
-    }
-    when(io.ras_fetch_return(i) && spec_sp_lanes(i)=/=0.U){
-      spec_sp_lanes(i+1):=spec_sp_lanes(i)-1.U
-    }
-    committed_sp_lanes(i+1):=committed_sp_lanes(i)
-    when(io.ras_commit_valid(i)){
-      when(io.ras_commit_return(i)){
-        when(committed_sp_lanes(i)=/=0.U){committed_sp_lanes(i+1):=committed_sp_lanes(i)-1.U}
-      }.otherwise{
-        when(committed_sp_lanes(i)<RAS_DEPTH.U){
-          committed_stack(committed_sp_lanes(i)):=io.ras_commit_link(i)
-          committed_sp_lanes(i+1):=committed_sp_lanes(i)+1.U
-        }
-      }
-    }
-  }
-  spec_sp:=spec_sp_lanes(issueWidth)
-  committed_sp:=committed_sp_lanes(issueWidth)
-  when(io.ras_flush){
-    spec_sp:=committed_sp
-    for(i<-0 until RAS_DEPTH){spec_stack(i):=committed_stack(i)}
   }
 
 //update

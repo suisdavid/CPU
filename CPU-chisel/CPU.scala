@@ -64,9 +64,9 @@ class CPU extends Module{
     val halt=RegInit(false.B)
     val waiting_val=Reg(UInt(32.W))
     
-    val flush=RegInit(false.B)
-    val flush_val=Reg(SInt(32.W))
-    val newaddr=Reg(UInt(32.W))
+    val flush=Wire(Bool())
+    val flush_val=Wire(SInt(32.W))
+    val newaddr=Wire(UInt(32.W))
 
     regs(0).value:=0.U(32.W)
     regs(0).prod:=(-1).S(32.W)
@@ -124,8 +124,6 @@ class CPU extends Module{
     val fetch_data=Reg(Vec(issueWidth,UInt(32.W)))
     val fetch_predictor=Reg(Vec(issueWidth,UInt(32.W)))
     val decode_predictor=Reg(Vec(issueWidth,UInt(32.W)))
-    val fetch_predicted_target=Reg(Vec(issueWidth,UInt(32.W)))
-    val decode_predicted_target=Reg(Vec(issueWidth,UInt(32.W)))
     val fetch_next_pc=Reg(UInt(32.W))
     val fetch_group_num=RegInit(issueWidth.U(32.W))
     val redirect=flush || issuer.io.out_pc_val_changed || io.flush_valid
@@ -148,12 +146,13 @@ class CPU extends Module{
     for(i<-0 until ALU_NUM+2){
       cdbs(i):=executers(i).io.out_cdb
       executers(i).io.cdbs:=cdbs
-      executers(i).io.clear_valid:=flush || io.flush_valid
+      executers(i).io.clear_valid:=io.flush_valid
+      executers(i).io.squash_valid:=flush
       executers(i).io.clear_id:=flush_val
       executers(i).io.rs.foreach(_:=0.U.asTypeOf(new RS))
     }
     committer.io.cdbs:=cdbs
-    committer.io.clear_valid:=flush || io.flush_valid
+    committer.io.clear_valid:=io.flush_valid
     committer.io.store_received:=false.B
     issuer.io.cdbs:=cdbs
     issuer.io.clear_valid:=flush || io.flush_valid
@@ -162,7 +161,6 @@ class CPU extends Module{
     issuer.io.id:=decoder.io.out_id
     issuer.io.cur_op:=decoder.io.out_op
     issuer.io.predictor_result:=decode_predictor
-    issuer.io.predictor_target:=decode_predicted_target
     issuer.io.robs:=committer.io.out_robs
     issuer.io.committer_space:=committer.io.out_space
     for(i<-0 until ALU_NUM+2){issuer.io.executer_space(i):=executers(i).io.out_space}
@@ -182,13 +180,9 @@ class CPU extends Module{
     predictor.io.uvalid:=committer.io.out_predictor_valid
     predictor.io.uaddr:=committer.io.out_predictor_addr
     predictor.io.ures:=committer.io.out_predictor_res
-    predictor.io.ras_commit_valid:=committer.io.out_control_valid
-    predictor.io.ras_commit_return:=committer.io.out_control_return
-    predictor.io.ras_commit_link:=committer.io.out_control_link
-    predictor.io.ras_flush:=flush || io.flush_valid
     mult.io.a:=0.U;mult.io.b:=0.U;mult.io.op:=false.B;mult.io.valid:=0.U
     div.io.a:=0.U;div.io.b:=0.U;div.io.op:=false.B;div.io.valid:=0.U
-    mult.io.clear_valid:=flush || io.flush_valid;div.io.clear_valid:=flush || io.flush_valid
+    mult.io.clear_valid:=io.flush_valid;div.io.clear_valid:=io.flush_valid
     lsu.lsuIO.l:=committer.io.out_l;lsu.lsuIO.r:=committer.io.out_r;lsu.lsuIO.robs:=committer.io.out_robs
     lsu.lsuIO.addr_valid:=false.B;lsu.lsuIO.addr_id:=0.U;lsu.lsuIO.addr_value:=0.U
     lsu.lsuIO.addr_received:=false.B;lsu.lsuIO.addr_received_id:=0.U
@@ -325,9 +319,6 @@ class CPU extends Module{
       predictor.io.btb_write_addr(i):=0.U
       predictor.io.btb_write_target(i):=0.U
       predictor.io.btb_write_unconditional(i):=false.B
-      predictor.io.ras_fetch_call(i):=false.B
-      predictor.io.ras_fetch_return(i):=false.B
-      predictor.io.ras_fetch_link(i):=0.U
     }
     val btb_hit=btb_applied.asUInt.orR
     val btb_lane=PriorityEncoder(btb_applied.asUInt)
@@ -336,40 +327,17 @@ class CPU extends Module{
     for(i<-0 until issueWidth){
       when(fetch_active && Icache(i).io.out_hit){fetch_done(i):=true.B;fetch_data(i):=Icache(i).io.out_rdata}
     }
-    val call_lane=Wire(Vec(issueWidth,Bool()))
-    val return_lane=Wire(Vec(issueWidth,Bool()))
-    val call_before=Wire(Vec(issueWidth,Bool()))
-    call_before(0):=false.B
-    for(i<-0 until issueWidth){
-      val op=decoder.io.opcode(i)
-      val rd=op(11,7)
-      val is_jal_or_jalr = op(6,0) === 0x6f.U || op(6,0) === 0x67.U
-      val is_link = (rd === 1.U) || (rd === 5.U)
-      call_lane(i) := is_jal_or_jalr && is_link
-      return_lane(i) := op(6,0) === "b1100111".U && rd === 0.U && predictor.io.ras_pred_valid
-      if(i>0){call_before(i):=call_before(i-1)||call_lane(i-1)}
-    }
-    val ras_candidates=VecInit((0 until issueWidth).map{i=>return_lane(i) && !call_before(i)}).asUInt
-    val ras_found=fetch_complete && ras_candidates.orR
-    val ras_lane=PriorityEncoder(ras_candidates)
-    val ras_target=predictor.io.ras_pred_target
-    val ras_use=ras_found && (!btb_hit || ras_lane<btb_lane)
-    val ras_next_pc=Mux(ras_use,ras_target,fetch_next_pc)
-    val ras_group_num=Mux(ras_use,ras_lane.pad(32)+1.U,fetch_group_num)
     when(fetch_complete){
       for(start<-0 until issueWidth){when(pc.value(3,2)===start.U){
         for(i<-0 until issueWidth){
           val bank=(start+i)%issueWidth
           decoder.io.id(i):=pc.value+(4*i).U
           decoder.io.opcode(i):=Mux(fetch_done(bank),fetch_data(bank),Icache(bank).io.out_rdata)
-          val base_predictor=fetch_predictor(bank)
-          decode_predictor(i):=Cat(base_predictor(31),ras_use && ras_lane===i.U,base_predictor(29,0))
-          decode_predicted_target(i):=Mux(ras_use && ras_lane===i.U,ras_target,
-            Mux(btb_applied(i),predictor.io.btb_target(i),0.U))
+          decode_predictor(i):=fetch_predictor(bank)
         }
       }}
-      decoder.io.valid_num:=ras_group_num
-      pc.value:=ras_next_pc
+      decoder.io.valid_num:=fetch_group_num
+      pc.value:=fetch_next_pc
       fetch_active:=false.B
     }
     // B and J targets are static in the instruction encoding. Allocation may be
@@ -379,20 +347,14 @@ class CPU extends Module{
       val instruction_pc=decoder.io.id(i)
       val is_conditional=op(6,0)==="b1100011".U
       val is_jal=op(6,0)==="b1101111".U
-      val is_jalr=op(6,0)==="b1100111".U
-      val rd=op(11,7)
       val b_imm=Cat(Fill(19,op(31)),op(31),op(7),op(30,25),op(11,8),0.U(1.W))
       val j_imm=Cat(Fill(11,op(31)),op(31),op(19,12),op(20),op(30,21),0.U(1.W))
-      predictor.io.btb_write_valid(i):=fetch_complete && i.U<ras_group_num && (is_conditional || is_jal)
+      predictor.io.btb_write_valid(i):=fetch_complete && i.U<fetch_group_num && (is_conditional || is_jal)
       predictor.io.btb_write_addr(i):=instruction_pc
       predictor.io.btb_write_target(i):=instruction_pc+Mux(is_jal,j_imm,b_imm)
       predictor.io.btb_write_unconditional(i):=is_jal
-      val valid_control=fetch_complete && i.U<ras_group_num
-      predictor.io.ras_fetch_call(i):=valid_control && (is_jal || is_jalr) && (rd===1.U || rd===5.U)
-      predictor.io.ras_fetch_return(i):=valid_control && is_jalr && rd===0.U && predictor.io.ras_pred_valid
-      predictor.io.ras_fetch_link(i):=instruction_pc+4.U
     }
-    when(fetch_start && !ras_use){
+    when(fetch_start){
       fetch_active:=true.B
       fetch_next_pc:=btb_next_pc
       fetch_group_num:=btb_group_num
@@ -593,7 +555,21 @@ class CPU extends Module{
       fetch_active:=false.B;fetch_done.foreach(_:=false.B)
       Icache.foreach(_.io.clear_status:=true.B)
     }
-    when(flush || io.flush_valid){
+    when(flush){
+      // Rebuild rename from surviving, unretired ROB entries in program order.
+      // Same-cycle architectural writeback above is retained. In particular,
+      // exclude the retiring prefix so it cannot recreate a dead producer tag.
+      for(reg<-1 until 32){regs(reg).prod:=(-1).S}
+      for(age<-0 until ROBWidth){
+        val rb=committer.io.out_robs(ringIndex(committer.io.out_l,age.U))
+        when(age.U>=committer.io.out_commit_num &&
+          age.U<(committer.io.out_r-committer.io.out_l) && rb.id<=flush_val.asUInt &&
+          rb.type_ === 0.S){
+          for(reg<-1 until 32){when(rb.dest===reg.S){regs(reg).prod:=rb.id.asSInt}}
+        }
+      }
+    }
+    when(io.flush_valid){
       cdbs.foreach(_:=0.U.asTypeOf(new CDB))
       for(i<-0 until 32){regs(i).prod:=(-1).S}
     }
