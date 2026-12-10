@@ -35,10 +35,10 @@ class Predictor extends Module {//0 cycle
     val btb_write_target = Input(Vec(issueWidth,UInt(32.W)))
     val btb_write_unconditional = Input(Vec(issueWidth,Bool()))
   })
-  val PHT = RegInit(VecInit(Seq.fill(KSIZE)(1.U(3.W))))//2 bit saturate predictor,used for local prediction
+  val PHT = RegInit(VecInit(Seq.fill(KSIZE)(1.U(2.W))))//2 bit saturate predictor,used for local prediction
   val LHT = RegInit(VecInit(Seq.fill(PSIZE)(0.U(KBIT.W))))//k-bit LOCAL HISTORY
-  val Gshare_status = RegInit(VecInit(Seq.fill(PSIZE)(1.U(3.W))))//used for global prediction,00:strongly not taken, 01: weakly not taken, 02: weakly taken, 03: strongly taken
-  val score = RegInit(VecInit(Seq.fill(PSIZE)(1.U(3.W))))//if score>=2,use Gshare, otherwise use BHT
+  val Gshare_status = RegInit(VecInit(Seq.fill(PSIZE)(1.U(2.W))))//used for global prediction,00:strongly not taken, 01: weakly not taken, 02: weakly taken, 03: strongly taken
+  val score = RegInit(VecInit(Seq.fill(PSIZE)(1.U(2.W))))//if score>=2,use Gshare, otherwise use BHT
   val history = RegInit(0.U(PBIT.W))//PBIT bits of committed actual branch outcomes
   val btbIndexWidth=log2Ceil(BTB_SETS)
   val btbTagWidth=32-btbIndexWidth-2
@@ -108,10 +108,10 @@ class Predictor extends Module {//0 cycle
         }
         val tkrev = Wire(Bool())
         tkrev := taken^reverted
-        val temp = Wire(UInt(3.W))
+        val temp = Wire(UInt(2.W))
         temp := Gshare_status(_subaddr^globalhistory)
         Gshare_status(_subaddr^globalhistory) := Mux(tkrev,Mux(temp===3.U,3.U,temp+1.U),Mux(temp===0.U,0.U,temp-1.U))
-        val temp2=Wire(UInt(KBIT.W))
+        val temp2=Wire(UInt(2.W))
         temp2 := PHT(Cat(_subaddr,_localhistory))
         PHT(Cat(_subaddr,_localhistory)):=  Mux(tkrev,Mux(temp2===3.U,3.U,temp2+1.U),Mux(temp2===0.U,0.U,temp2-1.U))
         history:= Cat(history(PBIT-2,0),tkrev)

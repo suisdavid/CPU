@@ -171,6 +171,7 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
                   isdirty:=false.B
                 }.otherwise{
                   waiting:=1.U
+                  io.out_neednew:=true.B
                 }
             }
         }
@@ -236,10 +237,16 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
             }
         }
     }
+    // Branch recovery may cancel a speculative read, never a dirty writeback.
+    when(io.clear_status && !lstStore && waiting=/=2.U){
+      waiting:=0.U;lstLoad:=false.B
+      io.out_hit:=false.B;io.out_done:=false.B;io.out_neednew:=false.B
+    }
     // Accept a new query after an idle cycle or a load hit. Stores, allocation
     // and refill write SRAM above, so they cannot share that cycle with a query.
-    io.out_ready:=waiting===0.U && !write_data && !io.clear_status &&
-      (!(lstLoad||lstStore) || (lstLoad && io.out_done))
+    val cancel_waiting=io.clear_status && !lstStore && waiting===1.U
+    io.out_ready:=(waiting===0.U && !write_data && !io.clear_status &&
+      (!(lstLoad||lstStore) || (lstLoad && io.out_done))) || cancel_waiting
     when(io.out_ready && (io.load_valid || io.store_valid)){
       needTag:=tag;lstLoad:=io.load_valid;lstStore:=io.store_valid
       lstData:=io.wdata;lstMask:=io.wmask;lstIdx:=set_idx;pendingAddr:=io.addr
@@ -247,11 +254,6 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
         tagRams(i).en:=true.B;tagRams(i).addr:=set_idx
         dataRams(i).en:=true.B;dataRams(i).addr:=set_idx
       }
-    }
-    // Branch recovery may cancel a speculative read, never a dirty writeback.
-    when(io.clear_status && !lstStore && waiting=/=2.U){
-      waiting:=0.U;lstLoad:=false.B
-      io.out_hit:=false.B;io.out_done:=false.B;io.out_neednew:=false.B
     }
     for(i<-0 until lineNum){
       when(valid_en(i)){valid(i)(lstIdx):=valid_next(i)}

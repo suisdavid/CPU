@@ -53,5 +53,102 @@
   "simulator_sha256": "8444a52a0d88b52d5bbb35c869a6982fa9fea3030ae2e9d70a0030266ddac9ff",
   "measurement_date": "2026-11-24",
   "verilator": "5.020",
-  "command": "python3 scripts/testcase.py --kind perf --sim build/sim --max-cycles 100000000 --latency 10"
+  "command": "python3 scripts/testcase.py --kind perf --sim build/sim --max-cycles 100000000 --latency 10",
+  "latest_measurement_key": "local_optimization_2026_12_10",
+  "local_optimization_2026_12_10": {
+    "baseline_commit": "32831f3c00246ab498acb37cf50a9895cf0abd9f",
+    "branch": "codex/ipc-verified-20261210",
+    "measurement_date": "2026-12-10",
+    "rtl_sha256": "da4428473dc449398900dd6148bb5624edafb59631a49cf74d98c1e4beada659",
+    "verilator": "5.032",
+    "chisel": "6.4.0",
+    "firtool": "1.62.0",
+    "latency": 10,
+    "max_cycles": 100000000,
+    "testcases_commit": "29f980727f7d99a1842a58f34091c7579ba3fe85",
+    "instructions_source": "Unmodified official testcase metrics.json; includes final MMIO store",
+    "geomean_ipc": 0.7649497081487542,
+    "baseline_geomean_ipc": 0.5869103740543435,
+    "baseline_retested_this_session": false,
+    "baseline_source": "Parent commit CPU-chisel/REPAIR_NOTES.md validation record",
+    "relative_gain_percent": 30.335012288933495,
+    "cases": [
+      {
+        "case": "perf_median",
+        "dynamic_instructions": 6961,
+        "cycles": 11660,
+        "ipc": 0.5969982847341337,
+        "passed": true
+      },
+      {
+        "case": "perf_multiply",
+        "dynamic_instructions": 21722,
+        "cycles": 14072,
+        "ipc": 1.5436327458783399,
+        "passed": true
+      },
+      {
+        "case": "perf_qsort",
+        "dynamic_instructions": 139900,
+        "cycles": 218979,
+        "ipc": 0.6388740472830728,
+        "passed": true
+      },
+      {
+        "case": "perf_rsort",
+        "dynamic_instructions": 195719,
+        "cycles": 306161,
+        "ipc": 0.6392682281544677,
+        "passed": true
+      },
+      {
+        "case": "perf_towers",
+        "dynamic_instructions": 5278,
+        "cycles": 6789,
+        "ipc": 0.7774340845485344,
+        "passed": true
+      },
+      {
+        "case": "perf_vvadd",
+        "dynamic_instructions": 4524,
+        "cycles": 6607,
+        "ipc": 0.6847283184501286,
+        "passed": true
+      }
+    ],
+    "cache": {
+      "icache_total_data_bytes": 16384,
+      "dcache_data_bytes": 4096,
+      "ways": 4,
+      "sets_per_bank": 256,
+      "word_bytes": 4
+    },
+    "validation": {
+      "correctness_passed": 17,
+      "correctness_failed": 0,
+      "correctness_excluded": [
+        "correctness_pi",
+        "correctness_qsort"
+      ],
+      "normal_programs": 21,
+      "normal_checks": 6657,
+      "random_axi_programs": 21,
+      "random_axi_checks": 6657,
+      "single_outstanding_checks": 1637,
+      "module_tests": "passed",
+      "lsu_tests": "passed",
+      "scalar_area_input_directed_checks": 1637,
+      "default_rtl_regeneration_sha256_matched": true
+    },
+    "area": {
+      "budget_um2": 36000,
+      "whole_cpu_um2": null,
+      "budget_verified": false,
+      "timing_verified": false,
+      "sram_model_um2_per_bit": 0.0419904,
+      "icache_data_and_tag_sram_um2": 8943.6192768,
+      "dcache_data_and_tag_sram_um2": 2321.9011584,
+      "scope": "SRAM figures exclude metadata registers, control logic, all execution/ROB/RS/predictor logic; no completed whole-CPU synthesis for this revision."
+    }
+  }
 }

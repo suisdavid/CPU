@@ -273,7 +273,7 @@ class Divider extends Module{//unsigned
 
 
 
-class Executer extends Module{
+class Executer(val memoryOrdering:Boolean=false) extends Module{
   val io = IO(new Bundle {
     val valid_num = Input(UInt(32.W))
     val rs = Input(Vec(issueWidth,new RS))
@@ -336,48 +336,65 @@ class Executer extends Module{
     r:=r+io.valid_num
     when (in_process===false.B && !io.squash_valid)
     {
-      selected(0):=false.B
-      for (i<-0 until RSWidth)
-      {
-        selected(i+1):=selected(i)
-        when (i.U<(r-l)&&woken(ringIndex(l,i.U)).q1=== (-1).S&&woken(ringIndex(l,i.U)).q2=== (-1).S && can_issue(i))
+      if(!memoryOrdering){
+        // Rotate readiness bits, then read the selected wide RS payload once.
+        val ready=VecInit((0 until RSWidth).map(j=>
+          woken(j).q1===(-1).S && woken(j).q2===(-1).S))
+        val eligible=VecInit((0 until RSWidth).map(i=>
+          i.U<(r-l) && ready(ringIndex(l,i.U)) && can_issue(i)))
+        val offset=PriorityEncoder(eligible.asUInt)
+        when(eligible.asUInt.orR){
+          val chosen=woken(ringIndex(l,offset))
+          temp_rs:=chosen
+          cur_rs:=chosen
+          selected_offset:=offset
+          l:=l+1.U
+          start_process:=true.B
+        }
+      }else{
+        selected(0):=false.B
+        for (i<-0 until RSWidth)
         {
-          val len=Wire(UInt(32.W))
-          val rs=Wire(new RS)
-          val L1=Wire(UInt(32.W))
-          val R1=Wire(UInt(32.W))
-          val flag=Wire(Bool())
-          rs:=woken(ringIndex(l,i.U))
-          len:=Mux(rs.type_ === OP_TYPE.OP_LW,4.U(32.W),Mux(rs.type_ === OP_TYPE.OP_LH||rs.type_ === OP_TYPE.OP_LHU, 2.U(32.W),Mux(rs.type_ === OP_TYPE.OP_LB||rs.type_ === OP_TYPE.OP_LBU,1.U(32.W),0.U(32.W))))
-          L1:=(rs.v1.asSInt+rs.v2(11,0).asSInt).asUInt
-          R1:=L1+len
-          flag:=false.B
-          when (len=/=0.U){
-            for (j<-0 until i){
-              val tp=Wire(UInt(32.W))
-              val temp_rs=Wire(new RS)
-              val L2=Wire(UInt(32.W))
-              val R2=Wire(UInt(32.W))
-              temp_rs:=woken(ringIndex(l,j.U))
-              tp := Mux(temp_rs.type_ === OP_TYPE.OP_SB,1.U(32.W),Mux(temp_rs.type_ === OP_TYPE.OP_SH, 2.U(32.W),Mux(temp_rs.type_ === OP_TYPE.OP_SW,4.U(32.W),0.U(32.W))))
-              L2:=(temp_rs.v1.asSInt+temp_rs.dest(11,0).asSInt).asUInt
-              R2:=L2+tp
-              when(tp=/=0.U&&(temp_rs.q1=/= (-1).S||(L2<R1&&L1<R2))){
-                flag:=true.B
+          selected(i+1):=selected(i)
+          when (i.U<(r-l)&&woken(ringIndex(l,i.U)).q1=== (-1).S&&woken(ringIndex(l,i.U)).q2=== (-1).S && can_issue(i))
+          {
+            val len=Wire(UInt(32.W))
+            val rs=Wire(new RS)
+            val L1=Wire(UInt(32.W))
+            val R1=Wire(UInt(32.W))
+            val flag=Wire(Bool())
+            rs:=woken(ringIndex(l,i.U))
+            len:=Mux(rs.type_ === OP_TYPE.OP_LW,4.U(32.W),Mux(rs.type_ === OP_TYPE.OP_LH||rs.type_ === OP_TYPE.OP_LHU, 2.U(32.W),Mux(rs.type_ === OP_TYPE.OP_LB||rs.type_ === OP_TYPE.OP_LBU,1.U(32.W),0.U(32.W))))
+            L1:=(rs.v1.asSInt+rs.v2(11,0).asSInt).asUInt
+            R1:=L1+len
+            flag:=false.B
+            when (len=/=0.U){
+              for (j<-0 until i){
+                val tp=Wire(UInt(32.W))
+                val temp_rs=Wire(new RS)
+                val L2=Wire(UInt(32.W))
+                val R2=Wire(UInt(32.W))
+                temp_rs:=woken(ringIndex(l,j.U))
+                tp := Mux(temp_rs.type_ === OP_TYPE.OP_SB,1.U(32.W),Mux(temp_rs.type_ === OP_TYPE.OP_SH, 2.U(32.W),Mux(temp_rs.type_ === OP_TYPE.OP_SW,4.U(32.W),0.U(32.W))))
+                L2:=(temp_rs.v1.asSInt+temp_rs.dest(11,0).asSInt).asUInt
+                R2:=L2+tp
+                when(tp=/=0.U&&(temp_rs.q1=/= (-1).S||(L2<R1&&L1<R2))){
+                  flag:=true.B
+                }
               }
             }
+            when (selected(i)===false.B&&flag===false.B)
+            {
+              selected(i+1):=true.B
+              temp_rs:=rs
+              cur_rs:=rs
+              selected_offset:=i.U
+              l:=l+1.U
+              start_process:=true.B
+
+            }
           }
-          when (selected(i)===false.B&&flag===false.B)
-          {
-            selected(i+1):=true.B
-            temp_rs:=rs
-            cur_rs:=rs
-            selected_offset:=i.U
-            l:=l+1.U
-            start_process:=true.B
-            
-          }
-        } 
+        }
       }
     }
   }
@@ -642,7 +659,7 @@ class ALU(val id: Int) extends Executer {
   }
 }
 
-class LSU extends Executer{
+class LSU extends Executer(memoryOrdering=true){
   val loadIndexWidth=math.max(1,log2Ceil(loadConcurrency))
   val lsuIO= IO(new Bundle {
     val robs = Input(Vec(ROBWidth,new ROB))
@@ -665,6 +682,7 @@ class LSU extends Executer{
 
   val load_valid=RegInit(VecInit(Seq.fill(loadConcurrency)(false.B)))
   val load_issued=RegInit(VecInit(Seq.fill(loadConcurrency)(false.B)))
+  val load_local=RegInit(VecInit(Seq.fill(loadConcurrency)(false.B)))
   val load_discard=RegInit(VecInit(Seq.fill(loadConcurrency)(false.B)))
   val load_rs=Reg(Vec(loadConcurrency,new RS))
   val load_addr=Reg(Vec(loadConcurrency,UInt(32.W)))
@@ -686,21 +704,25 @@ class LSU extends Executer{
   }
 
   val request_slots=WireInit(VecInit((0 until loadConcurrency).map{i=>
-    load_valid(i) && !load_issued(i) && !load_discard(i)
+    load_valid(i) && !load_issued(i) && !load_discard(i) && !load_local(i)
   }))
   val request_id=PriorityEncoder(request_slots.asUInt)
   lsuIO.out_valid:=request_slots.asUInt.orR && !io.clear_valid && !io.squash_valid
   lsuIO.out_id:=request_id
   lsuIO.out_addr:=load_addr(request_id)
 
-  val response_rs=load_rs(lsuIO.addr_id)
+  val local_slots=VecInit((0 until loadConcurrency).map(i=>
+    load_valid(i) && load_local(i) && !load_discard(i)))
+  val response_present=lsuIO.addr_valid || local_slots.asUInt.orR
+  val response_id=Mux(lsuIO.addr_valid,lsuIO.addr_id,PriorityEncoder(local_slots.asUInt))
+  val response_rs=load_rs(response_id)
   val response_bytes=Wire(Vec(4,UInt(8.W)))
   for(j<-0 until 4){
-    response_bytes(j):=Mux(load_forwarded(lsuIO.addr_id)(j)(8),
-      lsuIO.addr_value(8*j+7,8*j),load_forwarded(lsuIO.addr_id)(j)(7,0))
+    response_bytes(j):=Mux(load_forwarded(response_id)(j)(8),
+      lsuIO.addr_value(8*j+7,8*j),load_forwarded(response_id)(j)(7,0))
   }
-  val response_fire=lsuIO.addr_valid && load_valid(lsuIO.addr_id)
-  when(response_fire && !io.clear_valid && !load_discard(lsuIO.addr_id) &&
+  val response_fire=response_present && load_valid(response_id)
+  when(response_fire && !io.clear_valid && !load_discard(response_id) &&
     !(io.squash_valid && response_rs.id>io.clear_id.asUInt)){
     io.out_cdb.valid:=true.B
     io.out_cdb.id:=response_rs.id
@@ -708,32 +730,38 @@ class LSU extends Executer{
     io.out_cdb.value:=extended(response_rs.type_,response_bytes.asUInt)
   }
 
-  // A load may not bypass an older store whose address/data is still unknown.
-  // A response owns the single LSU CDB port; a full table only blocks new loads.
+  // RS blocks unknown/overlapping older stores. Cover the one-cycle gap
+  // after a store leaves RS and before its registered CDB marks ROB ready.
+  val store_cdb_pending=VecInit((0 until ROBWidth).map{j=>
+    (j.U(4.W)-lsuIO.l)<(lsuIO.r-lsuIO.l) && lsuIO.robs(j).type_ > 0.S &&
+      !lsuIO.robs(j).ready && io.cdbs(ALU_NUM).valid &&
+      io.cdbs(ALU_NUM).id===lsuIO.robs(j).id
+  }).asUInt.orR
+  // Address generation may overlap a response. Fully forwarded results use a
+  // local table entry when the single CDB port is occupied by another load.
   for(i<-0 until RSWidth){
     val candidate=woken(ringIndex(l,i.U))
-    when(lsuIO.addr_valid || (load_valid.asUInt.andR && isLoad(candidate.type_))){
+    when((response_present && !isLoad(candidate.type_)) ||
+      (load_valid.asUInt.andR && !response_fire && isLoad(candidate.type_))){
       can_issue(i):=false.B
     }
-    for(j<-0 until ROBWidth){
-      when(isLoad(candidate.type_) && (j.U(4.W)-lsuIO.l)<(lsuIO.r-lsuIO.l) &&
-        lsuIO.robs(j).id<candidate.id && lsuIO.robs(j).type_ >0.S && !lsuIO.robs(j).ready){
-        can_issue(i):=false.B
-      }
+    when(isLoad(candidate.type_) && store_cdb_pending &&
+      io.cdbs(ALU_NUM).id<candidate.id){
+      can_issue(i):=false.B
     }
   }
 
   when(io.clear_valid || io.squash_valid){
     for(i<-0 until loadConcurrency){
       when(io.clear_valid || load_rs(i).id>io.clear_id.asUInt){
-        when(load_valid(i) && load_issued(i) && !(response_fire && lsuIO.addr_id===i.U)){
+        when(load_valid(i) && load_issued(i) && !(response_fire && response_id===i.U)){
           load_discard(i):=true.B
         }.otherwise{
           load_valid(i):=false.B
           load_issued(i):=false.B
           load_discard(i):=false.B
         }
-      }.elsewhen(response_fire && lsuIO.addr_id===i.U){
+      }.elsewhen(response_fire && response_id===i.U){
         load_valid(i):=false.B
         load_issued(i):=false.B
         load_discard(i):=false.B
@@ -744,9 +772,9 @@ class LSU extends Executer{
       load_issued(lsuIO.addr_received_id):=true.B
     }
     when(response_fire){
-      load_valid(lsuIO.addr_id):=false.B
-      load_issued(lsuIO.addr_id):=false.B
-      load_discard(lsuIO.addr_id):=false.B
+      load_valid(response_id):=false.B
+      load_issued(response_id):=false.B
+      load_discard(response_id):=false.B
     }
 
     val len=WireDefault(0.U(32.W))
@@ -789,8 +817,11 @@ class LSU extends Executer{
           }
         }
         val needs_memory=VecInit((0 until 4).map{i=>i.U<len && vals(i)===0x100.U}).asUInt.orR
-        when(needs_memory){
-          val alloc_id=PriorityEncoder(VecInit(load_valid.map(!_)).asUInt)
+        when(needs_memory || response_present){
+          val available=VecInit((0 until loadConcurrency).map(i=>
+            !load_valid(i) || (response_fire && response_id===i.U)))
+          val alloc_id=PriorityEncoder(available.asUInt)
+          load_local(alloc_id):= !needs_memory
           load_valid(alloc_id):=true.B
           load_issued(alloc_id):=false.B
           load_discard(alloc_id):=false.B

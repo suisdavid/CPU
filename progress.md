@@ -1,5 +1,17 @@
 # CPU 交接进度
 
+2026-12-10：在 `codex/ipc-verified-20261210` 保存正确性验证后的局部优化；父提交为 `32831f3`，不合并 main。D-cache 保留 4 KiB，I-cache 总计 16 KiB。当前几何平均 IPC 为 **0.76494971**，相对 main 已记录基线 0.58691037 提升 **30.34%**。IPC 尚未达到 1，**尚未确认整机面积不超过 36,000 µm²**。
+
+## 2026-12-10：在新分支保存已验证版本
+
+- 保留 load 返回/发射重叠、AXI R/replay 提前返回、Cache miss/dirty writeback 交接、JALR 最后目标预测；没有 RAS。
+- 精简非 LSU 的访存检查、RS 数据选择和预测器计数器。未增加跟踪文件，保持原主架构及资源容量。
+- 17/17 既有正确性、六项性能输出、普通与背压各 21/21 程序、模块与 LSU 定向测试通过。单 outstanding 1,637 项通过。
+- 当前参数与结果保存在 `CPU-chisel/measurements/ipc.json` 的 `local_optimization_2026_12_10`；详细边界见 `CPU-chisel/REPAIR_NOTES.md`。
+- 下一步是完成整机面积核算，再决定 Cache 容量；当前 4 KiB D-cache 也未被标记为面积达标。
+
+## 历史交接记录
+
 更新日期：2026-12-01。当前分支：`main`。以 `5f0246d` 为父提交撤回 RAS，纳入已验证的 `32a01c6` 提前恢复版本。
 
 ## 2026-12-01：按用户要求舍弃 RAS 并整合至 main

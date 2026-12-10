@@ -46,6 +46,9 @@ class Issuer extends Module{
     val out_valid = Output(UInt(32.W))
     val out_new_pc_val= Output(UInt(32.W))
     val out_pc_val_changed = Output(Bool())
+    val out_jalr_valid = Output(Bool())
+    val out_jalr_pc = Output(UInt(32.W))
+    val out_jalr_target = Output(UInt(32.W))
   })
   //the buffer queue
   val clk=RegInit(1.U(32.W))
@@ -63,6 +66,7 @@ class Issuer extends Module{
   val startALU=RegInit(0.U(2.W))//the first alu to select
   val frozen = RegInit(false.B)//frozen means the issuer is waiting for the right pc_val
   io.out_pc_val_changed:=false.B
+  io.out_jalr_valid:=false.B;io.out_jalr_pc:=0.U;io.out_jalr_target:=0.U
   io.out_space := (issuerBufferWidth-1).U - (r-l)
   io.out_valid:=0.U
   io.out_new_pc_val:=nex_want
@@ -383,8 +387,15 @@ class Issuer extends Module{
                                 rob.id:=clk+i.U
                                 rob.dest:=rd.asSInt
                                 val base=Mux(lane_prods(r1(4,0))===(-1).S,io.reg(r1(4,0)).value,temp1)
-                                out_pc_val(i+1):=(base+r2(11,0).asSInt.pad(32).asUInt)&"hfffffffe".U
-                                halt:=2.U
+                                val target=(base+r2(11,0).asSInt.pad(32).asUInt)&"hfffffffe".U
+                                out_pc_val(i+1):=target
+                                io.out_jalr_valid:=true.B
+                                io.out_jalr_pc:=id_buffer(ringIndex(startingPoint,i.U))
+                                io.out_jalr_target:=target
+                                // The next buffered PC is checked against this resolved
+                                // target before issue, including stale BTB predictions.
+                                val btb_applied=predictor_buffer(ringIndex(startingPoint,i.U))(31)
+                                halt:=Mux(btb_applied,0.U,2.U)
                             }
                         }
                         is(OP_TYPE.OP_AUIPC){

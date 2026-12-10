@@ -245,6 +245,31 @@ def directed():
     p.emit(jal(0,loop-p.pc))
     p.code[exit_index]=branch(0,5,0,p.pc-exit_pc)
     p.check(5,0)
+    # Six dirty words alias one four-way set, followed by partial updates.
+    victim_base=0x600000
+    for round_ in range(3):
+        for k in range(6):
+            p.li(20,victim_base+k*4096);p.li(5,0x12340000+round_*32+k)
+            p.emit(st(2,20,5))
+        for k in [0,1,5,2,4,3]:
+            p.li(20,victim_base+k*4096);p.emit(i(3,10,2,20,0))
+            p.check(10,0x12340000+round_*32+k)
+        p.li(20,victim_base);p.li(5,0xab);p.emit(st(0,20,5,1),i(3,10,2,20,0))
+        p.check(10,0x1234ab00+round_*32)
+    # One JALR PC alternates targets; stale BTB targets must be rejected.
+    p.li(5,0);p.li(6,12);p.li(10,0)
+    target_init=len(p.code);p.li(8,0)
+    toggle_init=len(p.code);p.li(9,0)
+    loop=p.pc
+    p.emit(r(8,4,8,9),i(0x67,1,0,8,0),i(0x13,5,0,5,1))
+    p.emit(branch(1,5,6,loop-p.pc))
+    skip_index=len(p.code);skip_pc=p.pc;p.emit(0)
+    target_a=p.pc;p.emit(i(0x13,10,0,10,3),i(0x67,0,0,1,0))
+    target_b=p.pc;p.emit(i(0x13,10,0,10,7),i(0x67,0,0,1,0))
+    p.code[skip_index]=jal(0,p.pc-skip_pc)
+    for index,reg,value in [(target_init,8,target_a),(toggle_init,9,target_a^target_b)]:
+        init=Program();init.li(reg,value);p.code[index:index+2]=init.code
+    p.check(10,60)
     return p
 
 def random_program(seed):

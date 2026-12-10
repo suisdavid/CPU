@@ -86,3 +86,89 @@ object ModuleTests extends App {
   }
   println("PASS reservation station: younger ready issue, wakeup, and 40 ring wrap rounds")
 }
+
+object LsuTests extends App {
+  import Config.CPUConfig._
+  test(new LSU,Seq(VerilatorBackendAnnotation)){d=>
+    def defaults():Unit={
+      d.io.valid_num.poke(0.U);d.io.clear_valid.poke(false.B)
+      d.io.squash_valid.poke(false.B);d.io.clear_id.poke(0.S)
+      d.io.cdbs.foreach{c=>c.valid.poke(false.B);c.id.poke(0.U);c.dest.poke(0.S);c.value.poke(0.U)}
+      d.io.rs.foreach{r=>r.type_.poke(OP_TYPE.OP_LW);r.id.poke(0.U);r.q1.poke((-1).S);r.q2.poke((-1).S);r.v1.poke(0.U);r.v2.poke(0.U);r.dest.poke(1.S);r.is_halt.poke(false.B)}
+      d.lsuIO.robs.foreach{r=>r.id.poke(0.U);r.value.poke(0.U);r.dest.poke(0.S);r.type_.poke(0.S);r.ready.poke(false.B)}
+      d.lsuIO.l.poke(0.U);d.lsuIO.r.poke(0.U)
+      d.lsuIO.addr_valid.poke(false.B);d.lsuIO.addr_id.poke(0.U);d.lsuIO.addr_value.poke(0.U)
+      d.lsuIO.addr_received.poke(false.B);d.lsuIO.addr_received_id.poke(0.U)
+      d.lsuIO.store_valid.foreach(_.poke(false.B));d.lsuIO.store_addr.foreach(_.poke(0.U))
+      d.lsuIO.store_value.foreach(_.poke(0.U));d.lsuIO.store_mask.foreach(_.poke(0.U))
+    }
+    def fresh():Unit={defaults();d.reset.poke(true.B);d.clock.step(2);d.reset.poke(false.B);d.clock.step()}
+    def enqueue(id:Int,addr:Int):Unit={
+      d.io.rs(0).id.poke(id.U);d.io.rs(0).v1.poke(addr.U)
+      d.io.valid_num.poke(1.U);d.clock.step();d.io.valid_num.poke(0.U)
+    }
+    def ack():Int={
+      d.lsuIO.out_valid.expect(true.B)
+      val slot=d.lsuIO.out_id.peek().litValue.toInt
+      d.lsuIO.addr_received.poke(true.B);d.lsuIO.addr_received_id.poke(slot.U)
+      d.clock.step();d.lsuIO.addr_received.poke(false.B);slot
+    }
+    def pending(id:Int,addr:Int):Int={enqueue(id,addr);d.clock.step();ack()}
+    def response(slot:Int,value:BigInt):Unit={
+      d.lsuIO.addr_valid.poke(true.B);d.lsuIO.addr_id.poke(slot.U);d.lsuIO.addr_value.poke(value.U)
+    }
+    fresh()
+    val slots=(0 until loadConcurrency).map(i=>pending(10+i,0x1000+4*i))
+    enqueue(50,0x2000)
+    response(slots.head,0x12345678)
+    d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(10.U)
+    d.io.out_cdb.value.expect("h12345678".U)
+    d.clock.step();d.lsuIO.addr_valid.poke(false.B)
+    d.lsuIO.out_valid.expect(true.B);d.lsuIO.out_addr.expect("h2000".U)
+    val recycled=ack();assert(recycled==slots.head)
+    response(recycled,99);d.io.out_cdb.id.expect(50.U);d.io.out_cdb.value.expect(99.U)
+    d.clock.step();d.lsuIO.addr_valid.poke(false.B);d.io.out_cdb.valid.expect(false.B)
+
+    fresh()
+    val a=pending(10,0x1000);val b=pending(20,0x1004)
+    d.lsuIO.store_valid(0).poke(true.B);d.lsuIO.store_addr(0).poke("h3000".U)
+    d.lsuIO.store_value(0).poke("hdeadbeef".U);d.lsuIO.store_mask(0).poke(15.U)
+    enqueue(30,0x3000);response(a,11)
+    d.io.out_cdb.id.expect(10.U);d.clock.step()
+    response(b,22);d.io.out_cdb.id.expect(20.U);d.lsuIO.out_valid.expect(false.B);d.clock.step()
+    d.lsuIO.addr_valid.poke(false.B);d.io.out_cdb.valid.expect(true.B)
+    d.io.out_cdb.id.expect(30.U);d.io.out_cdb.value.expect("hdeadbeef".U)
+    d.lsuIO.out_valid.expect(false.B);d.clock.step();d.io.out_cdb.valid.expect(false.B)
+
+    for((known,loadAddr,blocked)<-Seq((true,0x1004,false),(true,0x1000,true),(false,0x1004,true))){
+      fresh()
+      d.lsuIO.r.poke(1.U);d.lsuIO.robs(0).id.poke(10.U);d.lsuIO.robs(0).type_.poke(4.S)
+      d.io.rs(0).type_.poke(OP_TYPE.OP_SW);d.io.rs(0).id.poke(10.U)
+      d.io.rs(0).v1.poke("h1000".U);d.io.rs(0).dest.poke(0.S)
+      d.io.rs(0).q1.poke((if(known)-1 else 98).S);d.io.rs(0).q2.poke(99.S)
+      d.io.rs(1).id.poke(20.U);d.io.rs(1).v1.poke(loadAddr.U)
+      d.io.valid_num.poke(2.U);d.clock.step();d.io.valid_num.poke(0.U);d.clock.step()
+      d.lsuIO.out_valid.expect((!blocked).B)
+      if(!blocked)d.lsuIO.out_addr.expect(loadAddr.U)
+      else {d.clock.step(3);d.lsuIO.out_valid.expect(false.B)}
+    }
+    // Cover the store CDB/ROB handoff after the store is no longer in RS.
+    fresh();d.lsuIO.r.poke(1.U);d.lsuIO.robs(0).id.poke(10.U);d.lsuIO.robs(0).type_.poke(4.S)
+    enqueue(20,0x1004)
+    d.io.cdbs(ALU_NUM).valid.poke(true.B);d.io.cdbs(ALU_NUM).id.poke(10.U)
+    d.clock.step();d.lsuIO.out_valid.expect(false.B)
+    d.io.cdbs(ALU_NUM).valid.poke(false.B);d.lsuIO.robs(0).ready.poke(true.B)
+    d.clock.step();d.lsuIO.out_valid.expect(true.B);d.lsuIO.out_addr.expect("h1004".U)
+
+    fresh();val older=pending(10,0x1000);val younger=pending(30,0x1004)
+    d.io.squash_valid.poke(true.B);d.io.clear_id.poke(20.S)
+    response(older,123);d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(10.U)
+    d.clock.step();d.io.squash_valid.poke(false.B)
+    response(younger,456);d.io.out_cdb.valid.expect(false.B)
+    d.clock.step();d.lsuIO.addr_valid.poke(false.B)
+    val next=pending(40,0x2000);response(next,789)
+    d.io.out_cdb.valid.expect(true.B);d.io.out_cdb.id.expect(40.U);d.io.out_cdb.value.expect(789.U)
+    d.clock.step();d.lsuIO.addr_valid.poke(false.B);d.io.out_cdb.valid.expect(false.B)
+  }
+  println("PASS LSU: full-slot overlap, forwarded CDB collision, store ordering, CDB handoff, squash/drain")
+}

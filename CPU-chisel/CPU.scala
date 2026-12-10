@@ -104,6 +104,7 @@ class CPU extends Module{
     val write_mmio=RegInit(false.B)
     val aw_sent=RegInit(false.B);val w_sent=RegInit(false.B)
     val load_valid=RegInit(VecInit(Seq.fill(loadConcurrency)(false.B)))
+    val load_returned=RegInit(VecInit(Seq.fill(loadConcurrency)(false.B)))
     val load_stage=Reg(Vec(loadConcurrency,UInt(2.W))) // 0 lookup, 1 R, 2 replay ready, 3 replaying
     val load_addr=Reg(Vec(loadConcurrency,UInt(32.W)))
     val load_data=Reg(Vec(loadConcurrency,UInt(32.W)))
@@ -354,6 +355,13 @@ class CPU extends Module{
       predictor.io.btb_write_target(i):=instruction_pc+Mux(is_jal,j_imm,b_imm)
       predictor.io.btb_write_unconditional(i):=is_jal
     }
+    // Resolved indirect targets reuse the existing BTB; no return-address stack.
+    when(issuer.io.out_jalr_valid && !flush && !io.flush_valid){
+      predictor.io.btb_write_valid(0):=true.B
+      predictor.io.btb_write_addr(0):=issuer.io.out_jalr_pc
+      predictor.io.btb_write_target(0):=issuer.io.out_jalr_target
+      predictor.io.btb_write_unconditional(0):=true.B
+    }
     when(fetch_start){
       fetch_active:=true.B
       fetch_next_pc:=btb_next_pc
@@ -396,14 +404,20 @@ class CPU extends Module{
       load_valid(i)&&load_stage(i)===2.U
     }))
     val replay_slot=PriorityEncoder(replay_slots.asUInt)
+    val cache_response=Dcache.io.out_done && !committer_waiting && load_dcache_active &&
+      !load_returned(load_dcache_slot)
+    val replay_response= !committer_waiting && Dcache.io.out_ready && !flush && !io.flush_valid &&
+      replay_slots.asUInt.orR && !load_returned(replay_slot) && !cache_response
     when(Dcache.io.out_done){
       when(committer_waiting){
         committer_waiting:=false.B
         when(store_head_hazard){store_retire_pending:=true.B}
       }.elsewhen(load_dcache_active){
-        lsu.lsuIO.addr_valid:=true.B
-        lsu.lsuIO.addr_id:=load_dcache_slot
-        lsu.lsuIO.addr_value:=Dcache.io.out_rdata >> Cat(load_addr(load_dcache_slot)(1,0),0.U(3.W))
+        when(!load_returned(load_dcache_slot)){
+          lsu.lsuIO.addr_valid:=true.B
+          lsu.lsuIO.addr_id:=load_dcache_slot
+          lsu.lsuIO.addr_value:=Dcache.io.out_rdata >> Cat(load_addr(load_dcache_slot)(1,0),0.U(3.W))
+        }
         load_valid(load_dcache_slot):=false.B
         load_dcache_active:=false.B
       }
@@ -417,6 +431,12 @@ class CPU extends Module{
         load_dcache_active:=true.B
         load_dcache_slot:=replay_slot
         load_stage(replay_slot):=3.U
+        when(replay_response){
+          lsu.lsuIO.addr_valid:=true.B
+          lsu.lsuIO.addr_id:=replay_slot
+          lsu.lsuIO.addr_value:=load_data(replay_slot) >> Cat(load_addr(replay_slot)(1,0),0.U(3.W))
+          load_returned(replay_slot):=true.B
+        }
       }.elsewhen(!store_retire_pending && store_count=/=0.U){
         Dcache.io.store_valid:=true.B
         Dcache.io.addr:=store_buffer_addr(store_head)&"hfffffffc".U
@@ -427,6 +447,7 @@ class CPU extends Module{
         Dcache.io.load_valid:=true.B
         Dcache.io.addr:=lsu.lsuIO.out_addr & "hfffffffc".U
         load_valid(lsu.lsuIO.out_id):=true.B
+        load_returned(lsu.lsuIO.out_id):=false.B
         load_stage(lsu.lsuIO.out_id):=0.U
         load_addr(lsu.lsuIO.out_id):=lsu.lsuIO.out_addr
         load_dcache_active:=true.B
@@ -464,6 +485,14 @@ class CPU extends Module{
         load_valid(i) && load_stage(i)===1.U){
         load_data(i):=io.rdata
         load_stage(i):=2.U
+        // Return immediately when the LSU response port is free. Keep this CPU
+        // slot until replay installs the line, and suppress duplicate completion.
+        when(!cache_response && !replay_response && !load_returned(i)){
+          lsu.lsuIO.addr_valid:=true.B
+          lsu.lsuIO.addr_id:=i.U
+          lsu.lsuIO.addr_value:=io.rdata >> Cat(load_addr(i)(1,0),0.U(3.W))
+          load_returned(i):=true.B
+        }
       }
     }
 
@@ -515,7 +544,11 @@ class CPU extends Module{
     // Reserving AR also reserves a credit. A load miss leaves Cache waiting only
     // after its address is safely held; replay later installs the returned word.
     val read_credit_available=(read_count+&read_pending.asUInt)<readDepth.U || read_r_fire
-    when((!read_pending || read_ar_fire) && read_credit_available && read_selected){
+    val readBlockedByWrite=(Dcache_waiting=/=0.U &&
+      read_selected_addr(31,2)===write_addr(31,2)) ||
+      (Dcache_waiting===0.U && Dcache.io.out_wvalid &&
+        read_selected_addr(31,2)===Dcache.io.out_waddr(31,2))
+    when((!read_pending || read_ar_fire) && read_credit_available && read_selected && !readBlockedByWrite){
       read_pending:=true.B
       read_addr:=read_selected_addr
       read_owner:=read_selected_owner
@@ -534,6 +567,8 @@ class CPU extends Module{
       when(Dcache.io.out_wvalid){
         write_addr:=Dcache.io.out_waddr;write_data:=Dcache.io.out_wdata;write_mask:=15.U
         write_mmio:=false.B;aw_sent:=false.B;w_sent:=false.B;Dcache_waiting:=1.U
+        // The write registers now own the dirty victim until its B response.
+        Dcache.io.store_received:=true.B
       }.elsewhen(committer.io.out_store_valid && committer.io.out_store_addr==="h80000000".U &&
         !committer_waiting && !load_valid.asUInt.orR && store_count===0.U && !flush && !io.flush_valid){
         write_addr:=committer.io.out_store_addr;write_data:=committer.io.out_store_value
@@ -547,7 +582,6 @@ class CPU extends Module{
     }.elsewhen(io.bvalid){
       Dcache_waiting:=0.U
       when(write_mmio){committer.io.store_received:=true.B;halt:=true.B}
-        .otherwise{Dcache.io.store_received:=true.B}
     }
 
     when(redirect){

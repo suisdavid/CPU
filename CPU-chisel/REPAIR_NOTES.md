@@ -327,3 +327,81 @@ make build APPIMAGE= VERILATOR=verilator BUILD=build/local JOBS=2
 make perf APPIMAGE= SIM=build/local/sim MAX_CYCLES=100000000 LATENCY=10
 python3 tests/regression.py --sim build/local/sim
 ```
+
+## 2026-12-10：验证并保存 load 重叠与逻辑精简版本
+
+2026-12-10：在 `codex/ipc-verified-20261210` 保存正确性验证后的局部优化；父提交为 `32831f3`，不合并 main。D-cache 保留 4 KiB，I-cache 总计 16 KiB。当前几何平均 IPC 为 **0.76494971**，相对 main 已记录基线 0.58691037 提升 **30.34%**。IPC 尚未达到 1，**尚未确认整机面积不超过 36,000 µm²**。
+
+12 月 7 日未推送的工作区版本已被环境维护清理。本次从原基线恢复修改，并重新运行下面的验证；没有把旧测试记录当作恢复版本的通过依据。没有恢复 RAS，没有新增模块或跟踪文件，没有改变 issueWidth、ALU/RS/ROB 数量及 Cache 容量。
+
+### 修改和行为
+
+1. `Executer.scala`：LSU 在返回一个 load 的同时生成下一个独立 load 的地址。表满时可复用当拍完成的 slot；完全由 store 转发的 load 若遇到返回端口占用，则留在带 `load_local` 标记的表项中，之后只广播一次。外部返回优先于本地结果。
+2. 复用原 RS 的 store 地址冲突检查，允许 load 越过地址已知且不重叠、数据未就绪的较老 store。只为 store 离开 RS 到寄存 CDB 更新 ROB 的一拍增加屏障；不再建立重复的 ROB×RS 地址匹配网络。这一拍保守阻塞包含地址不重叠的情况。
+3. ALU/BRU 不生成 LSU 专用地址冲突网络；先旋转就绪位、选出最早就绪位置，再读取一次完整 RS 数据。保留原选择顺序、同拍 CDB 唤醒和队列压缩规则。
+4. `CPU.scala`：空闲返回端口可直接接收 AXI R；否则在 replay 开始时提前返回。Cache 命中完成优先，其次 replay，最后 AXI R。`load_returned` 防止重复广播；CPU 仍保留 miss 表项直至 replay 安装完成，避免 LSU 提前复用 slot 覆盖待安装数据。
+5. `Cache.scala`：发现 miss 的当拍发出请求；已转交 CPU 跟踪的 load miss 在取消等待状态时可接收下一次查询。dirty victim 不能被取消。
+6. dirty victim 被现有 AXI 写保持寄存器接收后即可释放 Cache；AW/W/B 继续由原写状态机处理。对该字地址的后续读在 B 返回前阻塞，防止读到旧内存。MMIO 的退休条件保持等待 B。
+7. `Issuer.scala`：将已解析 JALR 的最后目标写入现有 BTB；下一条实际 PC 仍须匹配解析后的目标，陈旧预测不能绕过该检查。没有 RAS。
+8. `Predictor.scala`：PHT、Gshare、选择计数器及临时值使用 2 位，保持 0–3 饱和更新。
+9. `Generate.scala`：增加可选 `--area`，将展开数组的等价表达形式写入 `build/area-input`，默认仿真/提交 RTL 路径不变。该选项用于后续降低综合中间表达式的内存压力，不代表面积达标。
+
+### 当前性能
+
+候选版本于本次重新实测，`LATENCY=10`、`MAX_CYCLES=100000000`，使用原测试输出与 `metrics.json` 指令数。基线数字来自父提交已保存的测试记录，本次未重跑基线。
+
+| 用例 | 基线 cycles | 当前 cycles | 当前 IPC |
+| --- | ---: | ---: | ---: |
+| perf_median | 14057 | 11660 | 0.5970 |
+| perf_multiply | 15089 | 14072 | 1.5436 |
+| perf_qsort | 272399 | 218979 | 0.6389 |
+| perf_rsort | 462370 | 306161 | 0.6393 |
+| perf_towers | 8013 | 6789 | 0.7774 |
+| perf_vvadd | 11299 | 6607 | 0.6847 |
+
+几何平均 IPC：**0.76494971**。资源容量未扩张；本版本是可继续迭代的正确性/性能检查点。
+
+### 验证
+
+- 既有正确性用例：17/17 通过，沿用原范围，排除 `correctness_pi`、`correctness_qsort`；六项官方 `perf_*` 输出全部正确。
+- 普通整机回归：21 个程序、6,657 项寄存器/内存检查通过。
+- 独立随机 AXI 背压：21 个程序、6,657 项检查通过；`AXI_READ_DEPTH=1` 的 1,637 项定向检查通过。
+- `ModuleTests`：224 组加减/比较、448 个连续乘法请求、448 个连续除法请求、40 轮 RS 回绕/唤醒及 MDU squash 检查通过。
+- `LsuTests`：满槽位同拍返回/分配、外部返回与完全转发结果冲突、已知不重叠/重叠/未知 store 地址、store CDB/ROB 间隙、squash/drain 通过。
+- `Generate --area` 生成的展开数组版本另行构建，通过 1,637 项定向检查；这不是完整形式等价检查，也不是面积综合通过。
+- 最后重新生成默认 RTL，SHA-256 与已测试版本一致：`da4428473dc449398900dd6148bb5624edafb59631a49cf74d98c1e4beada659`。
+
+工具：Scala 2.13.12、Chisel 6.4.0、firtool 1.62.0、Verilator 5.032；测试执行真实 RTL。修改后的定向程序新增脏 victim 重读/部分字节更新，以及同一 JALR PC 交替目标。
+
+### 面积预算
+
+上限按用户最新要求为 **36,000 µm²**。保持 D-cache 4 KiB，尚不能据此推断总面积达标。
+
+按课程 FakeRAM 的 `0.0419904 µm²/bit` 计算，以下只包含 data+tag SRAM：
+
+| 配置 | SRAM 面积估计（µm²） |
+| --- | ---: |
+| 当前四个 I-cache bank，总数据容量 16 KiB | 8943.6193 |
+| D-cache 4 KiB（当前） | 2321.9012 |
+| D-cache 8 KiB（未采用） | 4557.8060 |
+| D-cache 16 KiB（未采用） | 8943.6193 |
+
+当前 SRAM 小计约 11,265.5204 µm²；其余还包括元数据触发器、选择器、ROB/RS、预测器及全部组合逻辑。本次没有完整整机综合或时序结果，总面积字段保持未知，不把 8/16 KiB 对照写成已满足预算的方案。
+
+### 复现
+
+```bash
+git switch codex/ipc-verified-20261210
+scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.Generate
+make build APPIMAGE= VERILATOR=verilator BUILD=build/verified JOBS=2
+python3 tests/regression.py --sim build/verified/sim
+python3 scripts/testcase.py --kind perf --sim build/verified/sim --latency 10 --max-cycles 100000000
+python3 tests/build_stress.py --out build/stress-verified --jobs 2
+python3 tests/regression.py --sim build/stress-verified/sim --stress
+AXI_READ_DEPTH=1 python3 tests/regression.py --sim build/stress-verified/sim --stress --seeds 0
+scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.LsuTests
+scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.ModuleTests
+scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.Generate -- --area
+```
+
+既有 17 项正确性用例使用 `scripts.testcase.correctness`，筛选 `testcases/correctness_*` 后排除 `correctness_pi`、`correctness_qsort`，参数同上。Verilator 5.032 与 Chiseltest 6.0.0 的模块测试使用 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='` 避开预编译头兼容问题。
