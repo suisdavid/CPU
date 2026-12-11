@@ -54,7 +54,7 @@
   "measurement_date": "2026-11-24",
   "verilator": "5.020",
   "command": "python3 scripts/testcase.py --kind perf --sim build/sim --max-cycles 100000000 --latency 10",
-  "latest_measurement_key": "local_optimization_2026_12_10",
+  "latest_measurement_key": "local_optimization_2026_12_11",
   "local_optimization_2026_12_10": {
     "baseline_commit": "32831f3c00246ab498acb37cf50a9895cf0abd9f",
     "branch": "codex/ipc-verified-20261210",
@@ -149,6 +149,523 @@
       "icache_data_and_tag_sram_um2": 8943.6192768,
       "dcache_data_and_tag_sram_um2": 2321.9011584,
       "scope": "SRAM figures exclude metadata registers, control logic, all execution/ROB/RS/predictor logic; no completed whole-CPU synthesis for this revision."
+    }
+  },
+  "local_optimization_2026_12_11": {
+    "baseline_commit": "2a5e1d1e60f1a598b2a25b4ebdf209b3c4f7a2b0",
+    "branch": "codex/ipc-20261211",
+    "measurement_date": "2026-12-11",
+    "rtl_sha256": "fdbc78d3ddce3189b16f293d26dab53ba252bdfbbce8acdb8eab7cf2d58d704a",
+    "simulator_sha256": "b60998549ef4d5fcbe39dacaf8e5399ee5e935d4909e40d21770e09ce4fc58f1",
+    "baseline_rtl_sha256": "da4428473dc449398900dd6148bb5624edafb59631a49cf74d98c1e4beada659",
+    "baseline_retested_this_session": true,
+    "scala": "2.13.12",
+    "chisel": "6.4.0",
+    "firtool": "1.62.0",
+    "verilator": "5.032",
+    "latency": 10,
+    "max_cycles": 100000000,
+    "testcases_commit": "29f980727f7d99a1842a58f34091c7579ba3fe85",
+    "instructions_source": "Unmodified official testcase metrics.json; includes final MMIO store",
+    "baseline_geomean_ipc": 0.7649497081487542,
+    "geomean_ipc": 0.8307083312900723,
+    "relative_gain_percent": 8.596463589803793,
+    "cases": [
+      {
+        "case": "perf_median",
+        "dynamic_instructions": 6961,
+        "cycles": 11489,
+        "ipc": 0.6058838889372443,
+        "passed": true
+      },
+      {
+        "case": "perf_multiply",
+        "dynamic_instructions": 21722,
+        "cycles": 13867,
+        "ipc": 1.5664527295016946,
+        "passed": true
+      },
+      {
+        "case": "perf_qsort",
+        "dynamic_instructions": 139900,
+        "cycles": 193161,
+        "ipc": 0.7242662856373698,
+        "passed": true
+      },
+      {
+        "case": "perf_rsort",
+        "dynamic_instructions": 195719,
+        "cycles": 229746,
+        "ipc": 0.8518929600515351,
+        "passed": true
+      },
+      {
+        "case": "perf_towers",
+        "dynamic_instructions": 5278,
+        "cycles": 6640,
+        "ipc": 0.7948795180722892,
+        "passed": true
+      },
+      {
+        "case": "perf_vvadd",
+        "dynamic_instructions": 4524,
+        "cycles": 6408,
+        "ipc": 0.7059925093632958,
+        "passed": true
+      }
+    ],
+    "baseline_cases": [
+      {
+        "case": "perf_median",
+        "dynamic_instructions": 6961,
+        "cycles": 11660,
+        "ipc": 0.5969982847341337,
+        "passed": true
+      },
+      {
+        "case": "perf_multiply",
+        "dynamic_instructions": 21722,
+        "cycles": 14072,
+        "ipc": 1.5436327458783399,
+        "passed": true
+      },
+      {
+        "case": "perf_qsort",
+        "dynamic_instructions": 139900,
+        "cycles": 218979,
+        "ipc": 0.6388740472830728,
+        "passed": true
+      },
+      {
+        "case": "perf_rsort",
+        "dynamic_instructions": 195719,
+        "cycles": 306161,
+        "ipc": 0.6392682281544677,
+        "passed": true
+      },
+      {
+        "case": "perf_towers",
+        "dynamic_instructions": 5278,
+        "cycles": 6789,
+        "ipc": 0.7774340845485344,
+        "passed": true
+      },
+      {
+        "case": "perf_vvadd",
+        "dynamic_instructions": 4524,
+        "cycles": 6607,
+        "ipc": 0.6847283184501286,
+        "passed": true
+      }
+    ],
+    "experiments": {
+      "retire_bypass_only": {
+        "cases": [
+          {
+            "case": "perf_median",
+            "dynamic_instructions": 6961,
+            "cycles": 11500,
+            "ipc": 0.605304347826087,
+            "passed": true
+          },
+          {
+            "case": "perf_multiply",
+            "dynamic_instructions": 21722,
+            "cycles": 13867,
+            "ipc": 1.5664527295016946,
+            "passed": true
+          },
+          {
+            "case": "perf_qsort",
+            "dynamic_instructions": 139900,
+            "cycles": 212637,
+            "ipc": 0.6579287706278776,
+            "passed": true
+          },
+          {
+            "case": "perf_rsort",
+            "dynamic_instructions": 195719,
+            "cycles": 300699,
+            "ipc": 0.6508801159963951,
+            "passed": true
+          },
+          {
+            "case": "perf_towers",
+            "dynamic_instructions": 5278,
+            "cycles": 6640,
+            "ipc": 0.7948795180722892,
+            "passed": true
+          },
+          {
+            "case": "perf_vvadd",
+            "dynamic_instructions": 4524,
+            "cycles": 6408,
+            "ipc": 0.7059925093632958,
+            "passed": true
+          }
+        ],
+        "geomean_ipc": 0.7815295344223597
+      },
+      "write_queue_only": {
+        "cases": [
+          {
+            "case": "perf_median",
+            "dynamic_instructions": 6961,
+            "cycles": 11650,
+            "ipc": 0.5975107296137339,
+            "passed": true
+          },
+          {
+            "case": "perf_multiply",
+            "dynamic_instructions": 21722,
+            "cycles": 14072,
+            "ipc": 1.5436327458783399,
+            "passed": true
+          },
+          {
+            "case": "perf_qsort",
+            "dynamic_instructions": 139900,
+            "cycles": 201336,
+            "ipc": 0.6948583462470695,
+            "passed": true
+          },
+          {
+            "case": "perf_rsort",
+            "dynamic_instructions": 195719,
+            "cycles": 235453,
+            "ipc": 0.8312444521836629,
+            "passed": true
+          },
+          {
+            "case": "perf_towers",
+            "dynamic_instructions": 5278,
+            "cycles": 6789,
+            "ipc": 0.7774340845485344,
+            "passed": true
+          },
+          {
+            "case": "perf_vvadd",
+            "dynamic_instructions": 4524,
+            "cycles": 6607,
+            "ipc": 0.6847283184501286,
+            "passed": true
+          }
+        ],
+        "geomean_ipc": 0.8105555167967079
+      },
+      "combined": {
+        "cases": [
+          {
+            "case": "perf_median",
+            "dynamic_instructions": 6961,
+            "cycles": 11489,
+            "ipc": 0.6058838889372443,
+            "passed": true
+          },
+          {
+            "case": "perf_multiply",
+            "dynamic_instructions": 21722,
+            "cycles": 13867,
+            "ipc": 1.5664527295016946,
+            "passed": true
+          },
+          {
+            "case": "perf_qsort",
+            "dynamic_instructions": 139900,
+            "cycles": 193161,
+            "ipc": 0.7242662856373698,
+            "passed": true
+          },
+          {
+            "case": "perf_rsort",
+            "dynamic_instructions": 195719,
+            "cycles": 229746,
+            "ipc": 0.8518929600515351,
+            "passed": true
+          },
+          {
+            "case": "perf_towers",
+            "dynamic_instructions": 5278,
+            "cycles": 6640,
+            "ipc": 0.7948795180722892,
+            "passed": true
+          },
+          {
+            "case": "perf_vvadd",
+            "dynamic_instructions": 4524,
+            "cycles": 6408,
+            "ipc": 0.7059925093632958,
+            "passed": true
+          }
+        ],
+        "geomean_ipc": 0.8307083312900723
+      },
+      "gshare12_on_combined": {
+        "cases": [
+          {
+            "case": "perf_median",
+            "dynamic_instructions": 6961,
+            "cycles": 12470,
+            "ipc": 0.5582197273456295,
+            "passed": true
+          },
+          {
+            "case": "perf_multiply",
+            "dynamic_instructions": 21722,
+            "cycles": 15522,
+            "ipc": 1.3994330627496456,
+            "passed": true
+          },
+          {
+            "case": "perf_qsort",
+            "dynamic_instructions": 139900,
+            "cycles": 210663,
+            "ipc": 0.6640938370762782,
+            "passed": true
+          },
+          {
+            "case": "perf_rsort",
+            "dynamic_instructions": 195719,
+            "cycles": 230000,
+            "ipc": 0.8509521739130435,
+            "passed": true
+          },
+          {
+            "case": "perf_towers",
+            "dynamic_instructions": 5278,
+            "cycles": 6649,
+            "ipc": 0.793803579485637,
+            "passed": true
+          },
+          {
+            "case": "perf_vvadd",
+            "dynamic_instructions": 4524,
+            "cycles": 6427,
+            "ipc": 0.7039053990975572,
+            "passed": true
+          }
+        ],
+        "geomean_ipc": 0.7919295411389081,
+        "retained": false,
+        "reason": "All six benchmarks regress versus combined; restore original hybrid predictor."
+      }
+    },
+    "cache": {
+      "icache_total_data_bytes": 16384,
+      "dcache_data_bytes": 4096,
+      "ways": 4,
+      "sets_per_bank": 256,
+      "word_bytes": 4
+    },
+    "validation": {
+      "correctness_passed": 17,
+      "correctness_failed": 0,
+      "correctness_excluded": [
+        "correctness_pi",
+        "correctness_qsort"
+      ],
+      "performance_passed": 6,
+      "normal_programs": 21,
+      "normal_checks": 6681,
+      "committer_tests": "passed; CDB retirement bypass and simultaneous enqueue, wrap, recovery, store backpressure",
+      "random_axi_write_depth_1": {
+        "programs": 21,
+        "checks": 6681
+      },
+      "random_axi_write_depth_4": {
+        "programs": 21,
+        "checks": 6681
+      },
+      "random_axi_long_b": {
+        "write_depth": 4,
+        "b_delay": 1000,
+        "programs": 21,
+        "checks": 6681
+      },
+      "random_axi_deferred_visibility": {
+        "write_depth": 4,
+        "b_delay": 1000,
+        "write_on_b": true,
+        "programs": 21,
+        "checks": 6681
+      },
+      "single_outstanding_read": {
+        "read_depth": 1,
+        "write_depth": 1,
+        "programs": 1,
+        "checks": 1661
+      },
+      "extra_deferred_visibility_seed": {
+        "seed": 20261211,
+        "checks": 1661,
+        "max_outstanding_writes": 4,
+        "max_outstanding_reads": 4
+      },
+      "default_rtl_regeneration_sha256_matched": true,
+      "scalar_area_input_tested_this_session": false
+    },
+    "area": {
+      "budget_um2": 36000,
+      "whole_cpu_um2": null,
+      "budget_verified": false,
+      "timing_verified": false,
+      "sram_model_um2_per_bit": 0.0419904,
+      "icache_data_and_tag_sram_um2": 8943.6192768,
+      "dcache_data_and_tag_sram_um2": 2321.9011584,
+      "scope": "SRAM figures exclude metadata registers, control logic, all execution/ROB/RS/predictor logic; no completed whole-CPU synthesis for this revision.",
+      "write_queue_added_declared_state_bits": 218,
+      "note": "Declared register-state delta only; excludes new comparators/muxes and synthesis optimization. No whole-CPU area or timing result."
+    },
+    "pipeline_profile": {
+      "baseline": {
+        "perf_median": {
+          "available": 1,
+          "cycles": 11660,
+          "issued": 11073,
+          "rob_full": 4971,
+          "rob_unready": 6641,
+          "issue_empty": 1938,
+          "issue_blocked": 5254,
+          "fetch_wait": 5816,
+          "fetch_blocked": 5128,
+          "redirects": 520,
+          "load_wait": 7335,
+          "replay_wait": 1102,
+          "store_busy": 402,
+          "write_busy": 52,
+          "rob_occupancy": 126841,
+          "read_occupancy": 12924
+        },
+        "perf_multiply": {
+          "available": 1,
+          "cycles": 14072,
+          "issued": 26117,
+          "rob_full": 2124,
+          "rob_unready": 3634,
+          "issue_empty": 2386,
+          "issue_blocked": 2853,
+          "fetch_wait": 3363,
+          "fetch_blocked": 2238,
+          "redirects": 658,
+          "load_wait": 2138,
+          "replay_wait": 302,
+          "store_busy": 107,
+          "write_busy": 13,
+          "rob_occupancy": 127904,
+          "read_occupancy": 4980
+        },
+        "perf_qsort": {
+          "available": 1,
+          "cycles": 218979,
+          "issued": 243378,
+          "rob_full": 86922,
+          "rob_unready": 116812,
+          "issue_empty": 36992,
+          "issue_blocked": 93065,
+          "fetch_wait": 99666,
+          "fetch_blocked": 90026,
+          "redirects": 12297,
+          "load_wait": 54044,
+          "replay_wait": 23849,
+          "store_busy": 13767,
+          "write_busy": 40014,
+          "rob_occupancy": 2284022,
+          "read_occupancy": 115812
+        },
+        "perf_rsort": {
+          "available": 1,
+          "cycles": 306161,
+          "issued": 195907,
+          "rob_full": 213366,
+          "rob_unready": 197993,
+          "issue_empty": 1211,
+          "issue_blocked": 213348,
+          "fetch_wait": 254638,
+          "fetch_blocked": 253296,
+          "redirects": 87,
+          "load_wait": 111879,
+          "replay_wait": 48050,
+          "store_busy": 69523,
+          "write_busy": 155376,
+          "rob_occupancy": 4382526,
+          "read_occupancy": 241908
+        },
+        "perf_towers": {
+          "available": 1,
+          "cycles": 6789,
+          "issued": 5384,
+          "rob_full": 2192,
+          "rob_unready": 2321,
+          "issue_empty": 1565,
+          "issue_blocked": 2378,
+          "fetch_wait": 5121,
+          "fetch_blocked": 3708,
+          "redirects": 87,
+          "load_wait": 0,
+          "replay_wait": 0,
+          "store_busy": 1620,
+          "write_busy": 13,
+          "rob_occupancy": 73120,
+          "read_occupancy": 3972
+        },
+        "perf_vvadd": {
+          "available": 1,
+          "cycles": 6607,
+          "issued": 4541,
+          "rob_full": 4186,
+          "rob_unready": 4339,
+          "issue_empty": 325,
+          "issue_blocked": 4185,
+          "fetch_wait": 5354,
+          "fetch_blocked": 5002,
+          "redirects": 22,
+          "load_wait": 4710,
+          "replay_wait": 908,
+          "store_busy": 300,
+          "write_busy": 13,
+          "rob_occupancy": 90852,
+          "read_occupancy": 11844
+        }
+      },
+      "combined": {
+        "perf_qsort": {
+          "available": 1,
+          "cycles": 193161,
+          "issued": 248325,
+          "rob_full": 57578,
+          "rob_unready": 139288,
+          "issue_empty": 35809,
+          "issue_blocked": 68042,
+          "fetch_wait": 74917,
+          "fetch_blocked": 64739,
+          "redirects": 11881,
+          "load_wait": 53347,
+          "replay_wait": 12810,
+          "store_busy": 13758,
+          "write_busy": 23027,
+          "rob_occupancy": 1854564,
+          "read_occupancy": 115596
+        },
+        "perf_rsort": {
+          "available": 1,
+          "cycles": 229746,
+          "issued": 195885,
+          "rob_full": 137182,
+          "rob_unready": 184128,
+          "issue_empty": 1315,
+          "issue_blocked": 137197,
+          "fetch_wait": 178253,
+          "fetch_blocked": 177010,
+          "redirects": 76,
+          "load_wait": 111815,
+          "replay_wait": 26437,
+          "store_busy": 34028,
+          "write_busy": 91035,
+          "rob_occupancy": 3232466,
+          "read_occupancy": 241524
+        }
+      },
+      "definitions": "Overlapping observations, not exclusive stall attribution. rob_unready uses registered ROB ready before CDB bypass; issued includes wrong-path instructions. Default 16-entry ROB and four LSU slots."
     }
   }
 }

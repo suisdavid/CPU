@@ -99,9 +99,20 @@ class CPU extends Module{
     val read_head=RegInit(0.U(readPtrWidth.W))
     val read_tail=RegInit(0.U(readPtrWidth.W))
     val read_count=RegInit(0.U(log2Ceil(readDepth+1).W))
-    val Dcache_waiting = RegInit(0.U(2.W)) // 0 idle, 1 AW/W, 2 B
-    val write_addr = Reg(UInt(32.W));val write_data=Reg(UInt(32.W));val write_mask=Reg(UInt(4.W))
-    val write_mmio=RegInit(false.B)
+    // Keep accepted victims until their ordered B responses. AW/W for the
+    // next entry can proceed while earlier entries wait for their responses.
+    val writeDepth=4
+    val writePtrWidth=log2Ceil(writeDepth)
+    val write_addrs=Reg(Vec(writeDepth,UInt(32.W)))
+    val write_datas=Reg(Vec(writeDepth,UInt(32.W)))
+    val write_masks=Reg(Vec(writeDepth,UInt(4.W)))
+    val write_mmios=Reg(Vec(writeDepth,Bool()))
+    val write_head=RegInit(0.U(writePtrWidth.W))
+    val write_tail=RegInit(0.U(writePtrWidth.W))
+    val write_send=RegInit(0.U(writePtrWidth.W))
+    val write_count=RegInit(0.U(log2Ceil(writeDepth+1).W))
+    val write_pending_count=RegInit(0.U(log2Ceil(writeDepth+1).W))
+    val write_exit_queued=RegInit(false.B)
     val aw_sent=RegInit(false.B);val w_sent=RegInit(false.B)
     val load_valid=RegInit(VecInit(Seq.fill(loadConcurrency)(false.B)))
     val load_returned=RegInit(VecInit(Seq.fill(loadConcurrency)(false.B)))
@@ -134,9 +145,13 @@ class CPU extends Module{
     io.rready:=read_count=/=0.U
     val read_ar_fire=io.arvalid&&io.arready
     val read_r_fire=io.rvalid&&io.rready
-    io.awvalid:=Dcache_waiting===1.U && !aw_sent;io.awaddr:=write_addr
-    io.wvalid:=Dcache_waiting===1.U && !w_sent;io.wdata:=write_data;io.wstrb:=write_mask
-    io.bready:=Dcache_waiting===2.U
+    val write_sending=write_pending_count=/=0.U
+    io.awvalid:=write_sending && !aw_sent;io.awaddr:=write_addrs(write_send)
+    io.wvalid:=write_sending && !w_sent
+    io.wdata:=write_datas(write_send);io.wstrb:=write_masks(write_send)
+    io.bready:=write_count>write_pending_count
+    val write_b_fire=io.bvalid && io.bready
+    val write_send_done=write_sending && (aw_sent || io.awready) && (w_sent || io.wready)
     halt:=halt|committer.io.out_halt
     flush:=committer.io.out_flush
     flush_val:=committer.io.out_flushval.asSInt
@@ -544,10 +559,11 @@ class CPU extends Module{
     // Reserving AR also reserves a credit. A load miss leaves Cache waiting only
     // after its address is safely held; replay later installs the returned word.
     val read_credit_available=(read_count+&read_pending.asUInt)<readDepth.U || read_r_fire
-    val readBlockedByWrite=(Dcache_waiting=/=0.U &&
-      read_selected_addr(31,2)===write_addr(31,2)) ||
-      (Dcache_waiting===0.U && Dcache.io.out_wvalid &&
-        read_selected_addr(31,2)===Dcache.io.out_waddr(31,2))
+    val readBlockedByWrite=VecInit((0 until writeDepth).map{i=>
+      (i.U(writePtrWidth.W)-write_head)<write_count &&
+        read_selected_addr(31,2)===write_addrs(i)(31,2)
+    }).asUInt.orR || (Dcache.io.out_wvalid &&
+      read_selected_addr(31,2)===Dcache.io.out_waddr(31,2))
     when((!read_pending || read_ar_fire) && read_credit_available && read_selected && !readBlockedByWrite){
       read_pending:=true.B
       read_addr:=read_selected_addr
@@ -562,26 +578,40 @@ class CPU extends Module{
       }
     }
 
-    // Cache writeback and MMIO share one AXI write channel; only MMIO waits for B to retire.
-    when(Dcache_waiting===0.U){
+    // MMIO is queued only once and retires only on its own ordered B response.
+    val write_push=WireDefault(false.B)
+    when(write_count<writeDepth.U || write_b_fire){
       when(Dcache.io.out_wvalid){
-        write_addr:=Dcache.io.out_waddr;write_data:=Dcache.io.out_wdata;write_mask:=15.U
-        write_mmio:=false.B;aw_sent:=false.B;w_sent:=false.B;Dcache_waiting:=1.U
-        // The write registers now own the dirty victim until its B response.
+        write_push:=true.B
+        write_addrs(write_tail):=Dcache.io.out_waddr
+        write_datas(write_tail):=Dcache.io.out_wdata
+        write_masks(write_tail):=15.U;write_mmios(write_tail):=false.B
         Dcache.io.store_received:=true.B
       }.elsewhen(committer.io.out_store_valid && committer.io.out_store_addr==="h80000000".U &&
-        !committer_waiting && !load_valid.asUInt.orR && store_count===0.U && !flush && !io.flush_valid){
-        write_addr:=committer.io.out_store_addr;write_data:=committer.io.out_store_value
-        write_mask:=committer.io.out_store_mask;write_mmio:=true.B
-        aw_sent:=false.B;w_sent:=false.B;Dcache_waiting:=1.U
+        !write_exit_queued && !committer_waiting && !load_valid.asUInt.orR &&
+        store_count===0.U && !flush && !io.flush_valid){
+        write_push:=true.B
+        write_addrs(write_tail):=committer.io.out_store_addr
+        write_datas(write_tail):=committer.io.out_store_value
+        write_masks(write_tail):=committer.io.out_store_mask
+        write_mmios(write_tail):=true.B;write_exit_queued:=true.B
       }
-    }.elsewhen(Dcache_waiting===1.U){
-      when(io.awvalid && io.awready){aw_sent:=true.B}
-      when(io.wvalid && io.wready){w_sent:=true.B}
-      when((aw_sent || io.awready) && (w_sent || io.wready)){Dcache_waiting:=2.U}
-    }.elsewhen(io.bvalid){
-      Dcache_waiting:=0.U
-      when(write_mmio){committer.io.store_received:=true.B;halt:=true.B}
+    }
+    when(write_push){write_tail:=write_tail+1.U}
+    when(io.awvalid && io.awready){aw_sent:=true.B}
+    when(io.wvalid && io.wready){w_sent:=true.B}
+    when(write_send_done){
+      write_send:=write_send+1.U;aw_sent:=false.B;w_sent:=false.B
+    }
+    when(write_b_fire){
+      write_head:=write_head+1.U
+      when(write_mmios(write_head)){
+        committer.io.store_received:=true.B;halt:=true.B;write_exit_queued:=false.B
+      }
+    }
+    when(write_push=/=write_b_fire){write_count:=Mux(write_push,write_count+1.U,write_count-1.U)}
+    when(write_push=/=write_send_done){
+      write_pending_count:=Mux(write_push,write_pending_count+1.U,write_pending_count-1.U)
     }
 
     when(redirect){

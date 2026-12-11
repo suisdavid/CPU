@@ -70,10 +70,18 @@ int main(int argc, char** argv) {
     const char* depth_env = std::getenv("AXI_READ_DEPTH");
     const size_t read_depth = depth_env ? std::stoul(depth_env) : 4;
     require(read_depth >= 1 && read_depth <= 16, "AXI_READ_DEPTH must be 1..16");
-    bool have_aw=false, have_w=false, write_pending=false;
+    struct Write { uint64_t due; bool exit; uint32_t addr, data; unsigned mask; };
+    std::deque<Write> writes;
+    const char* write_depth_env=std::getenv("AXI_WRITE_DEPTH");
+    const size_t write_depth=write_depth_env ? std::stoul(write_depth_env) : 1;
+    require(write_depth>=1 && write_depth<=16, "AXI_WRITE_DEPTH must be 1..16");
+    const char* b_delay_env=std::getenv("AXI_B_DELAY");
+    const uint64_t b_delay=b_delay_env ? std::stoul(b_delay_env) : latency+1;
+    require(b_delay>=1 && b_delay<=10000, "AXI_B_DELAY must be 1..10000");
+    const bool write_on_b=std::getenv("AXI_WRITE_ON_B")!=nullptr;
+    bool have_aw=false, have_w=false;
     uint32_t write_addr=0, write_data=0; unsigned write_mask=0;
-    uint64_t write_due=0;
-    bool exit_pending=false; uint32_t exit_value=0;
+    size_t max_writes=0;
     uint64_t separated=0, instruction_during_data=0, data_during_data=0;
     size_t max_reads=0, max_data_reads=0;
     const bool predictor_stats = std::getenv("PREDICTOR_STATS") != nullptr;
@@ -82,10 +90,10 @@ int main(int argc, char** argv) {
     for(uint64_t cycle=0;cycle<max_cycles;++cycle) {
       // Long, independent backpressure; neither ready depends on valid.
       d.arready = reads.size() < read_depth && random()%4 == 0;
-      d.awready = !have_aw && !write_pending && random()%5 == 0;
-      d.wready = !have_w && !write_pending && random()%3 == 0;
+      d.awready = !have_aw && writes.size()<write_depth && random()%5 == 0;
+      d.wready = !have_w && writes.size()<write_depth && random()%3 == 0;
       d.rvalid = !reads.empty() && cycle >= reads.front().due;
-      d.bvalid = write_pending && cycle >= write_due;
+      d.bvalid = !writes.empty() && cycle >= writes.front().due;
       // Capture each word once; hold both RVALID and RDATA until its handshake.
       d.rdata = reads.empty() ? 0 : reads.front().data;
       d.clock=0; d.eval();
@@ -110,9 +118,18 @@ int main(int argc, char** argv) {
       w_wait = d.wvalid && !d.wready; old_wdata=d.wdata; old_mask=d.wstrb;
       const bool ar=d.arvalid&&d.arready, aw=d.awvalid&&d.awready, w=d.wvalid&&d.wready;
       const bool r=d.rvalid&&d.rready, b=d.bvalid&&d.bready;
-      bool exit_now=b&&exit_pending;
+      const bool exit_now=b && writes.front().exit;
+      const uint32_t exit_value=b ? writes.front().data : 0;
       if(r) reads.pop_front();
-      if(b) { write_pending=false; exit_pending=false; }
+      if(b) {
+        // An AXI slave may defer the memory effect until the write response.
+        // This catches reads that incorrectly pass a queued dirty writeback.
+        const auto& completed=writes.front();
+        if(write_on_b && !completed.exit)
+          for(int j=0;j<4;++j) if(completed.mask&(1<<j))
+            mem[completed.addr+j]=completed.data>>(8*j);
+        writes.pop_front();
+      }
       if(ar) {
         require(reads.size() < read_depth && !(d.araddr&3) && d.araddr<0x10000000, "invalid AR");
         // Regression programs place code below 1 MiB and data at/above 1 MiB.
@@ -133,19 +150,23 @@ int main(int argc, char** argv) {
       if(w) { require(!have_w, "duplicate W"); have_w=true; write_data=d.wdata; write_mask=d.wstrb; }
       if(aw != w) ++separated;
       if(have_aw && have_w) {
-        require(!write_pending && !(write_addr&3), "bad write transaction");
+        require(writes.size()<write_depth && !(write_addr&3), "bad write transaction");
         if(write_addr==0x80000000) {
-          require(write_mask==15, "partial MMIO exit"); exit_pending=true; exit_value=write_data;
+          require(write_mask==15, "partial MMIO exit");
         } else {
           require(write_addr<0x10000000, "write outside RAM");
-          for(int j=0;j<4;++j) if(write_mask&(1<<j)) mem[write_addr+j]=write_data>>(8*j);
+          if(!write_on_b)
+            for(int j=0;j<4;++j) if(write_mask&(1<<j)) mem[write_addr+j]=write_data>>(8*j);
         }
-        have_aw=have_w=false; write_pending=true; write_due=cycle+latency+1+random()%19;
+        have_aw=have_w=false;
+        writes.push_back({cycle+b_delay+random()%19,write_addr==0x80000000,write_addr,write_data,write_mask});
+        if(writes.size()>max_writes)max_writes=writes.size();
       }
       d.clock=1; d.eval();
       if(exit_now) {
         std::cout << exit_value << '\n';
         std::cerr << "CPU2026 cycles=" << cycle+1 << "\nAXI separated_handshakes=" << separated << '\n';
+        std::cerr << "AXI max_outstanding_writes=" << max_writes << '\n';
         std::cerr << "AXI max_outstanding_reads=" << max_reads
                   << " max_outstanding_data=" << max_data_reads
                   << " instruction_during_data=" << instruction_during_data

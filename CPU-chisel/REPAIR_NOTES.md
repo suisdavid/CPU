@@ -405,3 +405,78 @@ scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.Generate -- --ar
 ```
 
 既有 17 项正确性用例使用 `scripts.testcase.correctness`，筛选 `testcases/correctness_*` 后排除 `correctness_pi`、`correctness_qsort`，参数同上。Verilator 5.032 与 Chiseltest 6.0.0 的模块测试使用 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='` 避开预编译头兼容问题。
+
+
+## 2026-12-11：CDB 同拍退休与 AXI 写回流水
+
+2026-12-11：在 `codex/ipc-20261211` 保存 CDB 同拍退休旁路和 4 项 AXI 写回队列，基于 `2a5e1d1`。本次重测基线与候选，六项官方性能几何平均 IPC **0.76494971 → 0.83070833（+8.60%）**。D-cache 仍为 4 KiB，I-cache 总计 16 KiB，未引入 RAS 或新模块。IPC 尚未达到 1；整机面积 ≤36,000 µm² 和时序仍未验证。
+
+### 修改与约束
+
+- `Committer.scala`：把原有 CDB 写回 mux 的结果命名为 `completed`，ROB 的就绪前缀直接用该结果退休，省去等待 ready 寄存器更新的一拍。新入队项仍需先进入 ROB 寄存器；`out_robs` 保持寄存状态，沿用 LSU 对 store CDB/ROB 间隙的处理。多提交的 store/分支边界、x0、halt、清空和已恢复标记均保留。新增同时全宽 CDB 完成/入队测试，调整原有测试的退休采样时刻。
+- `CPU.scala`：在原模块内把一份写事务寄存器扩为 4 项 FIFO。head 等待最老 B，send 指向下一笔 AW/W，tail 入队；两组计数分别记录全部未完成项和未完成 AW/W 的项。AW/W 可独立握手，只有二者都完成才前移 send，B 按顺序释放 head；支持同拍 push/send/pop 和回绕。
+- Cache 把脏 victim 交给 FIFO 即可继续；所有已分配且尚未收到 B 的队列项都参与同字读互锁，包含尚未发送 AW/W 的项。当前正在交接的 victim 也参与互锁。队列不随分支恢复清空，已提交写必须继续完成。
+- MMIO exit 只入队一次，仍等 store buffer、load 等旧工作结束；只在它自己的 B 响应完成后 ACK/halt。此前排队的写因 B 顺序约束先行完成。
+- `scripts/sim.cpp` 的 `CPU_STATS` 仅从仿真内部状态采样，输出到 stderr，不修改 CPU 端口、输入、评分和正常 stdout。字段按默认 16 项 ROB、4 个 LSU slot 解释。`rob_unready` 检查寄存的 ready，可能包含同拍由 CDB 旁路退休的项，不能直接视为该拍退休停顿；`issued` 包含错误路径。全部统计可重叠，不是互斥停顿分类。
+- `tests/axi_stress.cpp` 支持 `AXI_WRITE_DEPTH=1..16`、`AXI_B_DELAY=1..10000`，以及设 `AXI_WRITE_ON_B` 后直到 B 握手才让写入对后续读可见。默认行为仍在 AW/W 配对时写内存；AW/W 独立随机背压和停顿稳定性检查保留。`tests/regression.py` 增加 24 个同组冲突脏字写入并反向重读，覆盖队列排空与读写冲突。
+
+没有扩大 cache、ROB、RS 或改动算术单元，没有新源码文件或 RAS。退休旁路会延长 CDB 到提交/重命名的组合路径，实际频率收益需时序分析。
+
+### 性能与对照
+
+本次重新构建/运行父提交 `2a5e1d1` 的默认 RTL 基线，并分别测试两项优化、组合和预测器实验。官方 testcase 子模块固定为 `29f980727f7d99a1842a58f34091c7579ba3fe85`；程序、预期答案和动态指令计数未修改。全部采用 LATENCY=10、MAX_CYCLES=100000000。
+
+| 用例 | 基线 cycles | 当前 cycles | 当前 IPC |
+| --- | ---: | ---: | ---: |
+| perf_median | 11660 | 11489 | 0.6059 |
+| perf_multiply | 14072 | 13867 | 1.5665 |
+| perf_qsort | 218979 | 193161 | 0.7243 |
+| perf_rsort | 306161 | 229746 | 0.8519 |
+| perf_towers | 6789 | 6640 | 0.7949 |
+| perf_vvadd | 6607 | 6408 | 0.7060 |
+
+| 配置 | 几何平均 IPC |
+| --- | ---: |
+| 本次重测基线 | 0.76494971 |
+| 仅退休旁路 | 0.78152953 |
+| 仅四项写回队列 | 0.81055552 |
+| 两项合并，最终保留 | 0.83070833 |
+| 合并后换 12-bit gshare | 0.79192954 |
+
+gshare 实验使用原有 4096 个 2-bit 计数器，删除局部历史/chooser 表，保留 BTB。初版展开遇到 Verilator 内部错误，改用 64×64 组织后可构建并通过定向及六项性能输出，但六项 cycles 均比组合版更差，因此恢复原 hybrid predictor。它没有进入完整正确性回归，也没有进入最终源码。
+
+从基线到组合，`rsort` 的 `rob_full` 从 213,366 到 137,182，`replay_wait` 从 48,050 到 26,437，`store_busy` 从 69,523 到 34,028，`write_busy` 从 155,376 到 91,035；`load_wait` 仍有 111,815。`qsort` 方向误预测仍为 10,742/37,664。下一步值得分别测试 pending writeback 到 load 的转发、replay 端口占用和方向预测；这些尚未实现，不能预先计入收益。
+
+### 验证
+
+- 既有 correctness：17/17，继续排除 `correctness_pi`、`correctness_qsort`；所有六项 `perf_*` 输出正确。`correctness_tak` 为 1,149,947 周期，高于默认 100 万，使用上述 1 亿上限。
+- 普通整机回归：21 个程序、6,681 项检查。
+- 独立随机 AXI 背压：写响应深度 1 和 4 各通过 21 个程序、6,681 项检查。
+- 长延迟 B：写响应深度 4、B 基础延迟 1000，各通过立即写入和 B 握手才写入两种内存可见性，共两组 21 个程序、6,681 项检查。
+- 单读请求从机 `AXI_READ_DEPTH=1`：1,661 项定向检查通过。
+- 额外 AXI seed `20261211`、写深度 4、B 延迟 1000、延迟写入：1,661 项通过，实际观察到 `max_outstanding_writes=4`、`max_outstanding_reads=4`，独立 AW/W 握手 138 次。没有仅根据 depth 参数推断覆盖。
+- `CommitterTests`：全宽退休和同拍 CDB 完成/入队、40 轮回绕、CDB 缺口、store ACK/背压、分支顺序/恢复、halt/x0 通过。本轮未重新运行未修改的算术/LSU 独立单元测试，以整机回归覆盖交互。
+- 最后恢复原预测器并重新生成默认 RTL，其 SHA-256 与全部组合版测试使用的 RTL 一致：`fdbc78d3ddce3189b16f293d26dab53ba252bdfbbce8acdb8eab7cf2d58d704a`。未在本轮验证 scalar area 输入。
+
+Scala 2.13.12、Chisel 6.4.0、firtool 1.62.0、Verilator 5.032。详细原始计数、单项 IPC、对照和验证范围保存在 `measurements/ipc.json` 的 `local_optimization_2026_12_11`。
+
+### 面积边界
+
+预算仍为 36,000 µm²。D-cache 4 KiB 和 I-cache 总 16 KiB 不变，已有 FakeRAM data+tag SRAM 模型小计仍约 11,265.52 µm²。写通道声明状态由 73 bit 增至 291 bit，净增 218 bit；这只是源码寄存状态差，不包含地址比较、选择器、控制逻辑和综合优化。退休旁路没有新增寄存状态，但可能改变组合逻辑与时序。没有完整综合结果，不能将这些局部量折算成已验证的整机面积或宣称通过预算。
+
+### 复现本检查点
+
+```bash
+git switch codex/ipc-20261211
+scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.Generate
+make build APPIMAGE= VERILATOR=verilator BUILD=build/local JOBS=2
+python3 scripts/testcase.py --kind perf --sim build/local/sim --latency 10 --max-cycles 100000000
+python3 tests/regression.py --sim build/local/sim
+MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW=' scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.CommitterTests
+python3 tests/build_stress.py --verilator verilator --out build/stress-local --jobs 2
+python3 tests/regression.py --sim build/stress-local/sim --stress
+AXI_WRITE_DEPTH=4 AXI_B_DELAY=1000 AXI_WRITE_ON_B=1 python3 tests/regression.py --sim build/stress-local/sim --stress
+AXI_READ_DEPTH=1 python3 tests/regression.py --sim build/stress-local/sim --stress --seeds 0
+```
+
+官方 17 项正确性和 `CPU_STATS` 原始日志打印命令见 `docs/LOCAL_TESTING.md`。面积/时序命令保留，尚无完成结果。

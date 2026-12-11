@@ -256,6 +256,15 @@ def directed():
             p.check(10,0x12340000+round_*32+k)
         p.li(20,victim_base);p.li(5,0xab);p.emit(st(0,20,5,1),i(3,10,2,20,0))
         p.check(10,0x1234ab00+round_*32)
+    # A stream of dirty conflicts fills the write-response queue. Re-read in
+    # reverse order while the newest evictions may still be waiting for B.
+    stream_base=0x700000
+    for k in range(24):
+        p.li(20,stream_base+k*4096);p.li(5,0x10203000+k)
+        p.emit(st(2,20,5))
+    for k in range(23,-1,-1):
+        p.li(20,stream_base+k*4096);p.emit(i(3,10,2,20,0))
+        p.check(10,0x10203000+k)
     # One JALR PC alternates targets; stale BTB targets must be rejected.
     p.li(5,0);p.li(6,12);p.li(10,0)
     target_init=len(p.code);p.li(8,0)

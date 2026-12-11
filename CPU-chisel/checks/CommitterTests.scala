@@ -70,8 +70,22 @@ object CommitterTests extends App {
     d.clock.step();d.io.out_commit_num.expect(0.U)
     d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke(2.U)
     d.io.cdbs(0).dest.poke(7.S);d.io.cdbs(0).value.poke(22.U)
-    d.clock.step();idle();d.io.out_commit_num.expect(3.U)
-    wb(0,Entry(2,7,22));d.clock.step();d.io.out_commit_num.expect(0.U)
+    d.io.out_commit_num.expect(3.U);wb(0,Entry(2,7,22))
+    d.clock.step();idle();d.io.out_commit_num.expect(0.U)
+
+    // Simultaneous full-width CDB bypass and enqueue cannot lose either group.
+    clear();enqueue((0 until issueWidth).map(i=>Entry(300+i,ready=false)):_*)
+    d.clock.step();idle();d.io.out_commit_num.expect(0.U)
+    for(i<-0 until issueWidth){
+      d.io.cdbs(i).valid.poke(true.B);d.io.cdbs(i).id.poke((300+i).U)
+      d.io.cdbs(i).dest.poke((5+i).S);d.io.cdbs(i).value.poke((900+i).U)
+    }
+    enqueue((0 until issueWidth).map(i=>Entry(400+i,9,1000+i)):_*)
+    d.io.out_commit_num.expect(issueWidth.U)
+    for(i<-0 until issueWidth)wb(i,Entry(300+i,5+i,900+i))
+    d.clock.step();idle();d.io.out_commit_num.expect(issueWidth.U)
+    for(i<-0 until issueWidth)wb(i,Entry(400+i,9,1000+i))
+    d.clock.step();d.io.out_commit_num.expect(0.U)
 
     // An older register can retire before a blocked store; payload stays stable.
     clear();enqueue(Entry(1,value=11),Entry(2,0x100,0x55,1),Entry(3,value=33),Entry(4,0x200,0x66,4))
@@ -113,7 +127,7 @@ object CommitterTests extends App {
     d.io.out_flush.expect(false.B)
     d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke(101.U)
     d.io.cdbs(0).dest.poke(5.S);d.io.cdbs(0).value.poke(77.U)
-    d.clock.step();idle();enqueue(Entry(110,7,88));d.io.out_commit_num.expect(2.U)
+    enqueue(Entry(110,7,88));d.io.out_commit_num.expect(2.U)
     wb(0,Entry(101,5,77));d.io.out_predictor_valid.expect(true.B)
     d.io.out_predictor_res.expect(1.U);d.io.out_flush.expect(false.B)
     d.clock.step();idle();d.io.out_commit_num.expect(1.U);wb(0,Entry(110,7,88))
@@ -133,9 +147,10 @@ object CommitterTests extends App {
       d.io.cdbs(ALU_NUM+1).valid.poke(true.B);d.io.cdbs(ALU_NUM+1).id.poke(201.U)
       d.io.cdbs(ALU_NUM+1).dest.poke((-2).S);d.io.cdbs(ALU_NUM+1).value.poke(1.U)
       d.io.out_flush.expect(true.B);d.io.out_newaddr.expect(0x700.U)
+      d.io.out_commit_num.expect(1.U)
       d.clock.step();idle();d.io.out_r.expect(((start+1)%ROBWidth).U)
-      d.io.out_commit_num.expect(1.U);d.io.out_flush.expect(false.B)
-      d.clock.step();d.io.out_commit_num.expect(0.U)
+      d.io.out_l.expect(((start+1)%ROBWidth).U)
+      d.io.out_commit_num.expect(0.U);d.io.out_flush.expect(false.B)
     }
 
     // Mispredict at every lane: commit the branch, suppress all younger effects.

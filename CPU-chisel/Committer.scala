@@ -62,6 +62,10 @@ class Committer extends Module{
   init.type_ := 0.S
   init.ready  := false.B
   val robs = RegInit(VecInit(Seq.fill(ROBWidth)(init)))
+  // Reuse the CDB writeback mux for same-cycle retirement of a ready prefix.
+  // Newly enqueued entries are still registered before they become visible.
+  val completed=WireDefault(robs)
+  robs:=completed
   // Mispredictions redirect at writeback, but still train/retire in ROB order.
   val recovered = RegInit(VecInit(Seq.fill(ROBWidth)(false.B)))
   val recovery_index = WireDefault(l)
@@ -111,12 +115,12 @@ class Committer extends Module{
         {
             when (io.cdbs(i).dest=/=(-2).S)//-2 is for branch operations, -1 is for halt
             {
-                robs(j).dest:=io.cdbs(i).dest
-                robs(j).value:=io.cdbs(i).value
+                completed(j).dest:=io.cdbs(i).dest
+                completed(j).value:=io.cdbs(i).value
             }.otherwise{
-                robs(j).value:=robs(j).value+robs(j).value+io.cdbs(i).value
+                completed(j).value:=robs(j).value+robs(j).value+io.cdbs(i).value
             }
-            robs(j).ready:=true.B
+            completed(j).ready:=true.B
         }
       }
     }
@@ -130,9 +134,9 @@ class Committer extends Module{
     r:=r+io.valid_num
     for(i<-0 until issueWidth){
         val index=ringIndex(l,i.U)
-        when (proceed(i) && i.U<(r-l) && robs(index).ready){//commit a ready prefix
+        when (proceed(i) && i.U<(r-l) && completed(index).ready){//commit a ready prefix
             val rb = Wire(new ROB)
-            rb:=robs(index)
+            rb:=completed(index)
             if(i==0){when(waiting){rb:=cur_rb}}
             when (rb.type_ > 0.S)//store
             {

@@ -36,6 +36,56 @@ bool predictorUpdate(Root*, uint32_t& res, ...) {
     return false;
 }
 
+// Optional simulation-only observations. Counters overlap; they are not a
+// partition of cycles and do not alter DUT inputs or the scoring protocol.
+struct PipelineStats {
+    bool available=false;
+    uint64_t cycles=0, issued=0, rob_full=0, rob_unready=0, issue_empty=0, issue_blocked=0;
+    uint64_t fetch_wait=0, fetch_blocked=0, redirects=0, load_wait=0, replay_wait=0;
+    uint64_t store_busy=0, write_busy=0, rob_occupancy=0, read_occupancy=0;
+    template<typename Root> static auto writeBusy(Root* r,int)
+      -> decltype(r->student_top__DOT__cpu__DOT__write_count,bool()) {
+        return r->student_top__DOT__cpu__DOT__write_count!=0;
+    }
+    template<typename Root> static auto writeBusy(Root* r,long)
+      -> decltype(r->student_top__DOT__cpu__DOT__Dcache_waiting,bool()) {
+        return r->student_top__DOT__cpu__DOT__Dcache_waiting!=0;
+    }
+    template<typename Root>
+    auto sample(Root* r,int) -> decltype(r->student_top__DOT__cpu__DOT__load_stage,
+                                       r->student_top__DOT__cpu__DOT__committer__DOT__robs,void()) {
+        available=true; ++cycles;
+        auto bit=[&](unsigned n){return (r->student_top__DOT__cpu__DOT__committer__DOT__robs[n/32]>>(n%32))&1u;};
+        unsigned head=r->student_top__DOT__cpu__DOT__committer__DOT__l;
+        unsigned used=(r->student_top__DOT__cpu__DOT__committer__DOT__r-head)&15u;
+        unsigned queued=(r->student_top__DOT__cpu__DOT__issuer__DOT__r-r->student_top__DOT__cpu__DOT__issuer__DOT__l)&15u;
+        unsigned issue=r->student_top__DOT__cpu__DOT___issuer_io_out_valid;
+        issued+=issue;rob_occupancy+=used;rob_full+=used==15;
+        rob_unready+=used && !bit(129*head);issue_empty+=queued==0;issue_blocked+=queued && !issue;
+        fetch_wait+=r->student_top__DOT__cpu__DOT__fetch_active && !r->student_top__DOT__cpu__DOT__fetch_complete;
+        fetch_blocked+=!r->student_top__DOT__cpu__DOT__fetch_space;
+        redirects+=r->student_top__DOT__cpu__DOT__redirect;
+        bool wait=false,replay=false;
+        for(unsigned i=0;i<4;++i) if((r->student_top__DOT__cpu__DOT__load_valid>>i)&1u) {
+            unsigned stage=(r->student_top__DOT__cpu__DOT__load_stage>>(2*i))&3u;
+            wait|=stage==1;replay|=stage==2;
+        }
+        load_wait+=wait;replay_wait+=replay;
+        store_busy+=r->student_top__DOT__cpu__DOT__committer_waiting;
+        write_busy+=writeBusy(r,0);
+        read_occupancy+=r->student_top__DOT__cpu__DOT__read_count;
+    }
+    template<typename Root> void sample(Root*,long) {}
+    void print() const {
+        std::cerr << "PIPELINE available=" << available << " cycles=" << cycles << " issued=" << issued
+          << " rob_full=" << rob_full << " rob_unready=" << rob_unready << " issue_empty=" << issue_empty
+          << " issue_blocked=" << issue_blocked << " fetch_wait=" << fetch_wait << " fetch_blocked=" << fetch_blocked
+          << " redirects=" << redirects << " load_wait=" << load_wait << " replay_wait=" << replay_wait
+          << " store_busy=" << store_busy << " write_busy=" << write_busy << " rob_occupancy=" << rob_occupancy
+          << " read_occupancy=" << read_occupancy << '\n';
+    }
+};
+
 constexpr uint32_t EXIT_ADDRESS = 0x80000000;
 constexpr size_t DEPTH = 16;
 constexpr unsigned BUS_BYTES = 4;
@@ -206,6 +256,8 @@ int main(int argc, char **argv) {
             trace.open(argv[5]);
             if (!trace.isOpen()) throw std::runtime_error("cannot open waveform");
         }
+        PipelineStats pipeline;
+        const bool cpu_stats=std::getenv("CPU_STATS")!=nullptr;
         const bool predictor_stats = std::getenv("PREDICTOR_STATS") != nullptr;
         uint64_t branches=0, mispredicts=0, taken=0, gshare_correct=0, local_correct=0;
         uint64_t gshare_selected=0, disagreements=0;
@@ -213,6 +265,7 @@ int main(int argc, char **argv) {
             top.clock = 0;
             memory.drive(top);
             top.eval();
+            if(cpu_stats && !top.reset)pipeline.sample(top.rootp,0);
             uint32_t predictor_res=0;
             if(predictor_stats && predictorUpdate(top.rootp,predictor_res,0)) {
                 const uint32_t res=predictor_res;
@@ -248,6 +301,7 @@ int main(int argc, char **argv) {
             }
             std::cout << memory.result << '\n';
             std::cerr << "CPU2026 cycles=" << memory.cycle << '\n';
+            if(cpu_stats)pipeline.print();
             if(predictor_stats) {
                 const auto percent=[&](uint64_t value) {
                     return branches ? 100.0*value/branches : 0.0;

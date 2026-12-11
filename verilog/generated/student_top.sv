@@ -888,6 +888,9 @@ module Committer(
                                                                                                                          io_out_predictor_res
 );
 
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }[15:0]
+    completed;
   wire        _GEN;
   wire        _GEN_0;
   wire        _GEN_1;
@@ -908,37 +911,838 @@ module Committer(
     {1'h0, {1'h0, _GEN_2} + {1'h0, _GEN_1}} + {1'h0, {1'h0, _GEN_0} + {1'h0, _GEN}};
   wire [3:0]  age = 4'h0 - l;
   wire        _GEN_3 = age < _io_out_space_T;
+  wire        _GEN_4 =
+    _GEN_3 & io_cdbs[3'h0].valid & robs[4'h0].id == io_cdbs[3'h0].id & ~robs[4'h0].ready;
+  wire        _GEN_5 = io_cdbs[3'h0].dest == 32'hFFFFFFFE;
+  wire [31:0] _GEN_6 = {robs[4'h0].value[30:0], 1'h0};
   wire [3:0]  _age_T_1 = 4'h1 - l;
-  wire        _GEN_4 = _age_T_1 < _io_out_space_T;
+  wire        _GEN_7 = _age_T_1 < _io_out_space_T;
+  wire        _GEN_8 =
+    _GEN_7 & io_cdbs[3'h0].valid & robs[4'h1].id == io_cdbs[3'h0].id & ~robs[4'h1].ready;
+  wire [31:0] _GEN_9 = {robs[4'h1].value[30:0], 1'h0};
   wire [3:0]  _age_T_2 = 4'h2 - l;
-  wire        _GEN_5 = _age_T_2 < _io_out_space_T;
+  wire        _GEN_10 = _age_T_2 < _io_out_space_T;
+  wire        _GEN_11 =
+    _GEN_10 & io_cdbs[3'h0].valid & robs[4'h2].id == io_cdbs[3'h0].id & ~robs[4'h2].ready;
+  wire [31:0] _GEN_12 = {robs[4'h2].value[30:0], 1'h0};
   wire [3:0]  _age_T_3 = 4'h3 - l;
-  wire        _GEN_6 = _age_T_3 < _io_out_space_T;
+  wire        _GEN_13 = _age_T_3 < _io_out_space_T;
+  wire        _GEN_14 =
+    _GEN_13 & io_cdbs[3'h0].valid & robs[4'h3].id == io_cdbs[3'h0].id & ~robs[4'h3].ready;
+  wire [31:0] _GEN_15 = {robs[4'h3].value[30:0], 1'h0};
   wire [3:0]  _age_T_4 = 4'h4 - l;
-  wire        _GEN_7 = _age_T_4 < _io_out_space_T;
+  wire        _GEN_16 = _age_T_4 < _io_out_space_T;
+  wire        _GEN_17 =
+    _GEN_16 & io_cdbs[3'h0].valid & robs[4'h4].id == io_cdbs[3'h0].id & ~robs[4'h4].ready;
+  wire [31:0] _GEN_18 = {robs[4'h4].value[30:0], 1'h0};
   wire [3:0]  _age_T_5 = 4'h5 - l;
-  wire        _GEN_8 = _age_T_5 < _io_out_space_T;
+  wire        _GEN_19 = _age_T_5 < _io_out_space_T;
+  wire        _GEN_20 =
+    _GEN_19 & io_cdbs[3'h0].valid & robs[4'h5].id == io_cdbs[3'h0].id & ~robs[4'h5].ready;
+  wire [31:0] _GEN_21 = {robs[4'h5].value[30:0], 1'h0};
   wire [3:0]  _age_T_6 = 4'h6 - l;
-  wire        _GEN_9 = _age_T_6 < _io_out_space_T;
+  wire        _GEN_22 = _age_T_6 < _io_out_space_T;
+  wire        _GEN_23 =
+    _GEN_22 & io_cdbs[3'h0].valid & robs[4'h6].id == io_cdbs[3'h0].id & ~robs[4'h6].ready;
+  wire [31:0] _GEN_24 = {robs[4'h6].value[30:0], 1'h0};
   wire [3:0]  _age_T_7 = 4'h7 - l;
-  wire        _GEN_10 = _age_T_7 < _io_out_space_T;
+  wire        _GEN_25 = _age_T_7 < _io_out_space_T;
+  wire        _GEN_26 =
+    _GEN_25 & io_cdbs[3'h0].valid & robs[4'h7].id == io_cdbs[3'h0].id & ~robs[4'h7].ready;
+  wire [31:0] _GEN_27 = {robs[4'h7].value[30:0], 1'h0};
   wire [3:0]  _age_T_8 = 4'h8 - l;
-  wire        _GEN_11 = _age_T_8 < _io_out_space_T;
+  wire        _GEN_28 = _age_T_8 < _io_out_space_T;
+  wire        _GEN_29 =
+    _GEN_28 & io_cdbs[3'h0].valid & robs[4'h8].id == io_cdbs[3'h0].id & ~robs[4'h8].ready;
+  wire [31:0] _GEN_30 = {robs[4'h8].value[30:0], 1'h0};
   wire [3:0]  _age_T_9 = 4'h9 - l;
-  wire        _GEN_12 = _age_T_9 < _io_out_space_T;
+  wire        _GEN_31 = _age_T_9 < _io_out_space_T;
+  wire        _GEN_32 =
+    _GEN_31 & io_cdbs[3'h0].valid & robs[4'h9].id == io_cdbs[3'h0].id & ~robs[4'h9].ready;
+  wire [31:0] _GEN_33 = {robs[4'h9].value[30:0], 1'h0};
   wire [3:0]  _age_T_10 = 4'hA - l;
-  wire        _GEN_13 = _age_T_10 < _io_out_space_T;
+  wire        _GEN_34 = _age_T_10 < _io_out_space_T;
+  wire        _GEN_35 =
+    _GEN_34 & io_cdbs[3'h0].valid & robs[4'hA].id == io_cdbs[3'h0].id & ~robs[4'hA].ready;
+  wire [31:0] _GEN_36 = {robs[4'hA].value[30:0], 1'h0};
   wire [3:0]  _age_T_11 = 4'hB - l;
-  wire        _GEN_14 = _age_T_11 < _io_out_space_T;
+  wire        _GEN_37 = _age_T_11 < _io_out_space_T;
+  wire        _GEN_38 =
+    _GEN_37 & io_cdbs[3'h0].valid & robs[4'hB].id == io_cdbs[3'h0].id & ~robs[4'hB].ready;
+  wire [31:0] _GEN_39 = {robs[4'hB].value[30:0], 1'h0};
   wire [3:0]  _age_T_12 = 4'hC - l;
-  wire        _GEN_15 = _age_T_12 < _io_out_space_T;
+  wire        _GEN_40 = _age_T_12 < _io_out_space_T;
+  wire        _GEN_41 =
+    _GEN_40 & io_cdbs[3'h0].valid & robs[4'hC].id == io_cdbs[3'h0].id & ~robs[4'hC].ready;
+  wire [31:0] _GEN_42 = {robs[4'hC].value[30:0], 1'h0};
   wire [3:0]  _age_T_13 = 4'hD - l;
-  wire        _GEN_16 = _age_T_13 < _io_out_space_T;
+  wire        _GEN_43 = _age_T_13 < _io_out_space_T;
+  wire        _GEN_44 =
+    _GEN_43 & io_cdbs[3'h0].valid & robs[4'hD].id == io_cdbs[3'h0].id & ~robs[4'hD].ready;
+  wire [31:0] _GEN_45 = {robs[4'hD].value[30:0], 1'h0};
   wire [3:0]  _age_T_14 = 4'hE - l;
-  wire        _GEN_17 = _age_T_14 < _io_out_space_T;
+  wire        _GEN_46 = _age_T_14 < _io_out_space_T;
+  wire        _GEN_47 =
+    _GEN_46 & io_cdbs[3'h0].valid & robs[4'hE].id == io_cdbs[3'h0].id & ~robs[4'hE].ready;
+  wire [31:0] _GEN_48 = {robs[4'hE].value[30:0], 1'h0};
   wire [3:0]  _age_T_15 = 4'hF - l;
-  wire        _GEN_18 = _age_T_15 < _io_out_space_T;
-  wire        _GEN_19 = io_cdbs[3'h5].dest == 32'hFFFFFFFE;
+  wire        _GEN_49 = _age_T_15 < _io_out_space_T;
+  wire        _GEN_50 =
+    _GEN_49 & io_cdbs[3'h0].valid & robs[4'hF].id == io_cdbs[3'h0].id & ~robs[4'hF].ready;
+  wire [31:0] _GEN_51 = {robs[4'hF].value[30:0], 1'h0};
+  wire        _GEN_52 =
+    _GEN_3 & io_cdbs[3'h1].valid & robs[4'h0].id == io_cdbs[3'h1].id & ~robs[4'h0].ready;
+  wire        _GEN_53 = io_cdbs[3'h1].dest == 32'hFFFFFFFE;
+  wire        _GEN_54 =
+    _GEN_7 & io_cdbs[3'h1].valid & robs[4'h1].id == io_cdbs[3'h1].id & ~robs[4'h1].ready;
+  wire        _GEN_55 =
+    _GEN_10 & io_cdbs[3'h1].valid & robs[4'h2].id == io_cdbs[3'h1].id & ~robs[4'h2].ready;
+  wire        _GEN_56 =
+    _GEN_13 & io_cdbs[3'h1].valid & robs[4'h3].id == io_cdbs[3'h1].id & ~robs[4'h3].ready;
+  wire        _GEN_57 =
+    _GEN_16 & io_cdbs[3'h1].valid & robs[4'h4].id == io_cdbs[3'h1].id & ~robs[4'h4].ready;
+  wire        _GEN_58 =
+    _GEN_19 & io_cdbs[3'h1].valid & robs[4'h5].id == io_cdbs[3'h1].id & ~robs[4'h5].ready;
+  wire        _GEN_59 =
+    _GEN_22 & io_cdbs[3'h1].valid & robs[4'h6].id == io_cdbs[3'h1].id & ~robs[4'h6].ready;
+  wire        _GEN_60 =
+    _GEN_25 & io_cdbs[3'h1].valid & robs[4'h7].id == io_cdbs[3'h1].id & ~robs[4'h7].ready;
+  wire        _GEN_61 =
+    _GEN_28 & io_cdbs[3'h1].valid & robs[4'h8].id == io_cdbs[3'h1].id & ~robs[4'h8].ready;
+  wire        _GEN_62 =
+    _GEN_31 & io_cdbs[3'h1].valid & robs[4'h9].id == io_cdbs[3'h1].id & ~robs[4'h9].ready;
+  wire        _GEN_63 =
+    _GEN_34 & io_cdbs[3'h1].valid & robs[4'hA].id == io_cdbs[3'h1].id & ~robs[4'hA].ready;
+  wire        _GEN_64 =
+    _GEN_37 & io_cdbs[3'h1].valid & robs[4'hB].id == io_cdbs[3'h1].id & ~robs[4'hB].ready;
+  wire        _GEN_65 =
+    _GEN_40 & io_cdbs[3'h1].valid & robs[4'hC].id == io_cdbs[3'h1].id & ~robs[4'hC].ready;
+  wire        _GEN_66 =
+    _GEN_43 & io_cdbs[3'h1].valid & robs[4'hD].id == io_cdbs[3'h1].id & ~robs[4'hD].ready;
+  wire        _GEN_67 =
+    _GEN_46 & io_cdbs[3'h1].valid & robs[4'hE].id == io_cdbs[3'h1].id & ~robs[4'hE].ready;
+  wire        _GEN_68 =
+    _GEN_49 & io_cdbs[3'h1].valid & robs[4'hF].id == io_cdbs[3'h1].id & ~robs[4'hF].ready;
+  wire        _GEN_69 =
+    _GEN_3 & io_cdbs[3'h2].valid & robs[4'h0].id == io_cdbs[3'h2].id & ~robs[4'h0].ready;
+  wire        _GEN_70 = io_cdbs[3'h2].dest == 32'hFFFFFFFE;
+  wire        _GEN_71 =
+    _GEN_7 & io_cdbs[3'h2].valid & robs[4'h1].id == io_cdbs[3'h2].id & ~robs[4'h1].ready;
+  wire        _GEN_72 =
+    _GEN_10 & io_cdbs[3'h2].valid & robs[4'h2].id == io_cdbs[3'h2].id & ~robs[4'h2].ready;
+  wire        _GEN_73 =
+    _GEN_13 & io_cdbs[3'h2].valid & robs[4'h3].id == io_cdbs[3'h2].id & ~robs[4'h3].ready;
+  wire        _GEN_74 =
+    _GEN_16 & io_cdbs[3'h2].valid & robs[4'h4].id == io_cdbs[3'h2].id & ~robs[4'h4].ready;
+  wire        _GEN_75 =
+    _GEN_19 & io_cdbs[3'h2].valid & robs[4'h5].id == io_cdbs[3'h2].id & ~robs[4'h5].ready;
+  wire        _GEN_76 =
+    _GEN_22 & io_cdbs[3'h2].valid & robs[4'h6].id == io_cdbs[3'h2].id & ~robs[4'h6].ready;
+  wire        _GEN_77 =
+    _GEN_25 & io_cdbs[3'h2].valid & robs[4'h7].id == io_cdbs[3'h2].id & ~robs[4'h7].ready;
+  wire        _GEN_78 =
+    _GEN_28 & io_cdbs[3'h2].valid & robs[4'h8].id == io_cdbs[3'h2].id & ~robs[4'h8].ready;
+  wire        _GEN_79 =
+    _GEN_31 & io_cdbs[3'h2].valid & robs[4'h9].id == io_cdbs[3'h2].id & ~robs[4'h9].ready;
+  wire        _GEN_80 =
+    _GEN_34 & io_cdbs[3'h2].valid & robs[4'hA].id == io_cdbs[3'h2].id & ~robs[4'hA].ready;
+  wire        _GEN_81 =
+    _GEN_37 & io_cdbs[3'h2].valid & robs[4'hB].id == io_cdbs[3'h2].id & ~robs[4'hB].ready;
+  wire        _GEN_82 =
+    _GEN_40 & io_cdbs[3'h2].valid & robs[4'hC].id == io_cdbs[3'h2].id & ~robs[4'hC].ready;
+  wire        _GEN_83 =
+    _GEN_43 & io_cdbs[3'h2].valid & robs[4'hD].id == io_cdbs[3'h2].id & ~robs[4'hD].ready;
+  wire        _GEN_84 =
+    _GEN_46 & io_cdbs[3'h2].valid & robs[4'hE].id == io_cdbs[3'h2].id & ~robs[4'hE].ready;
+  wire        _GEN_85 =
+    _GEN_49 & io_cdbs[3'h2].valid & robs[4'hF].id == io_cdbs[3'h2].id & ~robs[4'hF].ready;
+  wire        _GEN_86 =
+    _GEN_3 & io_cdbs[3'h3].valid & robs[4'h0].id == io_cdbs[3'h3].id & ~robs[4'h0].ready;
+  wire        _GEN_87 = io_cdbs[3'h3].dest == 32'hFFFFFFFE;
+  wire        _GEN_88 =
+    _GEN_7 & io_cdbs[3'h3].valid & robs[4'h1].id == io_cdbs[3'h3].id & ~robs[4'h1].ready;
+  wire        _GEN_89 =
+    _GEN_10 & io_cdbs[3'h3].valid & robs[4'h2].id == io_cdbs[3'h3].id & ~robs[4'h2].ready;
+  wire        _GEN_90 =
+    _GEN_13 & io_cdbs[3'h3].valid & robs[4'h3].id == io_cdbs[3'h3].id & ~robs[4'h3].ready;
+  wire        _GEN_91 =
+    _GEN_16 & io_cdbs[3'h3].valid & robs[4'h4].id == io_cdbs[3'h3].id & ~robs[4'h4].ready;
+  wire        _GEN_92 =
+    _GEN_19 & io_cdbs[3'h3].valid & robs[4'h5].id == io_cdbs[3'h3].id & ~robs[4'h5].ready;
+  wire        _GEN_93 =
+    _GEN_22 & io_cdbs[3'h3].valid & robs[4'h6].id == io_cdbs[3'h3].id & ~robs[4'h6].ready;
+  wire        _GEN_94 =
+    _GEN_25 & io_cdbs[3'h3].valid & robs[4'h7].id == io_cdbs[3'h3].id & ~robs[4'h7].ready;
+  wire        _GEN_95 =
+    _GEN_28 & io_cdbs[3'h3].valid & robs[4'h8].id == io_cdbs[3'h3].id & ~robs[4'h8].ready;
+  wire        _GEN_96 =
+    _GEN_31 & io_cdbs[3'h3].valid & robs[4'h9].id == io_cdbs[3'h3].id & ~robs[4'h9].ready;
+  wire        _GEN_97 =
+    _GEN_34 & io_cdbs[3'h3].valid & robs[4'hA].id == io_cdbs[3'h3].id & ~robs[4'hA].ready;
+  wire        _GEN_98 =
+    _GEN_37 & io_cdbs[3'h3].valid & robs[4'hB].id == io_cdbs[3'h3].id & ~robs[4'hB].ready;
+  wire        _GEN_99 =
+    _GEN_40 & io_cdbs[3'h3].valid & robs[4'hC].id == io_cdbs[3'h3].id & ~robs[4'hC].ready;
+  wire        _GEN_100 =
+    _GEN_43 & io_cdbs[3'h3].valid & robs[4'hD].id == io_cdbs[3'h3].id & ~robs[4'hD].ready;
+  wire        _GEN_101 =
+    _GEN_46 & io_cdbs[3'h3].valid & robs[4'hE].id == io_cdbs[3'h3].id & ~robs[4'hE].ready;
+  wire        _GEN_102 =
+    _GEN_49 & io_cdbs[3'h3].valid & robs[4'hF].id == io_cdbs[3'h3].id & ~robs[4'hF].ready;
+  wire        _GEN_103 =
+    _GEN_3 & io_cdbs[3'h4].valid & robs[4'h0].id == io_cdbs[3'h4].id & ~robs[4'h0].ready;
+  wire        _GEN_104 = io_cdbs[3'h4].dest == 32'hFFFFFFFE;
+  wire        _GEN_105 =
+    _GEN_7 & io_cdbs[3'h4].valid & robs[4'h1].id == io_cdbs[3'h4].id & ~robs[4'h1].ready;
+  wire        _GEN_106 =
+    _GEN_10 & io_cdbs[3'h4].valid & robs[4'h2].id == io_cdbs[3'h4].id & ~robs[4'h2].ready;
+  wire        _GEN_107 =
+    _GEN_13 & io_cdbs[3'h4].valid & robs[4'h3].id == io_cdbs[3'h4].id & ~robs[4'h3].ready;
+  wire        _GEN_108 =
+    _GEN_16 & io_cdbs[3'h4].valid & robs[4'h4].id == io_cdbs[3'h4].id & ~robs[4'h4].ready;
+  wire        _GEN_109 =
+    _GEN_19 & io_cdbs[3'h4].valid & robs[4'h5].id == io_cdbs[3'h4].id & ~robs[4'h5].ready;
+  wire        _GEN_110 =
+    _GEN_22 & io_cdbs[3'h4].valid & robs[4'h6].id == io_cdbs[3'h4].id & ~robs[4'h6].ready;
+  wire        _GEN_111 =
+    _GEN_25 & io_cdbs[3'h4].valid & robs[4'h7].id == io_cdbs[3'h4].id & ~robs[4'h7].ready;
+  wire        _GEN_112 =
+    _GEN_28 & io_cdbs[3'h4].valid & robs[4'h8].id == io_cdbs[3'h4].id & ~robs[4'h8].ready;
+  wire        _GEN_113 =
+    _GEN_31 & io_cdbs[3'h4].valid & robs[4'h9].id == io_cdbs[3'h4].id & ~robs[4'h9].ready;
+  wire        _GEN_114 =
+    _GEN_34 & io_cdbs[3'h4].valid & robs[4'hA].id == io_cdbs[3'h4].id & ~robs[4'hA].ready;
+  wire        _GEN_115 =
+    _GEN_37 & io_cdbs[3'h4].valid & robs[4'hB].id == io_cdbs[3'h4].id & ~robs[4'hB].ready;
+  wire        _GEN_116 =
+    _GEN_40 & io_cdbs[3'h4].valid & robs[4'hC].id == io_cdbs[3'h4].id & ~robs[4'hC].ready;
+  wire        _GEN_117 =
+    _GEN_43 & io_cdbs[3'h4].valid & robs[4'hD].id == io_cdbs[3'h4].id & ~robs[4'hD].ready;
+  wire        _GEN_118 =
+    _GEN_46 & io_cdbs[3'h4].valid & robs[4'hE].id == io_cdbs[3'h4].id & ~robs[4'hE].ready;
+  wire        _GEN_119 =
+    _GEN_49 & io_cdbs[3'h4].valid & robs[4'hF].id == io_cdbs[3'h4].id & ~robs[4'hF].ready;
+  wire        _GEN_120 =
+    _GEN_3 & io_cdbs[3'h5].valid & robs[4'h0].id == io_cdbs[3'h5].id & ~robs[4'h0].ready;
+  wire        _GEN_121 = io_cdbs[3'h5].dest == 32'hFFFFFFFE;
+  wire [31:0] _GEN_122 =
+    io_clear_valid
+      ? robs[4'h0].dest
+      : ~_GEN_120 | _GEN_121
+          ? (~_GEN_103 | _GEN_104
+               ? (~_GEN_86 | _GEN_87
+                    ? (~_GEN_69 | _GEN_70
+                         ? (~_GEN_52 | _GEN_53
+                              ? (~_GEN_4 | _GEN_5 ? robs[4'h0].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_123 =
+    io_clear_valid
+      ? robs[4'h0].value
+      : _GEN_120
+          ? (_GEN_121 ? _GEN_6 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_103
+              ? (_GEN_104 ? _GEN_6 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_86
+                  ? (_GEN_87 ? _GEN_6 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_69
+                      ? (_GEN_70 ? _GEN_6 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_52
+                          ? (_GEN_53 ? _GEN_6 + io_cdbs[3'h1].value : io_cdbs[3'h1].value)
+                          : _GEN_4
+                              ? (_GEN_5
+                                   ? _GEN_6 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'h0].value;
+  wire        _GEN_124 =
+    ~io_clear_valid & (_GEN_120 | _GEN_103 | _GEN_86 | _GEN_69 | _GEN_52 | _GEN_4)
+    | robs[4'h0].ready;
+  wire        _GEN_125 =
+    _GEN_7 & io_cdbs[3'h5].valid & robs[4'h1].id == io_cdbs[3'h5].id & ~robs[4'h1].ready;
+  wire [31:0] _GEN_126 =
+    io_clear_valid
+      ? robs[4'h1].dest
+      : ~_GEN_125 | _GEN_121
+          ? (~_GEN_105 | _GEN_104
+               ? (~_GEN_88 | _GEN_87
+                    ? (~_GEN_71 | _GEN_70
+                         ? (~_GEN_54 | _GEN_53
+                              ? (~_GEN_8 | _GEN_5 ? robs[4'h1].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_127 =
+    io_clear_valid
+      ? robs[4'h1].value
+      : _GEN_125
+          ? (_GEN_121 ? _GEN_9 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_105
+              ? (_GEN_104 ? _GEN_9 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_88
+                  ? (_GEN_87 ? _GEN_9 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_71
+                      ? (_GEN_70 ? _GEN_9 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_54
+                          ? (_GEN_53 ? _GEN_9 + io_cdbs[3'h1].value : io_cdbs[3'h1].value)
+                          : _GEN_8
+                              ? (_GEN_5
+                                   ? _GEN_9 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'h1].value;
+  wire        _GEN_128 =
+    ~io_clear_valid & (_GEN_125 | _GEN_105 | _GEN_88 | _GEN_71 | _GEN_54 | _GEN_8)
+    | robs[4'h1].ready;
+  wire        _GEN_129 =
+    _GEN_10 & io_cdbs[3'h5].valid & robs[4'h2].id == io_cdbs[3'h5].id & ~robs[4'h2].ready;
+  wire [31:0] _GEN_130 =
+    io_clear_valid
+      ? robs[4'h2].dest
+      : ~_GEN_129 | _GEN_121
+          ? (~_GEN_106 | _GEN_104
+               ? (~_GEN_89 | _GEN_87
+                    ? (~_GEN_72 | _GEN_70
+                         ? (~_GEN_55 | _GEN_53
+                              ? (~_GEN_11 | _GEN_5 ? robs[4'h2].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_131 =
+    io_clear_valid
+      ? robs[4'h2].value
+      : _GEN_129
+          ? (_GEN_121 ? _GEN_12 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_106
+              ? (_GEN_104 ? _GEN_12 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_89
+                  ? (_GEN_87 ? _GEN_12 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_72
+                      ? (_GEN_70 ? _GEN_12 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_55
+                          ? (_GEN_53
+                               ? _GEN_12 + io_cdbs[3'h1].value
+                               : io_cdbs[3'h1].value)
+                          : _GEN_11
+                              ? (_GEN_5
+                                   ? _GEN_12 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'h2].value;
+  wire        _GEN_132 =
+    ~io_clear_valid & (_GEN_129 | _GEN_106 | _GEN_89 | _GEN_72 | _GEN_55 | _GEN_11)
+    | robs[4'h2].ready;
+  wire        _GEN_133 =
+    _GEN_13 & io_cdbs[3'h5].valid & robs[4'h3].id == io_cdbs[3'h5].id & ~robs[4'h3].ready;
+  wire [31:0] _GEN_134 =
+    io_clear_valid
+      ? robs[4'h3].dest
+      : ~_GEN_133 | _GEN_121
+          ? (~_GEN_107 | _GEN_104
+               ? (~_GEN_90 | _GEN_87
+                    ? (~_GEN_73 | _GEN_70
+                         ? (~_GEN_56 | _GEN_53
+                              ? (~_GEN_14 | _GEN_5 ? robs[4'h3].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_135 =
+    io_clear_valid
+      ? robs[4'h3].value
+      : _GEN_133
+          ? (_GEN_121 ? _GEN_15 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_107
+              ? (_GEN_104 ? _GEN_15 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_90
+                  ? (_GEN_87 ? _GEN_15 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_73
+                      ? (_GEN_70 ? _GEN_15 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_56
+                          ? (_GEN_53
+                               ? _GEN_15 + io_cdbs[3'h1].value
+                               : io_cdbs[3'h1].value)
+                          : _GEN_14
+                              ? (_GEN_5
+                                   ? _GEN_15 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'h3].value;
+  wire        _GEN_136 =
+    ~io_clear_valid & (_GEN_133 | _GEN_107 | _GEN_90 | _GEN_73 | _GEN_56 | _GEN_14)
+    | robs[4'h3].ready;
+  wire        _GEN_137 =
+    _GEN_16 & io_cdbs[3'h5].valid & robs[4'h4].id == io_cdbs[3'h5].id & ~robs[4'h4].ready;
+  wire [31:0] _GEN_138 =
+    io_clear_valid
+      ? robs[4'h4].dest
+      : ~_GEN_137 | _GEN_121
+          ? (~_GEN_108 | _GEN_104
+               ? (~_GEN_91 | _GEN_87
+                    ? (~_GEN_74 | _GEN_70
+                         ? (~_GEN_57 | _GEN_53
+                              ? (~_GEN_17 | _GEN_5 ? robs[4'h4].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_139 =
+    io_clear_valid
+      ? robs[4'h4].value
+      : _GEN_137
+          ? (_GEN_121 ? _GEN_18 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_108
+              ? (_GEN_104 ? _GEN_18 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_91
+                  ? (_GEN_87 ? _GEN_18 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_74
+                      ? (_GEN_70 ? _GEN_18 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_57
+                          ? (_GEN_53
+                               ? _GEN_18 + io_cdbs[3'h1].value
+                               : io_cdbs[3'h1].value)
+                          : _GEN_17
+                              ? (_GEN_5
+                                   ? _GEN_18 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'h4].value;
+  wire        _GEN_140 =
+    ~io_clear_valid & (_GEN_137 | _GEN_108 | _GEN_91 | _GEN_74 | _GEN_57 | _GEN_17)
+    | robs[4'h4].ready;
+  wire        _GEN_141 =
+    _GEN_19 & io_cdbs[3'h5].valid & robs[4'h5].id == io_cdbs[3'h5].id & ~robs[4'h5].ready;
+  wire [31:0] _GEN_142 =
+    io_clear_valid
+      ? robs[4'h5].dest
+      : ~_GEN_141 | _GEN_121
+          ? (~_GEN_109 | _GEN_104
+               ? (~_GEN_92 | _GEN_87
+                    ? (~_GEN_75 | _GEN_70
+                         ? (~_GEN_58 | _GEN_53
+                              ? (~_GEN_20 | _GEN_5 ? robs[4'h5].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_143 =
+    io_clear_valid
+      ? robs[4'h5].value
+      : _GEN_141
+          ? (_GEN_121 ? _GEN_21 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_109
+              ? (_GEN_104 ? _GEN_21 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_92
+                  ? (_GEN_87 ? _GEN_21 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_75
+                      ? (_GEN_70 ? _GEN_21 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_58
+                          ? (_GEN_53
+                               ? _GEN_21 + io_cdbs[3'h1].value
+                               : io_cdbs[3'h1].value)
+                          : _GEN_20
+                              ? (_GEN_5
+                                   ? _GEN_21 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'h5].value;
+  wire        _GEN_144 =
+    ~io_clear_valid & (_GEN_141 | _GEN_109 | _GEN_92 | _GEN_75 | _GEN_58 | _GEN_20)
+    | robs[4'h5].ready;
+  wire        _GEN_145 =
+    _GEN_22 & io_cdbs[3'h5].valid & robs[4'h6].id == io_cdbs[3'h5].id & ~robs[4'h6].ready;
+  wire [31:0] _GEN_146 =
+    io_clear_valid
+      ? robs[4'h6].dest
+      : ~_GEN_145 | _GEN_121
+          ? (~_GEN_110 | _GEN_104
+               ? (~_GEN_93 | _GEN_87
+                    ? (~_GEN_76 | _GEN_70
+                         ? (~_GEN_59 | _GEN_53
+                              ? (~_GEN_23 | _GEN_5 ? robs[4'h6].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_147 =
+    io_clear_valid
+      ? robs[4'h6].value
+      : _GEN_145
+          ? (_GEN_121 ? _GEN_24 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_110
+              ? (_GEN_104 ? _GEN_24 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_93
+                  ? (_GEN_87 ? _GEN_24 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_76
+                      ? (_GEN_70 ? _GEN_24 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_59
+                          ? (_GEN_53
+                               ? _GEN_24 + io_cdbs[3'h1].value
+                               : io_cdbs[3'h1].value)
+                          : _GEN_23
+                              ? (_GEN_5
+                                   ? _GEN_24 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'h6].value;
+  wire        _GEN_148 =
+    ~io_clear_valid & (_GEN_145 | _GEN_110 | _GEN_93 | _GEN_76 | _GEN_59 | _GEN_23)
+    | robs[4'h6].ready;
+  wire        _GEN_149 =
+    _GEN_25 & io_cdbs[3'h5].valid & robs[4'h7].id == io_cdbs[3'h5].id & ~robs[4'h7].ready;
+  wire [31:0] _GEN_150 =
+    io_clear_valid
+      ? robs[4'h7].dest
+      : ~_GEN_149 | _GEN_121
+          ? (~_GEN_111 | _GEN_104
+               ? (~_GEN_94 | _GEN_87
+                    ? (~_GEN_77 | _GEN_70
+                         ? (~_GEN_60 | _GEN_53
+                              ? (~_GEN_26 | _GEN_5 ? robs[4'h7].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_151 =
+    io_clear_valid
+      ? robs[4'h7].value
+      : _GEN_149
+          ? (_GEN_121 ? _GEN_27 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_111
+              ? (_GEN_104 ? _GEN_27 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_94
+                  ? (_GEN_87 ? _GEN_27 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_77
+                      ? (_GEN_70 ? _GEN_27 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_60
+                          ? (_GEN_53
+                               ? _GEN_27 + io_cdbs[3'h1].value
+                               : io_cdbs[3'h1].value)
+                          : _GEN_26
+                              ? (_GEN_5
+                                   ? _GEN_27 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'h7].value;
+  wire        _GEN_152 =
+    ~io_clear_valid & (_GEN_149 | _GEN_111 | _GEN_94 | _GEN_77 | _GEN_60 | _GEN_26)
+    | robs[4'h7].ready;
+  wire        _GEN_153 =
+    _GEN_28 & io_cdbs[3'h5].valid & robs[4'h8].id == io_cdbs[3'h5].id & ~robs[4'h8].ready;
+  wire [31:0] _GEN_154 =
+    io_clear_valid
+      ? robs[4'h8].dest
+      : ~_GEN_153 | _GEN_121
+          ? (~_GEN_112 | _GEN_104
+               ? (~_GEN_95 | _GEN_87
+                    ? (~_GEN_78 | _GEN_70
+                         ? (~_GEN_61 | _GEN_53
+                              ? (~_GEN_29 | _GEN_5 ? robs[4'h8].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_155 =
+    io_clear_valid
+      ? robs[4'h8].value
+      : _GEN_153
+          ? (_GEN_121 ? _GEN_30 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_112
+              ? (_GEN_104 ? _GEN_30 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_95
+                  ? (_GEN_87 ? _GEN_30 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_78
+                      ? (_GEN_70 ? _GEN_30 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_61
+                          ? (_GEN_53
+                               ? _GEN_30 + io_cdbs[3'h1].value
+                               : io_cdbs[3'h1].value)
+                          : _GEN_29
+                              ? (_GEN_5
+                                   ? _GEN_30 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'h8].value;
+  wire        _GEN_156 =
+    ~io_clear_valid & (_GEN_153 | _GEN_112 | _GEN_95 | _GEN_78 | _GEN_61 | _GEN_29)
+    | robs[4'h8].ready;
+  wire        _GEN_157 =
+    _GEN_31 & io_cdbs[3'h5].valid & robs[4'h9].id == io_cdbs[3'h5].id & ~robs[4'h9].ready;
+  wire [31:0] _GEN_158 =
+    io_clear_valid
+      ? robs[4'h9].dest
+      : ~_GEN_157 | _GEN_121
+          ? (~_GEN_113 | _GEN_104
+               ? (~_GEN_96 | _GEN_87
+                    ? (~_GEN_79 | _GEN_70
+                         ? (~_GEN_62 | _GEN_53
+                              ? (~_GEN_32 | _GEN_5 ? robs[4'h9].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_159 =
+    io_clear_valid
+      ? robs[4'h9].value
+      : _GEN_157
+          ? (_GEN_121 ? _GEN_33 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_113
+              ? (_GEN_104 ? _GEN_33 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_96
+                  ? (_GEN_87 ? _GEN_33 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_79
+                      ? (_GEN_70 ? _GEN_33 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_62
+                          ? (_GEN_53
+                               ? _GEN_33 + io_cdbs[3'h1].value
+                               : io_cdbs[3'h1].value)
+                          : _GEN_32
+                              ? (_GEN_5
+                                   ? _GEN_33 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'h9].value;
+  wire        _GEN_160 =
+    ~io_clear_valid & (_GEN_157 | _GEN_113 | _GEN_96 | _GEN_79 | _GEN_62 | _GEN_32)
+    | robs[4'h9].ready;
+  wire        _GEN_161 =
+    _GEN_34 & io_cdbs[3'h5].valid & robs[4'hA].id == io_cdbs[3'h5].id & ~robs[4'hA].ready;
+  wire [31:0] _GEN_162 =
+    io_clear_valid
+      ? robs[4'hA].dest
+      : ~_GEN_161 | _GEN_121
+          ? (~_GEN_114 | _GEN_104
+               ? (~_GEN_97 | _GEN_87
+                    ? (~_GEN_80 | _GEN_70
+                         ? (~_GEN_63 | _GEN_53
+                              ? (~_GEN_35 | _GEN_5 ? robs[4'hA].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_163 =
+    io_clear_valid
+      ? robs[4'hA].value
+      : _GEN_161
+          ? (_GEN_121 ? _GEN_36 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_114
+              ? (_GEN_104 ? _GEN_36 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_97
+                  ? (_GEN_87 ? _GEN_36 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_80
+                      ? (_GEN_70 ? _GEN_36 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_63
+                          ? (_GEN_53
+                               ? _GEN_36 + io_cdbs[3'h1].value
+                               : io_cdbs[3'h1].value)
+                          : _GEN_35
+                              ? (_GEN_5
+                                   ? _GEN_36 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'hA].value;
+  wire        _GEN_164 =
+    ~io_clear_valid & (_GEN_161 | _GEN_114 | _GEN_97 | _GEN_80 | _GEN_63 | _GEN_35)
+    | robs[4'hA].ready;
+  wire        _GEN_165 =
+    _GEN_37 & io_cdbs[3'h5].valid & robs[4'hB].id == io_cdbs[3'h5].id & ~robs[4'hB].ready;
+  wire [31:0] _GEN_166 =
+    io_clear_valid
+      ? robs[4'hB].dest
+      : ~_GEN_165 | _GEN_121
+          ? (~_GEN_115 | _GEN_104
+               ? (~_GEN_98 | _GEN_87
+                    ? (~_GEN_81 | _GEN_70
+                         ? (~_GEN_64 | _GEN_53
+                              ? (~_GEN_38 | _GEN_5 ? robs[4'hB].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_167 =
+    io_clear_valid
+      ? robs[4'hB].value
+      : _GEN_165
+          ? (_GEN_121 ? _GEN_39 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_115
+              ? (_GEN_104 ? _GEN_39 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_98
+                  ? (_GEN_87 ? _GEN_39 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_81
+                      ? (_GEN_70 ? _GEN_39 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_64
+                          ? (_GEN_53
+                               ? _GEN_39 + io_cdbs[3'h1].value
+                               : io_cdbs[3'h1].value)
+                          : _GEN_38
+                              ? (_GEN_5
+                                   ? _GEN_39 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'hB].value;
+  wire        _GEN_168 =
+    ~io_clear_valid & (_GEN_165 | _GEN_115 | _GEN_98 | _GEN_81 | _GEN_64 | _GEN_38)
+    | robs[4'hB].ready;
+  wire        _GEN_169 =
+    _GEN_40 & io_cdbs[3'h5].valid & robs[4'hC].id == io_cdbs[3'h5].id & ~robs[4'hC].ready;
+  wire [31:0] _GEN_170 =
+    io_clear_valid
+      ? robs[4'hC].dest
+      : ~_GEN_169 | _GEN_121
+          ? (~_GEN_116 | _GEN_104
+               ? (~_GEN_99 | _GEN_87
+                    ? (~_GEN_82 | _GEN_70
+                         ? (~_GEN_65 | _GEN_53
+                              ? (~_GEN_41 | _GEN_5 ? robs[4'hC].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_171 =
+    io_clear_valid
+      ? robs[4'hC].value
+      : _GEN_169
+          ? (_GEN_121 ? _GEN_42 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_116
+              ? (_GEN_104 ? _GEN_42 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_99
+                  ? (_GEN_87 ? _GEN_42 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_82
+                      ? (_GEN_70 ? _GEN_42 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_65
+                          ? (_GEN_53
+                               ? _GEN_42 + io_cdbs[3'h1].value
+                               : io_cdbs[3'h1].value)
+                          : _GEN_41
+                              ? (_GEN_5
+                                   ? _GEN_42 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'hC].value;
+  wire        _GEN_172 =
+    ~io_clear_valid & (_GEN_169 | _GEN_116 | _GEN_99 | _GEN_82 | _GEN_65 | _GEN_41)
+    | robs[4'hC].ready;
+  wire        _GEN_173 =
+    _GEN_43 & io_cdbs[3'h5].valid & robs[4'hD].id == io_cdbs[3'h5].id & ~robs[4'hD].ready;
+  wire [31:0] _GEN_174 =
+    io_clear_valid
+      ? robs[4'hD].dest
+      : ~_GEN_173 | _GEN_121
+          ? (~_GEN_117 | _GEN_104
+               ? (~_GEN_100 | _GEN_87
+                    ? (~_GEN_83 | _GEN_70
+                         ? (~_GEN_66 | _GEN_53
+                              ? (~_GEN_44 | _GEN_5 ? robs[4'hD].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_175 =
+    io_clear_valid
+      ? robs[4'hD].value
+      : _GEN_173
+          ? (_GEN_121 ? _GEN_45 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_117
+              ? (_GEN_104 ? _GEN_45 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_100
+                  ? (_GEN_87 ? _GEN_45 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_83
+                      ? (_GEN_70 ? _GEN_45 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_66
+                          ? (_GEN_53
+                               ? _GEN_45 + io_cdbs[3'h1].value
+                               : io_cdbs[3'h1].value)
+                          : _GEN_44
+                              ? (_GEN_5
+                                   ? _GEN_45 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'hD].value;
+  wire        _GEN_176 =
+    ~io_clear_valid & (_GEN_173 | _GEN_117 | _GEN_100 | _GEN_83 | _GEN_66 | _GEN_44)
+    | robs[4'hD].ready;
+  wire        _GEN_177 =
+    _GEN_46 & io_cdbs[3'h5].valid & robs[4'hE].id == io_cdbs[3'h5].id & ~robs[4'hE].ready;
+  wire [31:0] _GEN_178 =
+    io_clear_valid
+      ? robs[4'hE].dest
+      : ~_GEN_177 | _GEN_121
+          ? (~_GEN_118 | _GEN_104
+               ? (~_GEN_101 | _GEN_87
+                    ? (~_GEN_84 | _GEN_70
+                         ? (~_GEN_67 | _GEN_53
+                              ? (~_GEN_47 | _GEN_5 ? robs[4'hE].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_179 =
+    io_clear_valid
+      ? robs[4'hE].value
+      : _GEN_177
+          ? (_GEN_121 ? _GEN_48 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_118
+              ? (_GEN_104 ? _GEN_48 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_101
+                  ? (_GEN_87 ? _GEN_48 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_84
+                      ? (_GEN_70 ? _GEN_48 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_67
+                          ? (_GEN_53
+                               ? _GEN_48 + io_cdbs[3'h1].value
+                               : io_cdbs[3'h1].value)
+                          : _GEN_47
+                              ? (_GEN_5
+                                   ? _GEN_48 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'hE].value;
+  wire        _GEN_180 =
+    ~io_clear_valid & (_GEN_177 | _GEN_118 | _GEN_101 | _GEN_84 | _GEN_67 | _GEN_47)
+    | robs[4'hE].ready;
+  wire        _GEN_181 =
+    _GEN_49 & io_cdbs[3'h5].valid & robs[4'hF].id == io_cdbs[3'h5].id & ~robs[4'hF].ready;
+  wire [31:0] _GEN_182 =
+    io_clear_valid
+      ? robs[4'hF].dest
+      : ~_GEN_181 | _GEN_121
+          ? (~_GEN_119 | _GEN_104
+               ? (~_GEN_102 | _GEN_87
+                    ? (~_GEN_85 | _GEN_70
+                         ? (~_GEN_68 | _GEN_53
+                              ? (~_GEN_50 | _GEN_5 ? robs[4'hF].dest : io_cdbs[3'h0].dest)
+                              : io_cdbs[3'h1].dest)
+                         : io_cdbs[3'h2].dest)
+                    : io_cdbs[3'h3].dest)
+               : io_cdbs[3'h4].dest)
+          : io_cdbs[3'h5].dest;
+  wire [31:0] _GEN_183 =
+    io_clear_valid
+      ? robs[4'hF].value
+      : _GEN_181
+          ? (_GEN_121 ? _GEN_51 + io_cdbs[3'h5].value : io_cdbs[3'h5].value)
+          : _GEN_119
+              ? (_GEN_104 ? _GEN_51 + io_cdbs[3'h4].value : io_cdbs[3'h4].value)
+              : _GEN_102
+                  ? (_GEN_87 ? _GEN_51 + io_cdbs[3'h3].value : io_cdbs[3'h3].value)
+                  : _GEN_85
+                      ? (_GEN_70 ? _GEN_51 + io_cdbs[3'h2].value : io_cdbs[3'h2].value)
+                      : _GEN_68
+                          ? (_GEN_53
+                               ? _GEN_51 + io_cdbs[3'h1].value
+                               : io_cdbs[3'h1].value)
+                          : _GEN_50
+                              ? (_GEN_5
+                                   ? _GEN_51 + io_cdbs[3'h0].value
+                                   : io_cdbs[3'h0].value)
+                              : robs[4'hF].value;
+  wire        _GEN_184 =
+    ~io_clear_valid & (_GEN_181 | _GEN_119 | _GEN_102 | _GEN_85 | _GEN_68 | _GEN_50)
+    | robs[4'hF].ready;
   wire [3:0]  _index_T_6 = r + 4'h1;
   wire [3:0]  index_2;
   assign index_2 = _index_T_6;
@@ -954,869 +1758,753 @@ module Committer(
   assign index_6 = _index_T_14;
   wire [3:0]  index_7;
   assign index_7 = _index_T_14;
-  wire        _GEN_20 = ~io_clear_valid & (|_io_out_space_T) & robs[index_8].ready;
-  wire [31:0] _GEN_21 = waiting ? cur_rb.id : robs[index_8].id;
-  wire [31:0] _GEN_22 = waiting ? cur_rb.value : robs[index_8].value;
-  wire [31:0] _GEN_23 = waiting ? cur_rb.dest : robs[index_8].dest;
-  wire [31:0] _GEN_24 = waiting ? cur_rb.type_ : robs[index_8].type_;
-  wire        _GEN_25 = $signed(_GEN_24) > 32'sh0;
-  wire        _GEN_26 = _GEN_20 & _GEN_25;
-  wire        _GEN_27 = _GEN_20 & _GEN_25;
-  wire        _GEN_28 = _GEN_24 == 32'h0;
-  wire        _GEN_29 = io_clear_valid | ~_GEN_20 | _GEN_25 | ~_GEN_28 | (&_GEN_23);
-  assign _GEN_2 = ~io_clear_valid & _GEN_20 & (~_GEN_25 | io_store_received);
-  wire        _GEN_30 = _GEN_25 | _GEN_28;
-  wire        _GEN_31 = _GEN_20 & ~_GEN_30;
-  wire        _GEN_32 = ~io_clear_valid & _GEN_31;
-  wire        _GEN_33 = _GEN_22[0] & ~recovered[index_8];
-  wire        _GEN_34 = ~_GEN_20 | _GEN_30 | ~_GEN_33;
-  wire        _GEN_35 = ~_GEN_20 | _GEN_30;
+  wire        _GEN_185 = ~io_clear_valid & (|_io_out_space_T) & completed[index_8].ready;
+  wire [31:0] _GEN_186 = waiting ? cur_rb.id : completed[index_8].id;
+  wire [31:0] _GEN_187 = waiting ? cur_rb.value : completed[index_8].value;
+  wire [31:0] _GEN_188 = waiting ? cur_rb.dest : completed[index_8].dest;
+  wire [31:0] _GEN_189 = waiting ? cur_rb.type_ : completed[index_8].type_;
+  wire        _GEN_190 = $signed(_GEN_189) > 32'sh0;
+  wire        _GEN_191 = _GEN_185 & _GEN_190;
+  wire        _GEN_192 = _GEN_185 & _GEN_190;
+  wire        _GEN_193 = _GEN_189 == 32'h0;
+  wire        _GEN_194 = io_clear_valid | ~_GEN_185 | _GEN_190 | ~_GEN_193 | (&_GEN_188);
+  assign _GEN_2 = ~io_clear_valid & _GEN_185 & (~_GEN_190 | io_store_received);
+  wire        _GEN_195 = _GEN_190 | _GEN_193;
+  wire        _GEN_196 = _GEN_185 & ~_GEN_195;
+  wire        _GEN_197 = ~io_clear_valid & _GEN_196;
+  wire        _GEN_198 = _GEN_187[0] & ~recovered[index_8];
+  wire        _GEN_199 = ~_GEN_185 | _GEN_195 | ~_GEN_198;
+  wire        _GEN_200 = ~_GEN_185 | _GEN_195;
   wire [3:0]  index_9 = l + 4'h1;
-  wire        _GEN_36 =
-    ~io_clear_valid & _GEN_20 & ~_GEN_25
-    & (_GEN_28 ? ~(&_GEN_23) : ~(_GEN_22[0]) | recovered[index_8])
-    & (|(_io_out_space_T[3:1])) & robs[index_9].ready;
-  wire        _GEN_37 = $signed(robs[index_9].type_) > 32'sh0;
-  wire        _GEN_38 = _GEN_36 & _GEN_37;
-  wire        _GEN_39 = robs[index_9].type_ == 32'h0;
-  wire        _GEN_40 =
-    io_clear_valid | ~_GEN_36 | _GEN_37 | ~_GEN_39 | (&robs[index_9].dest);
+  wire        _GEN_201 =
+    ~io_clear_valid & _GEN_185 & ~_GEN_190
+    & (_GEN_193 ? ~(&_GEN_188) : ~(_GEN_187[0]) | recovered[index_8])
+    & (|(_io_out_space_T[3:1])) & completed[index_9].ready;
+  wire        _GEN_202 = $signed(completed[index_9].type_) > 32'sh0;
+  wire        _GEN_203 = _GEN_201 & _GEN_202;
+  wire        _GEN_204 = completed[index_9].type_ == 32'h0;
+  wire        _GEN_205 =
+    io_clear_valid | ~_GEN_201 | _GEN_202 | ~_GEN_204 | (&completed[index_9].dest);
   assign _GEN_1 =
-    ~io_clear_valid & _GEN_36 & (_GEN_37 ? io_store_received : _GEN_39 | ~_GEN_32);
-  wire        _GEN_41 = _GEN_37 | _GEN_39;
-  wire        _GEN_42 = ~io_clear_valid & _GEN_36 & ~_GEN_41 | _GEN_32;
-  wire        _GEN_43 = ~_GEN_32 & robs[index_9].value[0] & ~recovered[index_9];
-  wire        _GEN_44 = ~_GEN_36 | _GEN_41 | ~_GEN_43;
-  wire        _GEN_45 = ~_GEN_36 | _GEN_41 | _GEN_32;
+    ~io_clear_valid & _GEN_201 & (_GEN_202 ? io_store_received : _GEN_204 | ~_GEN_197);
+  wire        _GEN_206 = _GEN_202 | _GEN_204;
+  wire        _GEN_207 = ~io_clear_valid & _GEN_201 & ~_GEN_206 | _GEN_197;
+  wire        _GEN_208 = ~_GEN_197 & completed[index_9].value[0] & ~recovered[index_9];
+  wire        _GEN_209 = ~_GEN_201 | _GEN_206 | ~_GEN_208;
+  wire        _GEN_210 = ~_GEN_201 | _GEN_206 | _GEN_197;
   wire [3:0]  index_10 = l + 4'h2;
-  wire        _GEN_46 =
-    ~io_clear_valid & _GEN_36 & ~_GEN_37
-    & (_GEN_39
-         ? ~(&robs[index_9].dest)
-         : ~_GEN_32 & (~(robs[index_9].value[0]) | recovered[index_9]))
-    & _io_out_space_T > 4'h2 & robs[index_10].ready;
-  wire        _GEN_47 = $signed(robs[index_10].type_) > 32'sh0;
-  wire        _GEN_48 = _GEN_46 & _GEN_47;
-  wire        _GEN_49 = robs[index_10].type_ == 32'h0;
-  wire        _GEN_50 =
-    io_clear_valid | ~_GEN_46 | _GEN_47 | ~_GEN_49 | (&robs[index_10].dest);
+  wire        _GEN_211 =
+    ~io_clear_valid & _GEN_201 & ~_GEN_202
+    & (_GEN_204
+         ? ~(&completed[index_9].dest)
+         : ~_GEN_197 & (~(completed[index_9].value[0]) | recovered[index_9]))
+    & _io_out_space_T > 4'h2 & completed[index_10].ready;
+  wire        _GEN_212 = $signed(completed[index_10].type_) > 32'sh0;
+  wire        _GEN_213 = _GEN_211 & _GEN_212;
+  wire        _GEN_214 = completed[index_10].type_ == 32'h0;
+  wire        _GEN_215 =
+    io_clear_valid | ~_GEN_211 | _GEN_212 | ~_GEN_214 | (&completed[index_10].dest);
   assign _GEN_0 =
-    ~io_clear_valid & _GEN_46 & (_GEN_47 ? io_store_received : _GEN_49 | ~_GEN_42);
-  wire        _GEN_51 = _GEN_47 | _GEN_49;
-  wire        _GEN_52 = ~io_clear_valid & _GEN_46 & ~_GEN_51 | _GEN_42;
-  wire        _GEN_53 = ~_GEN_42 & robs[index_10].value[0] & ~recovered[index_10];
-  wire        _GEN_54 = ~_GEN_46 | _GEN_51 | ~_GEN_53;
-  wire        _GEN_55 = ~_GEN_46 | _GEN_51 | _GEN_42;
+    ~io_clear_valid & _GEN_211 & (_GEN_212 ? io_store_received : _GEN_214 | ~_GEN_207);
+  wire        _GEN_216 = _GEN_212 | _GEN_214;
+  wire        _GEN_217 = ~io_clear_valid & _GEN_211 & ~_GEN_216 | _GEN_207;
+  wire        _GEN_218 = ~_GEN_207 & completed[index_10].value[0] & ~recovered[index_10];
+  wire        _GEN_219 = ~_GEN_211 | _GEN_216 | ~_GEN_218;
+  wire        _GEN_220 = ~_GEN_211 | _GEN_216 | _GEN_207;
   wire [3:0]  index_11 = l + 4'h3;
-  wire        _GEN_56 =
-    ~io_clear_valid & _GEN_46 & ~_GEN_47
-    & (_GEN_49
-         ? ~(&robs[index_10].dest)
-         : ~_GEN_42 & (~(robs[index_10].value[0]) | recovered[index_10]))
-    & (|(_io_out_space_T[3:2])) & robs[index_11].ready;
-  wire        _GEN_57 = $signed(robs[index_11].type_) > 32'sh0;
-  wire        _GEN_58 = _GEN_56 & _GEN_57;
-  wire        _GEN_59 = robs[index_11].type_ == 32'h0;
-  wire        _GEN_60 =
-    io_clear_valid | ~_GEN_56 | _GEN_57 | ~_GEN_59 | (&robs[index_11].dest);
+  wire        _GEN_221 =
+    ~io_clear_valid & _GEN_211 & ~_GEN_212
+    & (_GEN_214
+         ? ~(&completed[index_10].dest)
+         : ~_GEN_207 & (~(completed[index_10].value[0]) | recovered[index_10]))
+    & (|(_io_out_space_T[3:2])) & completed[index_11].ready;
+  wire        _GEN_222 = $signed(completed[index_11].type_) > 32'sh0;
+  wire        _GEN_223 = _GEN_221 & _GEN_222;
+  wire        _GEN_224 = completed[index_11].type_ == 32'h0;
+  wire        _GEN_225 =
+    io_clear_valid | ~_GEN_221 | _GEN_222 | ~_GEN_224 | (&completed[index_11].dest);
   assign _GEN =
-    ~io_clear_valid & _GEN_56 & (_GEN_57 ? io_store_received : _GEN_59 | ~_GEN_52);
-  wire        _GEN_61 = _GEN_57 | _GEN_59;
-  wire        _GEN_62 = ~_GEN_52 & robs[index_11].value[0] & ~recovered[index_11];
-  wire        _GEN_63 = ~_GEN_56 | _GEN_61 | ~_GEN_62;
-  wire        _GEN_64 = ~_GEN_56 | _GEN_61 | _GEN_52;
-  wire        _GEN_65 =
+    ~io_clear_valid & _GEN_221 & (_GEN_222 ? io_store_received : _GEN_224 | ~_GEN_217);
+  wire        _GEN_226 = _GEN_222 | _GEN_224;
+  wire        _GEN_227 = ~_GEN_217 & completed[index_11].value[0] & ~recovered[index_11];
+  wire        _GEN_228 = ~_GEN_221 | _GEN_226 | ~_GEN_227;
+  wire        _GEN_229 = ~_GEN_221 | _GEN_226 | _GEN_217;
+  wire        _GEN_230 =
     _GEN_3 & ~robs[4'h0].ready & $signed(robs[4'h0].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'h0].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_66 =
-    _GEN_4 & ~robs[4'h1].ready & $signed(robs[4'h1].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'h1].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_67 =
-    _GEN_5 & ~robs[4'h2].ready & $signed(robs[4'h2].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'h2].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_68 =
-    _GEN_6 & ~robs[4'h3].ready & $signed(robs[4'h3].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'h3].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_69 =
-    _GEN_7 & ~robs[4'h4].ready & $signed(robs[4'h4].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'h4].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_70 =
-    _GEN_8 & ~robs[4'h5].ready & $signed(robs[4'h5].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'h5].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_71 =
-    _GEN_9 & ~robs[4'h6].ready & $signed(robs[4'h6].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'h6].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_72 =
-    _GEN_10 & ~robs[4'h7].ready & $signed(robs[4'h7].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'h7].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_73 =
-    _GEN_11 & ~robs[4'h8].ready & $signed(robs[4'h8].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'h8].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_74 =
-    _GEN_12 & ~robs[4'h9].ready & $signed(robs[4'h9].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'h9].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_75 =
-    _GEN_13 & ~robs[4'hA].ready & $signed(robs[4'hA].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'hA].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_76 =
-    _GEN_14 & ~robs[4'hB].ready & $signed(robs[4'hB].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'hB].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_77 =
-    _GEN_15 & ~robs[4'hC].ready & $signed(robs[4'hC].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'hC].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_78 =
-    _GEN_16 & ~robs[4'hD].ready & $signed(robs[4'hD].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'hD].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_79 =
-    _GEN_17 & ~robs[4'hE].ready & $signed(robs[4'hE].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'hE].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_80 =
-    _GEN_18 & ~robs[4'hF].ready & $signed(robs[4'hF].type_) < 32'sh0 & io_cdbs[3'h5].valid
-    & _GEN_19 & io_cdbs[3'h5].id == robs[4'hF].id & io_cdbs[3'h5].value[0];
-  wire        _GEN_81 =
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'h0].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_231 =
+    _GEN_7 & ~robs[4'h1].ready & $signed(robs[4'h1].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'h1].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_232 =
+    _GEN_10 & ~robs[4'h2].ready & $signed(robs[4'h2].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'h2].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_233 =
+    _GEN_13 & ~robs[4'h3].ready & $signed(robs[4'h3].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'h3].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_234 =
+    _GEN_16 & ~robs[4'h4].ready & $signed(robs[4'h4].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'h4].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_235 =
+    _GEN_19 & ~robs[4'h5].ready & $signed(robs[4'h5].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'h5].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_236 =
+    _GEN_22 & ~robs[4'h6].ready & $signed(robs[4'h6].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'h6].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_237 =
+    _GEN_25 & ~robs[4'h7].ready & $signed(robs[4'h7].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'h7].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_238 =
+    _GEN_28 & ~robs[4'h8].ready & $signed(robs[4'h8].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'h8].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_239 =
+    _GEN_31 & ~robs[4'h9].ready & $signed(robs[4'h9].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'h9].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_240 =
+    _GEN_34 & ~robs[4'hA].ready & $signed(robs[4'hA].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'hA].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_241 =
+    _GEN_37 & ~robs[4'hB].ready & $signed(robs[4'hB].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'hB].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_242 =
+    _GEN_40 & ~robs[4'hC].ready & $signed(robs[4'hC].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'hC].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_243 =
+    _GEN_43 & ~robs[4'hD].ready & $signed(robs[4'hD].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'hD].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_244 =
+    _GEN_46 & ~robs[4'hE].ready & $signed(robs[4'hE].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'hE].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_245 =
+    _GEN_49 & ~robs[4'hF].ready & $signed(robs[4'hF].type_) < 32'sh0 & io_cdbs[3'h5].valid
+    & _GEN_121 & io_cdbs[3'h5].id == robs[4'hF].id & io_cdbs[3'h5].value[0];
+  wire        _GEN_246 =
     ~io_clear_valid
-    & (_GEN_80 | _GEN_79 | _GEN_78 | _GEN_77 | _GEN_76 | _GEN_75 | _GEN_74 | _GEN_73
-       | _GEN_72 | _GEN_71 | _GEN_70 | _GEN_69 | _GEN_68 | _GEN_67 | _GEN_66 | _GEN_65
-       | _GEN_56 & ~_GEN_61 & _GEN_62 | _GEN_46 & ~_GEN_51 & _GEN_53 | _GEN_36 & ~_GEN_41
-       & _GEN_43 | _GEN_20 & ~_GEN_30 & _GEN_33);
-  wire        _GEN_82 =
-    _GEN_3 & io_cdbs[3'h0].valid & robs[4'h0].id == io_cdbs[3'h0].id & ~robs[4'h0].ready;
-  wire        _GEN_83 = io_cdbs[3'h0].dest == 32'hFFFFFFFE;
-  wire [31:0] _GEN_84 = {robs[4'h0].value[30:0], 1'h0};
-  wire        _GEN_85 =
-    _GEN_4 & io_cdbs[3'h0].valid & robs[4'h1].id == io_cdbs[3'h0].id & ~robs[4'h1].ready;
-  wire [31:0] _GEN_86 = {robs[4'h1].value[30:0], 1'h0};
-  wire        _GEN_87 =
-    _GEN_5 & io_cdbs[3'h0].valid & robs[4'h2].id == io_cdbs[3'h0].id & ~robs[4'h2].ready;
-  wire [31:0] _GEN_88 = {robs[4'h2].value[30:0], 1'h0};
-  wire        _GEN_89 =
-    _GEN_6 & io_cdbs[3'h0].valid & robs[4'h3].id == io_cdbs[3'h0].id & ~robs[4'h3].ready;
-  wire [31:0] _GEN_90 = {robs[4'h3].value[30:0], 1'h0};
-  wire        _GEN_91 =
-    _GEN_7 & io_cdbs[3'h0].valid & robs[4'h4].id == io_cdbs[3'h0].id & ~robs[4'h4].ready;
-  wire [31:0] _GEN_92 = {robs[4'h4].value[30:0], 1'h0};
-  wire        _GEN_93 =
-    _GEN_8 & io_cdbs[3'h0].valid & robs[4'h5].id == io_cdbs[3'h0].id & ~robs[4'h5].ready;
-  wire [31:0] _GEN_94 = {robs[4'h5].value[30:0], 1'h0};
-  wire        _GEN_95 =
-    _GEN_9 & io_cdbs[3'h0].valid & robs[4'h6].id == io_cdbs[3'h0].id & ~robs[4'h6].ready;
-  wire [31:0] _GEN_96 = {robs[4'h6].value[30:0], 1'h0};
-  wire        _GEN_97 =
-    _GEN_10 & io_cdbs[3'h0].valid & robs[4'h7].id == io_cdbs[3'h0].id & ~robs[4'h7].ready;
-  wire [31:0] _GEN_98 = {robs[4'h7].value[30:0], 1'h0};
-  wire        _GEN_99 =
-    _GEN_11 & io_cdbs[3'h0].valid & robs[4'h8].id == io_cdbs[3'h0].id & ~robs[4'h8].ready;
-  wire [31:0] _GEN_100 = {robs[4'h8].value[30:0], 1'h0};
-  wire        _GEN_101 =
-    _GEN_12 & io_cdbs[3'h0].valid & robs[4'h9].id == io_cdbs[3'h0].id & ~robs[4'h9].ready;
-  wire [31:0] _GEN_102 = {robs[4'h9].value[30:0], 1'h0};
-  wire        _GEN_103 =
-    _GEN_13 & io_cdbs[3'h0].valid & robs[4'hA].id == io_cdbs[3'h0].id & ~robs[4'hA].ready;
-  wire [31:0] _GEN_104 = {robs[4'hA].value[30:0], 1'h0};
-  wire        _GEN_105 =
-    _GEN_14 & io_cdbs[3'h0].valid & robs[4'hB].id == io_cdbs[3'h0].id & ~robs[4'hB].ready;
-  wire [31:0] _GEN_106 = {robs[4'hB].value[30:0], 1'h0};
-  wire        _GEN_107 =
-    _GEN_15 & io_cdbs[3'h0].valid & robs[4'hC].id == io_cdbs[3'h0].id & ~robs[4'hC].ready;
-  wire [31:0] _GEN_108 = {robs[4'hC].value[30:0], 1'h0};
-  wire        _GEN_109 =
-    _GEN_16 & io_cdbs[3'h0].valid & robs[4'hD].id == io_cdbs[3'h0].id & ~robs[4'hD].ready;
-  wire [31:0] _GEN_110 = {robs[4'hD].value[30:0], 1'h0};
-  wire        _GEN_111 =
-    _GEN_17 & io_cdbs[3'h0].valid & robs[4'hE].id == io_cdbs[3'h0].id & ~robs[4'hE].ready;
-  wire [31:0] _GEN_112 = {robs[4'hE].value[30:0], 1'h0};
-  wire        _GEN_113 =
-    _GEN_18 & io_cdbs[3'h0].valid & robs[4'hF].id == io_cdbs[3'h0].id & ~robs[4'hF].ready;
-  wire [31:0] _GEN_114 = {robs[4'hF].value[30:0], 1'h0};
-  wire        _GEN_115 =
-    _GEN_3 & io_cdbs[3'h1].valid & robs[4'h0].id == io_cdbs[3'h1].id & ~robs[4'h0].ready;
-  wire        _GEN_116 = io_cdbs[3'h1].dest == 32'hFFFFFFFE;
-  wire        _GEN_117 =
-    _GEN_4 & io_cdbs[3'h1].valid & robs[4'h1].id == io_cdbs[3'h1].id & ~robs[4'h1].ready;
-  wire        _GEN_118 =
-    _GEN_5 & io_cdbs[3'h1].valid & robs[4'h2].id == io_cdbs[3'h1].id & ~robs[4'h2].ready;
-  wire        _GEN_119 =
-    _GEN_6 & io_cdbs[3'h1].valid & robs[4'h3].id == io_cdbs[3'h1].id & ~robs[4'h3].ready;
-  wire        _GEN_120 =
-    _GEN_7 & io_cdbs[3'h1].valid & robs[4'h4].id == io_cdbs[3'h1].id & ~robs[4'h4].ready;
-  wire        _GEN_121 =
-    _GEN_8 & io_cdbs[3'h1].valid & robs[4'h5].id == io_cdbs[3'h1].id & ~robs[4'h5].ready;
-  wire        _GEN_122 =
-    _GEN_9 & io_cdbs[3'h1].valid & robs[4'h6].id == io_cdbs[3'h1].id & ~robs[4'h6].ready;
-  wire        _GEN_123 =
-    _GEN_10 & io_cdbs[3'h1].valid & robs[4'h7].id == io_cdbs[3'h1].id & ~robs[4'h7].ready;
-  wire        _GEN_124 =
-    _GEN_11 & io_cdbs[3'h1].valid & robs[4'h8].id == io_cdbs[3'h1].id & ~robs[4'h8].ready;
-  wire        _GEN_125 =
-    _GEN_12 & io_cdbs[3'h1].valid & robs[4'h9].id == io_cdbs[3'h1].id & ~robs[4'h9].ready;
-  wire        _GEN_126 =
-    _GEN_13 & io_cdbs[3'h1].valid & robs[4'hA].id == io_cdbs[3'h1].id & ~robs[4'hA].ready;
-  wire        _GEN_127 =
-    _GEN_14 & io_cdbs[3'h1].valid & robs[4'hB].id == io_cdbs[3'h1].id & ~robs[4'hB].ready;
-  wire        _GEN_128 =
-    _GEN_15 & io_cdbs[3'h1].valid & robs[4'hC].id == io_cdbs[3'h1].id & ~robs[4'hC].ready;
-  wire        _GEN_129 =
-    _GEN_16 & io_cdbs[3'h1].valid & robs[4'hD].id == io_cdbs[3'h1].id & ~robs[4'hD].ready;
-  wire        _GEN_130 =
-    _GEN_17 & io_cdbs[3'h1].valid & robs[4'hE].id == io_cdbs[3'h1].id & ~robs[4'hE].ready;
-  wire        _GEN_131 =
-    _GEN_18 & io_cdbs[3'h1].valid & robs[4'hF].id == io_cdbs[3'h1].id & ~robs[4'hF].ready;
-  wire        _GEN_132 =
-    _GEN_3 & io_cdbs[3'h2].valid & robs[4'h0].id == io_cdbs[3'h2].id & ~robs[4'h0].ready;
-  wire        _GEN_133 = io_cdbs[3'h2].dest == 32'hFFFFFFFE;
-  wire        _GEN_134 =
-    _GEN_4 & io_cdbs[3'h2].valid & robs[4'h1].id == io_cdbs[3'h2].id & ~robs[4'h1].ready;
-  wire        _GEN_135 =
-    _GEN_5 & io_cdbs[3'h2].valid & robs[4'h2].id == io_cdbs[3'h2].id & ~robs[4'h2].ready;
-  wire        _GEN_136 =
-    _GEN_6 & io_cdbs[3'h2].valid & robs[4'h3].id == io_cdbs[3'h2].id & ~robs[4'h3].ready;
-  wire        _GEN_137 =
-    _GEN_7 & io_cdbs[3'h2].valid & robs[4'h4].id == io_cdbs[3'h2].id & ~robs[4'h4].ready;
-  wire        _GEN_138 =
-    _GEN_8 & io_cdbs[3'h2].valid & robs[4'h5].id == io_cdbs[3'h2].id & ~robs[4'h5].ready;
-  wire        _GEN_139 =
-    _GEN_9 & io_cdbs[3'h2].valid & robs[4'h6].id == io_cdbs[3'h2].id & ~robs[4'h6].ready;
-  wire        _GEN_140 =
-    _GEN_10 & io_cdbs[3'h2].valid & robs[4'h7].id == io_cdbs[3'h2].id & ~robs[4'h7].ready;
-  wire        _GEN_141 =
-    _GEN_11 & io_cdbs[3'h2].valid & robs[4'h8].id == io_cdbs[3'h2].id & ~robs[4'h8].ready;
-  wire        _GEN_142 =
-    _GEN_12 & io_cdbs[3'h2].valid & robs[4'h9].id == io_cdbs[3'h2].id & ~robs[4'h9].ready;
-  wire        _GEN_143 =
-    _GEN_13 & io_cdbs[3'h2].valid & robs[4'hA].id == io_cdbs[3'h2].id & ~robs[4'hA].ready;
-  wire        _GEN_144 =
-    _GEN_14 & io_cdbs[3'h2].valid & robs[4'hB].id == io_cdbs[3'h2].id & ~robs[4'hB].ready;
-  wire        _GEN_145 =
-    _GEN_15 & io_cdbs[3'h2].valid & robs[4'hC].id == io_cdbs[3'h2].id & ~robs[4'hC].ready;
-  wire        _GEN_146 =
-    _GEN_16 & io_cdbs[3'h2].valid & robs[4'hD].id == io_cdbs[3'h2].id & ~robs[4'hD].ready;
-  wire        _GEN_147 =
-    _GEN_17 & io_cdbs[3'h2].valid & robs[4'hE].id == io_cdbs[3'h2].id & ~robs[4'hE].ready;
-  wire        _GEN_148 =
-    _GEN_18 & io_cdbs[3'h2].valid & robs[4'hF].id == io_cdbs[3'h2].id & ~robs[4'hF].ready;
-  wire        _GEN_149 =
-    _GEN_3 & io_cdbs[3'h3].valid & robs[4'h0].id == io_cdbs[3'h3].id & ~robs[4'h0].ready;
-  wire        _GEN_150 = io_cdbs[3'h3].dest == 32'hFFFFFFFE;
-  wire        _GEN_151 =
-    _GEN_4 & io_cdbs[3'h3].valid & robs[4'h1].id == io_cdbs[3'h3].id & ~robs[4'h1].ready;
-  wire        _GEN_152 =
-    _GEN_5 & io_cdbs[3'h3].valid & robs[4'h2].id == io_cdbs[3'h3].id & ~robs[4'h2].ready;
-  wire        _GEN_153 =
-    _GEN_6 & io_cdbs[3'h3].valid & robs[4'h3].id == io_cdbs[3'h3].id & ~robs[4'h3].ready;
-  wire        _GEN_154 =
-    _GEN_7 & io_cdbs[3'h3].valid & robs[4'h4].id == io_cdbs[3'h3].id & ~robs[4'h4].ready;
-  wire        _GEN_155 =
-    _GEN_8 & io_cdbs[3'h3].valid & robs[4'h5].id == io_cdbs[3'h3].id & ~robs[4'h5].ready;
-  wire        _GEN_156 =
-    _GEN_9 & io_cdbs[3'h3].valid & robs[4'h6].id == io_cdbs[3'h3].id & ~robs[4'h6].ready;
-  wire        _GEN_157 =
-    _GEN_10 & io_cdbs[3'h3].valid & robs[4'h7].id == io_cdbs[3'h3].id & ~robs[4'h7].ready;
-  wire        _GEN_158 =
-    _GEN_11 & io_cdbs[3'h3].valid & robs[4'h8].id == io_cdbs[3'h3].id & ~robs[4'h8].ready;
-  wire        _GEN_159 =
-    _GEN_12 & io_cdbs[3'h3].valid & robs[4'h9].id == io_cdbs[3'h3].id & ~robs[4'h9].ready;
-  wire        _GEN_160 =
-    _GEN_13 & io_cdbs[3'h3].valid & robs[4'hA].id == io_cdbs[3'h3].id & ~robs[4'hA].ready;
-  wire        _GEN_161 =
-    _GEN_14 & io_cdbs[3'h3].valid & robs[4'hB].id == io_cdbs[3'h3].id & ~robs[4'hB].ready;
-  wire        _GEN_162 =
-    _GEN_15 & io_cdbs[3'h3].valid & robs[4'hC].id == io_cdbs[3'h3].id & ~robs[4'hC].ready;
-  wire        _GEN_163 =
-    _GEN_16 & io_cdbs[3'h3].valid & robs[4'hD].id == io_cdbs[3'h3].id & ~robs[4'hD].ready;
-  wire        _GEN_164 =
-    _GEN_17 & io_cdbs[3'h3].valid & robs[4'hE].id == io_cdbs[3'h3].id & ~robs[4'hE].ready;
-  wire        _GEN_165 =
-    _GEN_18 & io_cdbs[3'h3].valid & robs[4'hF].id == io_cdbs[3'h3].id & ~robs[4'hF].ready;
-  wire        _GEN_166 =
-    _GEN_3 & io_cdbs[3'h4].valid & robs[4'h0].id == io_cdbs[3'h4].id & ~robs[4'h0].ready;
-  wire        _GEN_167 = io_cdbs[3'h4].dest == 32'hFFFFFFFE;
-  wire        _GEN_168 =
-    _GEN_4 & io_cdbs[3'h4].valid & robs[4'h1].id == io_cdbs[3'h4].id & ~robs[4'h1].ready;
-  wire        _GEN_169 =
-    _GEN_5 & io_cdbs[3'h4].valid & robs[4'h2].id == io_cdbs[3'h4].id & ~robs[4'h2].ready;
-  wire        _GEN_170 =
-    _GEN_6 & io_cdbs[3'h4].valid & robs[4'h3].id == io_cdbs[3'h4].id & ~robs[4'h3].ready;
-  wire        _GEN_171 =
-    _GEN_7 & io_cdbs[3'h4].valid & robs[4'h4].id == io_cdbs[3'h4].id & ~robs[4'h4].ready;
-  wire        _GEN_172 =
-    _GEN_8 & io_cdbs[3'h4].valid & robs[4'h5].id == io_cdbs[3'h4].id & ~robs[4'h5].ready;
-  wire        _GEN_173 =
-    _GEN_9 & io_cdbs[3'h4].valid & robs[4'h6].id == io_cdbs[3'h4].id & ~robs[4'h6].ready;
-  wire        _GEN_174 =
-    _GEN_10 & io_cdbs[3'h4].valid & robs[4'h7].id == io_cdbs[3'h4].id & ~robs[4'h7].ready;
-  wire        _GEN_175 =
-    _GEN_11 & io_cdbs[3'h4].valid & robs[4'h8].id == io_cdbs[3'h4].id & ~robs[4'h8].ready;
-  wire        _GEN_176 =
-    _GEN_12 & io_cdbs[3'h4].valid & robs[4'h9].id == io_cdbs[3'h4].id & ~robs[4'h9].ready;
-  wire        _GEN_177 =
-    _GEN_13 & io_cdbs[3'h4].valid & robs[4'hA].id == io_cdbs[3'h4].id & ~robs[4'hA].ready;
-  wire        _GEN_178 =
-    _GEN_14 & io_cdbs[3'h4].valid & robs[4'hB].id == io_cdbs[3'h4].id & ~robs[4'hB].ready;
-  wire        _GEN_179 =
-    _GEN_15 & io_cdbs[3'h4].valid & robs[4'hC].id == io_cdbs[3'h4].id & ~robs[4'hC].ready;
-  wire        _GEN_180 =
-    _GEN_16 & io_cdbs[3'h4].valid & robs[4'hD].id == io_cdbs[3'h4].id & ~robs[4'hD].ready;
-  wire        _GEN_181 =
-    _GEN_17 & io_cdbs[3'h4].valid & robs[4'hE].id == io_cdbs[3'h4].id & ~robs[4'hE].ready;
-  wire        _GEN_182 =
-    _GEN_18 & io_cdbs[3'h4].valid & robs[4'hF].id == io_cdbs[3'h4].id & ~robs[4'hF].ready;
-  wire        _GEN_183 =
-    _GEN_3 & io_cdbs[3'h5].valid & robs[4'h0].id == io_cdbs[3'h5].id & ~robs[4'h0].ready;
-  wire        _GEN_184 =
-    _GEN_4 & io_cdbs[3'h5].valid & robs[4'h1].id == io_cdbs[3'h5].id & ~robs[4'h1].ready;
-  wire        _GEN_185 =
-    _GEN_5 & io_cdbs[3'h5].valid & robs[4'h2].id == io_cdbs[3'h5].id & ~robs[4'h2].ready;
-  wire        _GEN_186 =
-    _GEN_6 & io_cdbs[3'h5].valid & robs[4'h3].id == io_cdbs[3'h5].id & ~robs[4'h3].ready;
-  wire        _GEN_187 =
-    _GEN_7 & io_cdbs[3'h5].valid & robs[4'h4].id == io_cdbs[3'h5].id & ~robs[4'h4].ready;
-  wire        _GEN_188 =
-    _GEN_8 & io_cdbs[3'h5].valid & robs[4'h5].id == io_cdbs[3'h5].id & ~robs[4'h5].ready;
-  wire        _GEN_189 =
-    _GEN_9 & io_cdbs[3'h5].valid & robs[4'h6].id == io_cdbs[3'h5].id & ~robs[4'h6].ready;
-  wire        _GEN_190 =
-    _GEN_10 & io_cdbs[3'h5].valid & robs[4'h7].id == io_cdbs[3'h5].id & ~robs[4'h7].ready;
-  wire        _GEN_191 =
-    _GEN_11 & io_cdbs[3'h5].valid & robs[4'h8].id == io_cdbs[3'h5].id & ~robs[4'h8].ready;
-  wire        _GEN_192 =
-    _GEN_12 & io_cdbs[3'h5].valid & robs[4'h9].id == io_cdbs[3'h5].id & ~robs[4'h9].ready;
-  wire        _GEN_193 =
-    _GEN_13 & io_cdbs[3'h5].valid & robs[4'hA].id == io_cdbs[3'h5].id & ~robs[4'hA].ready;
-  wire        _GEN_194 =
-    _GEN_14 & io_cdbs[3'h5].valid & robs[4'hB].id == io_cdbs[3'h5].id & ~robs[4'hB].ready;
-  wire        _GEN_195 =
-    _GEN_15 & io_cdbs[3'h5].valid & robs[4'hC].id == io_cdbs[3'h5].id & ~robs[4'hC].ready;
-  wire        _GEN_196 =
-    _GEN_16 & io_cdbs[3'h5].valid & robs[4'hD].id == io_cdbs[3'h5].id & ~robs[4'hD].ready;
-  wire        _GEN_197 =
-    _GEN_17 & io_cdbs[3'h5].valid & robs[4'hE].id == io_cdbs[3'h5].id & ~robs[4'hE].ready;
-  wire        _GEN_198 =
-    _GEN_18 & io_cdbs[3'h5].valid & robs[4'hF].id == io_cdbs[3'h5].id & ~robs[4'hF].ready;
-  wire        _GEN_199 = (|io_valid_num) & index == 4'h0;
-  wire        _GEN_200 = (|io_valid_num) & index == 4'h1;
-  wire        _GEN_201 = (|io_valid_num) & index == 4'h2;
-  wire        _GEN_202 = (|io_valid_num) & index == 4'h3;
-  wire        _GEN_203 = (|io_valid_num) & index == 4'h4;
-  wire        _GEN_204 = (|io_valid_num) & index == 4'h5;
-  wire        _GEN_205 = (|io_valid_num) & index == 4'h6;
-  wire        _GEN_206 = (|io_valid_num) & index == 4'h7;
-  wire        _GEN_207 = (|io_valid_num) & index == 4'h8;
-  wire        _GEN_208 = (|io_valid_num) & index == 4'h9;
-  wire        _GEN_209 = (|io_valid_num) & index == 4'hA;
-  wire        _GEN_210 = (|io_valid_num) & index == 4'hB;
-  wire        _GEN_211 = (|io_valid_num) & index == 4'hC;
-  wire        _GEN_212 = (|io_valid_num) & index == 4'hD;
-  wire        _GEN_213 = (|io_valid_num) & index == 4'hE;
-  wire        _GEN_214 = (|io_valid_num) & (&index);
-  wire        _GEN_215 = (|io_valid_num) & index_1 == 4'h0;
-  wire        _GEN_216 = (|io_valid_num) & index_1 == 4'h1;
-  wire        _GEN_217 = (|io_valid_num) & index_1 == 4'h2;
-  wire        _GEN_218 = (|io_valid_num) & index_1 == 4'h3;
-  wire        _GEN_219 = (|io_valid_num) & index_1 == 4'h4;
-  wire        _GEN_220 = (|io_valid_num) & index_1 == 4'h5;
-  wire        _GEN_221 = (|io_valid_num) & index_1 == 4'h6;
-  wire        _GEN_222 = (|io_valid_num) & index_1 == 4'h7;
-  wire        _GEN_223 = (|io_valid_num) & index_1 == 4'h8;
-  wire        _GEN_224 = (|io_valid_num) & index_1 == 4'h9;
-  wire        _GEN_225 = (|io_valid_num) & index_1 == 4'hA;
-  wire        _GEN_226 = (|io_valid_num) & index_1 == 4'hB;
-  wire        _GEN_227 = (|io_valid_num) & index_1 == 4'hC;
-  wire        _GEN_228 = (|io_valid_num) & index_1 == 4'hD;
-  wire        _GEN_229 = (|io_valid_num) & index_1 == 4'hE;
-  wire        _GEN_230 = (|io_valid_num) & (&index_1);
-  wire        _GEN_231 = (|(io_valid_num[31:1])) & index_2 == 4'h0;
-  wire        _GEN_232 = (|(io_valid_num[31:1])) & index_2 == 4'h1;
-  wire        _GEN_233 = (|(io_valid_num[31:1])) & index_2 == 4'h2;
-  wire        _GEN_234 = (|(io_valid_num[31:1])) & index_2 == 4'h3;
-  wire        _GEN_235 = (|(io_valid_num[31:1])) & index_2 == 4'h4;
-  wire        _GEN_236 = (|(io_valid_num[31:1])) & index_2 == 4'h5;
-  wire        _GEN_237 = (|(io_valid_num[31:1])) & index_2 == 4'h6;
-  wire        _GEN_238 = (|(io_valid_num[31:1])) & index_2 == 4'h7;
-  wire        _GEN_239 = (|(io_valid_num[31:1])) & index_2 == 4'h8;
-  wire        _GEN_240 = (|(io_valid_num[31:1])) & index_2 == 4'h9;
-  wire        _GEN_241 = (|(io_valid_num[31:1])) & index_2 == 4'hA;
-  wire        _GEN_242 = (|(io_valid_num[31:1])) & index_2 == 4'hB;
-  wire        _GEN_243 = (|(io_valid_num[31:1])) & index_2 == 4'hC;
-  wire        _GEN_244 = (|(io_valid_num[31:1])) & index_2 == 4'hD;
-  wire        _GEN_245 = (|(io_valid_num[31:1])) & index_2 == 4'hE;
-  wire        _GEN_246 = (|(io_valid_num[31:1])) & (&index_2);
-  wire        _GEN_247 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'h0 | _GEN_215) & recovered[4'h0]
-      : ~_GEN_215 & recovered[4'h0];
-  wire        _GEN_248 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'h1 | _GEN_216) & recovered[4'h1]
-      : ~_GEN_216 & recovered[4'h1];
-  wire        _GEN_249 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'h2 | _GEN_217) & recovered[4'h2]
-      : ~_GEN_217 & recovered[4'h2];
-  wire        _GEN_250 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'h3 | _GEN_218) & recovered[4'h3]
-      : ~_GEN_218 & recovered[4'h3];
-  wire        _GEN_251 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'h4 | _GEN_219) & recovered[4'h4]
-      : ~_GEN_219 & recovered[4'h4];
-  wire        _GEN_252 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'h5 | _GEN_220) & recovered[4'h5]
-      : ~_GEN_220 & recovered[4'h5];
-  wire        _GEN_253 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'h6 | _GEN_221) & recovered[4'h6]
-      : ~_GEN_221 & recovered[4'h6];
-  wire        _GEN_254 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'h7 | _GEN_222) & recovered[4'h7]
-      : ~_GEN_222 & recovered[4'h7];
-  wire        _GEN_255 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'h8 | _GEN_223) & recovered[4'h8]
-      : ~_GEN_223 & recovered[4'h8];
-  wire        _GEN_256 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'h9 | _GEN_224) & recovered[4'h9]
-      : ~_GEN_224 & recovered[4'h9];
-  wire        _GEN_257 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'hA | _GEN_225) & recovered[4'hA]
-      : ~_GEN_225 & recovered[4'hA];
-  wire        _GEN_258 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'hB | _GEN_226) & recovered[4'hB]
-      : ~_GEN_226 & recovered[4'hB];
-  wire        _GEN_259 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'hC | _GEN_227) & recovered[4'hC]
-      : ~_GEN_227 & recovered[4'hC];
-  wire        _GEN_260 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'hD | _GEN_228) & recovered[4'hD]
-      : ~_GEN_228 & recovered[4'hD];
-  wire        _GEN_261 =
-    (|(io_valid_num[31:1]))
-      ? ~(index_3 == 4'hE | _GEN_229) & recovered[4'hE]
-      : ~_GEN_229 & recovered[4'hE];
-  wire        _GEN_262 =
-    (|(io_valid_num[31:1]))
-      ? ~((&index_3) | _GEN_230) & recovered[4'hF]
-      : ~_GEN_230 & recovered[4'hF];
-  wire        _GEN_263 = io_valid_num > 32'h2;
-  wire        _GEN_264 = _GEN_263 & index_4 == 4'h0;
-  wire        _GEN_265 = _GEN_263 & index_4 == 4'h1;
-  wire        _GEN_266 = _GEN_263 & index_4 == 4'h2;
-  wire        _GEN_267 = _GEN_263 & index_4 == 4'h3;
-  wire        _GEN_268 = _GEN_263 & index_4 == 4'h4;
-  wire        _GEN_269 = _GEN_263 & index_4 == 4'h5;
-  wire        _GEN_270 = _GEN_263 & index_4 == 4'h6;
-  wire        _GEN_271 = _GEN_263 & index_4 == 4'h7;
-  wire        _GEN_272 = _GEN_263 & index_4 == 4'h8;
-  wire        _GEN_273 = _GEN_263 & index_4 == 4'h9;
-  wire        _GEN_274 = _GEN_263 & index_4 == 4'hA;
-  wire        _GEN_275 = _GEN_263 & index_4 == 4'hB;
-  wire        _GEN_276 = _GEN_263 & index_4 == 4'hC;
-  wire        _GEN_277 = _GEN_263 & index_4 == 4'hD;
-  wire        _GEN_278 = _GEN_263 & index_4 == 4'hE;
-  wire        _GEN_279 = _GEN_263 & (&index_4);
-  wire        _GEN_280 = _GEN_263 & index_5 == 4'h0;
-  wire        _GEN_281 = _GEN_263 & index_5 == 4'h1;
-  wire        _GEN_282 = _GEN_263 & index_5 == 4'h2;
-  wire        _GEN_283 = _GEN_263 & index_5 == 4'h3;
-  wire        _GEN_284 = _GEN_263 & index_5 == 4'h4;
-  wire        _GEN_285 = _GEN_263 & index_5 == 4'h5;
-  wire        _GEN_286 = _GEN_263 & index_5 == 4'h6;
-  wire        _GEN_287 = _GEN_263 & index_5 == 4'h7;
-  wire        _GEN_288 = _GEN_263 & index_5 == 4'h8;
-  wire        _GEN_289 = _GEN_263 & index_5 == 4'h9;
-  wire        _GEN_290 = _GEN_263 & index_5 == 4'hA;
-  wire        _GEN_291 = _GEN_263 & index_5 == 4'hB;
-  wire        _GEN_292 = _GEN_263 & index_5 == 4'hC;
-  wire        _GEN_293 = _GEN_263 & index_5 == 4'hD;
-  wire        _GEN_294 = _GEN_263 & index_5 == 4'hE;
-  wire        _GEN_295 = _GEN_263 & (&index_5);
-  wire        _GEN_296 = (|(io_valid_num[31:2])) & index_6 == 4'h0;
-  wire        _GEN_297 =
-    _GEN_296
-      ? io_in_robs[2'h3].ready
-      : _GEN_264
-          ? io_in_robs[2'h2].ready
-          : _GEN_231
-              ? io_in_robs[2'h1].ready
-              : _GEN_199
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_183 | _GEN_166 | _GEN_149 | _GEN_132 | _GEN_115 | _GEN_82
-                    | robs[4'h0].ready;
-  wire        _GEN_298 = (|(io_valid_num[31:2])) & index_6 == 4'h1;
-  wire        _GEN_299 =
-    _GEN_298
-      ? io_in_robs[2'h3].ready
-      : _GEN_265
-          ? io_in_robs[2'h2].ready
-          : _GEN_232
-              ? io_in_robs[2'h1].ready
-              : _GEN_200
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_184 | _GEN_168 | _GEN_151 | _GEN_134 | _GEN_117 | _GEN_85
-                    | robs[4'h1].ready;
-  wire        _GEN_300 = (|(io_valid_num[31:2])) & index_6 == 4'h2;
-  wire        _GEN_301 =
-    _GEN_300
-      ? io_in_robs[2'h3].ready
-      : _GEN_266
-          ? io_in_robs[2'h2].ready
-          : _GEN_233
-              ? io_in_robs[2'h1].ready
-              : _GEN_201
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_185 | _GEN_169 | _GEN_152 | _GEN_135 | _GEN_118 | _GEN_87
-                    | robs[4'h2].ready;
-  wire        _GEN_302 = (|(io_valid_num[31:2])) & index_6 == 4'h3;
-  wire        _GEN_303 =
-    _GEN_302
-      ? io_in_robs[2'h3].ready
-      : _GEN_267
-          ? io_in_robs[2'h2].ready
-          : _GEN_234
-              ? io_in_robs[2'h1].ready
-              : _GEN_202
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_186 | _GEN_170 | _GEN_153 | _GEN_136 | _GEN_119 | _GEN_89
-                    | robs[4'h3].ready;
-  wire        _GEN_304 = (|(io_valid_num[31:2])) & index_6 == 4'h4;
-  wire        _GEN_305 =
-    _GEN_304
-      ? io_in_robs[2'h3].ready
-      : _GEN_268
-          ? io_in_robs[2'h2].ready
-          : _GEN_235
-              ? io_in_robs[2'h1].ready
-              : _GEN_203
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_187 | _GEN_171 | _GEN_154 | _GEN_137 | _GEN_120 | _GEN_91
-                    | robs[4'h4].ready;
-  wire        _GEN_306 = (|(io_valid_num[31:2])) & index_6 == 4'h5;
-  wire        _GEN_307 =
-    _GEN_306
-      ? io_in_robs[2'h3].ready
-      : _GEN_269
-          ? io_in_robs[2'h2].ready
-          : _GEN_236
-              ? io_in_robs[2'h1].ready
-              : _GEN_204
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_188 | _GEN_172 | _GEN_155 | _GEN_138 | _GEN_121 | _GEN_93
-                    | robs[4'h5].ready;
-  wire        _GEN_308 = (|(io_valid_num[31:2])) & index_6 == 4'h6;
-  wire        _GEN_309 =
-    _GEN_308
-      ? io_in_robs[2'h3].ready
-      : _GEN_270
-          ? io_in_robs[2'h2].ready
-          : _GEN_237
-              ? io_in_robs[2'h1].ready
-              : _GEN_205
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_189 | _GEN_173 | _GEN_156 | _GEN_139 | _GEN_122 | _GEN_95
-                    | robs[4'h6].ready;
-  wire        _GEN_310 = (|(io_valid_num[31:2])) & index_6 == 4'h7;
+    & (_GEN_245 | _GEN_244 | _GEN_243 | _GEN_242 | _GEN_241 | _GEN_240 | _GEN_239
+       | _GEN_238 | _GEN_237 | _GEN_236 | _GEN_235 | _GEN_234 | _GEN_233 | _GEN_232
+       | _GEN_231 | _GEN_230 | _GEN_221 & ~_GEN_226 & _GEN_227 | _GEN_211 & ~_GEN_216
+       & _GEN_218 | _GEN_201 & ~_GEN_206 & _GEN_208 | _GEN_185 & ~_GEN_195 & _GEN_198);
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_247 =
+    '{id: robs[4'h0].id,
+      value: _GEN_123,
+      dest: _GEN_122,
+      type_: robs[4'h0].type_,
+      ready: _GEN_124};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_248 =
+    '{id: robs[4'h1].id,
+      value: _GEN_127,
+      dest: _GEN_126,
+      type_: robs[4'h1].type_,
+      ready: _GEN_128};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_249 =
+    '{id: robs[4'h2].id,
+      value: _GEN_131,
+      dest: _GEN_130,
+      type_: robs[4'h2].type_,
+      ready: _GEN_132};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_250 =
+    '{id: robs[4'h3].id,
+      value: _GEN_135,
+      dest: _GEN_134,
+      type_: robs[4'h3].type_,
+      ready: _GEN_136};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_251 =
+    '{id: robs[4'h4].id,
+      value: _GEN_139,
+      dest: _GEN_138,
+      type_: robs[4'h4].type_,
+      ready: _GEN_140};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_252 =
+    '{id: robs[4'h5].id,
+      value: _GEN_143,
+      dest: _GEN_142,
+      type_: robs[4'h5].type_,
+      ready: _GEN_144};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_253 =
+    '{id: robs[4'h6].id,
+      value: _GEN_147,
+      dest: _GEN_146,
+      type_: robs[4'h6].type_,
+      ready: _GEN_148};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_254 =
+    '{id: robs[4'h7].id,
+      value: _GEN_151,
+      dest: _GEN_150,
+      type_: robs[4'h7].type_,
+      ready: _GEN_152};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_255 =
+    '{id: robs[4'h8].id,
+      value: _GEN_155,
+      dest: _GEN_154,
+      type_: robs[4'h8].type_,
+      ready: _GEN_156};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_256 =
+    '{id: robs[4'h9].id,
+      value: _GEN_159,
+      dest: _GEN_158,
+      type_: robs[4'h9].type_,
+      ready: _GEN_160};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_257 =
+    '{id: robs[4'hA].id,
+      value: _GEN_163,
+      dest: _GEN_162,
+      type_: robs[4'hA].type_,
+      ready: _GEN_164};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_258 =
+    '{id: robs[4'hB].id,
+      value: _GEN_167,
+      dest: _GEN_166,
+      type_: robs[4'hB].type_,
+      ready: _GEN_168};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_259 =
+    '{id: robs[4'hC].id,
+      value: _GEN_171,
+      dest: _GEN_170,
+      type_: robs[4'hC].type_,
+      ready: _GEN_172};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_260 =
+    '{id: robs[4'hD].id,
+      value: _GEN_175,
+      dest: _GEN_174,
+      type_: robs[4'hD].type_,
+      ready: _GEN_176};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_261 =
+    '{id: robs[4'hE].id,
+      value: _GEN_179,
+      dest: _GEN_178,
+      type_: robs[4'hE].type_,
+      ready: _GEN_180};
+  wire
+    struct packed {logic [31:0] id; logic [31:0] value; logic [31:0] dest; logic [31:0] type_; logic ready; }
+    _GEN_262 =
+    '{id: robs[4'hF].id,
+      value: _GEN_183,
+      dest: _GEN_182,
+      type_: robs[4'hF].type_,
+      ready: _GEN_184};
+  assign completed =
+    {{_GEN_262},
+     {_GEN_261},
+     {_GEN_260},
+     {_GEN_259},
+     {_GEN_258},
+     {_GEN_257},
+     {_GEN_256},
+     {_GEN_255},
+     {_GEN_254},
+     {_GEN_253},
+     {_GEN_252},
+     {_GEN_251},
+     {_GEN_250},
+     {_GEN_249},
+     {_GEN_248},
+     {_GEN_247}};
+  wire        _GEN_263 = (|io_valid_num) & index == 4'h0;
+  wire        _GEN_264 = (|io_valid_num) & index == 4'h1;
+  wire        _GEN_265 = (|io_valid_num) & index == 4'h2;
+  wire        _GEN_266 = (|io_valid_num) & index == 4'h3;
+  wire        _GEN_267 = (|io_valid_num) & index == 4'h4;
+  wire        _GEN_268 = (|io_valid_num) & index == 4'h5;
+  wire        _GEN_269 = (|io_valid_num) & index == 4'h6;
+  wire        _GEN_270 = (|io_valid_num) & index == 4'h7;
+  wire        _GEN_271 = (|io_valid_num) & index == 4'h8;
+  wire        _GEN_272 = (|io_valid_num) & index == 4'h9;
+  wire        _GEN_273 = (|io_valid_num) & index == 4'hA;
+  wire        _GEN_274 = (|io_valid_num) & index == 4'hB;
+  wire        _GEN_275 = (|io_valid_num) & index == 4'hC;
+  wire        _GEN_276 = (|io_valid_num) & index == 4'hD;
+  wire        _GEN_277 = (|io_valid_num) & index == 4'hE;
+  wire        _GEN_278 = (|io_valid_num) & (&index);
+  wire        _GEN_279 = (|io_valid_num) & index_1 == 4'h0;
+  wire        _GEN_280 = (|io_valid_num) & index_1 == 4'h1;
+  wire        _GEN_281 = (|io_valid_num) & index_1 == 4'h2;
+  wire        _GEN_282 = (|io_valid_num) & index_1 == 4'h3;
+  wire        _GEN_283 = (|io_valid_num) & index_1 == 4'h4;
+  wire        _GEN_284 = (|io_valid_num) & index_1 == 4'h5;
+  wire        _GEN_285 = (|io_valid_num) & index_1 == 4'h6;
+  wire        _GEN_286 = (|io_valid_num) & index_1 == 4'h7;
+  wire        _GEN_287 = (|io_valid_num) & index_1 == 4'h8;
+  wire        _GEN_288 = (|io_valid_num) & index_1 == 4'h9;
+  wire        _GEN_289 = (|io_valid_num) & index_1 == 4'hA;
+  wire        _GEN_290 = (|io_valid_num) & index_1 == 4'hB;
+  wire        _GEN_291 = (|io_valid_num) & index_1 == 4'hC;
+  wire        _GEN_292 = (|io_valid_num) & index_1 == 4'hD;
+  wire        _GEN_293 = (|io_valid_num) & index_1 == 4'hE;
+  wire        _GEN_294 = (|io_valid_num) & (&index_1);
+  wire        _GEN_295 = (|(io_valid_num[31:1])) & index_2 == 4'h0;
+  wire        _GEN_296 = (|(io_valid_num[31:1])) & index_2 == 4'h1;
+  wire        _GEN_297 = (|(io_valid_num[31:1])) & index_2 == 4'h2;
+  wire        _GEN_298 = (|(io_valid_num[31:1])) & index_2 == 4'h3;
+  wire        _GEN_299 = (|(io_valid_num[31:1])) & index_2 == 4'h4;
+  wire        _GEN_300 = (|(io_valid_num[31:1])) & index_2 == 4'h5;
+  wire        _GEN_301 = (|(io_valid_num[31:1])) & index_2 == 4'h6;
+  wire        _GEN_302 = (|(io_valid_num[31:1])) & index_2 == 4'h7;
+  wire        _GEN_303 = (|(io_valid_num[31:1])) & index_2 == 4'h8;
+  wire        _GEN_304 = (|(io_valid_num[31:1])) & index_2 == 4'h9;
+  wire        _GEN_305 = (|(io_valid_num[31:1])) & index_2 == 4'hA;
+  wire        _GEN_306 = (|(io_valid_num[31:1])) & index_2 == 4'hB;
+  wire        _GEN_307 = (|(io_valid_num[31:1])) & index_2 == 4'hC;
+  wire        _GEN_308 = (|(io_valid_num[31:1])) & index_2 == 4'hD;
+  wire        _GEN_309 = (|(io_valid_num[31:1])) & index_2 == 4'hE;
+  wire        _GEN_310 = (|(io_valid_num[31:1])) & (&index_2);
   wire        _GEN_311 =
-    _GEN_310
-      ? io_in_robs[2'h3].ready
-      : _GEN_271
-          ? io_in_robs[2'h2].ready
-          : _GEN_238
-              ? io_in_robs[2'h1].ready
-              : _GEN_206
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_190 | _GEN_174 | _GEN_157 | _GEN_140 | _GEN_123 | _GEN_97
-                    | robs[4'h7].ready;
-  wire        _GEN_312 = (|(io_valid_num[31:2])) & index_6 == 4'h8;
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'h0 | _GEN_279) & recovered[4'h0]
+      : ~_GEN_279 & recovered[4'h0];
+  wire        _GEN_312 =
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'h1 | _GEN_280) & recovered[4'h1]
+      : ~_GEN_280 & recovered[4'h1];
   wire        _GEN_313 =
-    _GEN_312
-      ? io_in_robs[2'h3].ready
-      : _GEN_272
-          ? io_in_robs[2'h2].ready
-          : _GEN_239
-              ? io_in_robs[2'h1].ready
-              : _GEN_207
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_191 | _GEN_175 | _GEN_158 | _GEN_141 | _GEN_124 | _GEN_99
-                    | robs[4'h8].ready;
-  wire        _GEN_314 = (|(io_valid_num[31:2])) & index_6 == 4'h9;
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'h2 | _GEN_281) & recovered[4'h2]
+      : ~_GEN_281 & recovered[4'h2];
+  wire        _GEN_314 =
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'h3 | _GEN_282) & recovered[4'h3]
+      : ~_GEN_282 & recovered[4'h3];
   wire        _GEN_315 =
-    _GEN_314
-      ? io_in_robs[2'h3].ready
-      : _GEN_273
-          ? io_in_robs[2'h2].ready
-          : _GEN_240
-              ? io_in_robs[2'h1].ready
-              : _GEN_208
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_192 | _GEN_176 | _GEN_159 | _GEN_142 | _GEN_125 | _GEN_101
-                    | robs[4'h9].ready;
-  wire        _GEN_316 = (|(io_valid_num[31:2])) & index_6 == 4'hA;
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'h4 | _GEN_283) & recovered[4'h4]
+      : ~_GEN_283 & recovered[4'h4];
+  wire        _GEN_316 =
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'h5 | _GEN_284) & recovered[4'h5]
+      : ~_GEN_284 & recovered[4'h5];
   wire        _GEN_317 =
-    _GEN_316
-      ? io_in_robs[2'h3].ready
-      : _GEN_274
-          ? io_in_robs[2'h2].ready
-          : _GEN_241
-              ? io_in_robs[2'h1].ready
-              : _GEN_209
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_193 | _GEN_177 | _GEN_160 | _GEN_143 | _GEN_126 | _GEN_103
-                    | robs[4'hA].ready;
-  wire        _GEN_318 = (|(io_valid_num[31:2])) & index_6 == 4'hB;
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'h6 | _GEN_285) & recovered[4'h6]
+      : ~_GEN_285 & recovered[4'h6];
+  wire        _GEN_318 =
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'h7 | _GEN_286) & recovered[4'h7]
+      : ~_GEN_286 & recovered[4'h7];
   wire        _GEN_319 =
-    _GEN_318
-      ? io_in_robs[2'h3].ready
-      : _GEN_275
-          ? io_in_robs[2'h2].ready
-          : _GEN_242
-              ? io_in_robs[2'h1].ready
-              : _GEN_210
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_194 | _GEN_178 | _GEN_161 | _GEN_144 | _GEN_127 | _GEN_105
-                    | robs[4'hB].ready;
-  wire        _GEN_320 = (|(io_valid_num[31:2])) & index_6 == 4'hC;
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'h8 | _GEN_287) & recovered[4'h8]
+      : ~_GEN_287 & recovered[4'h8];
+  wire        _GEN_320 =
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'h9 | _GEN_288) & recovered[4'h9]
+      : ~_GEN_288 & recovered[4'h9];
   wire        _GEN_321 =
-    _GEN_320
-      ? io_in_robs[2'h3].ready
-      : _GEN_276
-          ? io_in_robs[2'h2].ready
-          : _GEN_243
-              ? io_in_robs[2'h1].ready
-              : _GEN_211
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_195 | _GEN_179 | _GEN_162 | _GEN_145 | _GEN_128 | _GEN_107
-                    | robs[4'hC].ready;
-  wire        _GEN_322 = (|(io_valid_num[31:2])) & index_6 == 4'hD;
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'hA | _GEN_289) & recovered[4'hA]
+      : ~_GEN_289 & recovered[4'hA];
+  wire        _GEN_322 =
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'hB | _GEN_290) & recovered[4'hB]
+      : ~_GEN_290 & recovered[4'hB];
   wire        _GEN_323 =
-    _GEN_322
-      ? io_in_robs[2'h3].ready
-      : _GEN_277
-          ? io_in_robs[2'h2].ready
-          : _GEN_244
-              ? io_in_robs[2'h1].ready
-              : _GEN_212
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_196 | _GEN_180 | _GEN_163 | _GEN_146 | _GEN_129 | _GEN_109
-                    | robs[4'hD].ready;
-  wire        _GEN_324 = (|(io_valid_num[31:2])) & index_6 == 4'hE;
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'hC | _GEN_291) & recovered[4'hC]
+      : ~_GEN_291 & recovered[4'hC];
+  wire        _GEN_324 =
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'hD | _GEN_292) & recovered[4'hD]
+      : ~_GEN_292 & recovered[4'hD];
   wire        _GEN_325 =
-    _GEN_324
-      ? io_in_robs[2'h3].ready
-      : _GEN_278
-          ? io_in_robs[2'h2].ready
-          : _GEN_245
-              ? io_in_robs[2'h1].ready
-              : _GEN_213
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_197 | _GEN_181 | _GEN_164 | _GEN_147 | _GEN_130 | _GEN_111
-                    | robs[4'hE].ready;
-  wire        _GEN_326 = (|(io_valid_num[31:2])) & (&index_6);
-  wire        _GEN_327 =
-    _GEN_326
-      ? io_in_robs[2'h3].ready
-      : _GEN_279
-          ? io_in_robs[2'h2].ready
-          : _GEN_246
-              ? io_in_robs[2'h1].ready
-              : _GEN_214
-                  ? io_in_robs[2'h0].ready
-                  : _GEN_198 | _GEN_182 | _GEN_165 | _GEN_148 | _GEN_131 | _GEN_113
-                    | robs[4'hF].ready;
-  wire        _GEN_328 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'h0 | _GEN_280) & _GEN_247
-      : ~_GEN_280 & _GEN_247;
-  wire        _GEN_329 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'h1 | _GEN_281) & _GEN_248
-      : ~_GEN_281 & _GEN_248;
-  wire        _GEN_330 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'h2 | _GEN_282) & _GEN_249
-      : ~_GEN_282 & _GEN_249;
-  wire        _GEN_331 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'h3 | _GEN_283) & _GEN_250
-      : ~_GEN_283 & _GEN_250;
-  wire        _GEN_332 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'h4 | _GEN_284) & _GEN_251
-      : ~_GEN_284 & _GEN_251;
-  wire        _GEN_333 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'h5 | _GEN_285) & _GEN_252
-      : ~_GEN_285 & _GEN_252;
-  wire        _GEN_334 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'h6 | _GEN_286) & _GEN_253
-      : ~_GEN_286 & _GEN_253;
-  wire        _GEN_335 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'h7 | _GEN_287) & _GEN_254
-      : ~_GEN_287 & _GEN_254;
-  wire        _GEN_336 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'h8 | _GEN_288) & _GEN_255
-      : ~_GEN_288 & _GEN_255;
-  wire        _GEN_337 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'h9 | _GEN_289) & _GEN_256
-      : ~_GEN_289 & _GEN_256;
-  wire        _GEN_338 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'hA | _GEN_290) & _GEN_257
-      : ~_GEN_290 & _GEN_257;
-  wire        _GEN_339 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'hB | _GEN_291) & _GEN_258
-      : ~_GEN_291 & _GEN_258;
-  wire        _GEN_340 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'hC | _GEN_292) & _GEN_259
-      : ~_GEN_292 & _GEN_259;
-  wire        _GEN_341 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'hD | _GEN_293) & _GEN_260
-      : ~_GEN_293 & _GEN_260;
-  wire        _GEN_342 =
-    (|(io_valid_num[31:2]))
-      ? ~(index_7 == 4'hE | _GEN_294) & _GEN_261
-      : ~_GEN_294 & _GEN_261;
-  wire        _GEN_343 =
-    (|(io_valid_num[31:2])) ? ~((&index_7) | _GEN_295) & _GEN_262 : ~_GEN_295 & _GEN_262;
-  wire        _GEN_344 = _GEN_2 & index_8 == 4'h0;
-  wire        _GEN_345 = _GEN_2 & index_8 == 4'h1;
-  wire        _GEN_346 = _GEN_2 & index_8 == 4'h2;
-  wire        _GEN_347 = _GEN_2 & index_8 == 4'h3;
-  wire        _GEN_348 = _GEN_2 & index_8 == 4'h4;
-  wire        _GEN_349 = _GEN_2 & index_8 == 4'h5;
-  wire        _GEN_350 = _GEN_2 & index_8 == 4'h6;
-  wire        _GEN_351 = _GEN_2 & index_8 == 4'h7;
-  wire        _GEN_352 = _GEN_2 & index_8 == 4'h8;
-  wire        _GEN_353 = _GEN_2 & index_8 == 4'h9;
-  wire        _GEN_354 = _GEN_2 & index_8 == 4'hA;
-  wire        _GEN_355 = _GEN_2 & index_8 == 4'hB;
-  wire        _GEN_356 = _GEN_2 & index_8 == 4'hC;
-  wire        _GEN_357 = _GEN_2 & index_8 == 4'hD;
-  wire        _GEN_358 = _GEN_2 & index_8 == 4'hE;
-  wire        _GEN_359 = _GEN_2 & (&index_8);
-  wire        _GEN_360 =
-    _GEN_1 ? ~(index_9 == 4'h0 | _GEN_344) & _GEN_297 : ~_GEN_344 & _GEN_297;
+    (|(io_valid_num[31:1]))
+      ? ~(index_3 == 4'hE | _GEN_293) & recovered[4'hE]
+      : ~_GEN_293 & recovered[4'hE];
+  wire        _GEN_326 =
+    (|(io_valid_num[31:1]))
+      ? ~((&index_3) | _GEN_294) & recovered[4'hF]
+      : ~_GEN_294 & recovered[4'hF];
+  wire        _GEN_327 = io_valid_num > 32'h2;
+  wire        _GEN_328 = _GEN_327 & index_4 == 4'h0;
+  wire        _GEN_329 = _GEN_327 & index_4 == 4'h1;
+  wire        _GEN_330 = _GEN_327 & index_4 == 4'h2;
+  wire        _GEN_331 = _GEN_327 & index_4 == 4'h3;
+  wire        _GEN_332 = _GEN_327 & index_4 == 4'h4;
+  wire        _GEN_333 = _GEN_327 & index_4 == 4'h5;
+  wire        _GEN_334 = _GEN_327 & index_4 == 4'h6;
+  wire        _GEN_335 = _GEN_327 & index_4 == 4'h7;
+  wire        _GEN_336 = _GEN_327 & index_4 == 4'h8;
+  wire        _GEN_337 = _GEN_327 & index_4 == 4'h9;
+  wire        _GEN_338 = _GEN_327 & index_4 == 4'hA;
+  wire        _GEN_339 = _GEN_327 & index_4 == 4'hB;
+  wire        _GEN_340 = _GEN_327 & index_4 == 4'hC;
+  wire        _GEN_341 = _GEN_327 & index_4 == 4'hD;
+  wire        _GEN_342 = _GEN_327 & index_4 == 4'hE;
+  wire        _GEN_343 = _GEN_327 & (&index_4);
+  wire        _GEN_344 = _GEN_327 & index_5 == 4'h0;
+  wire        _GEN_345 = _GEN_327 & index_5 == 4'h1;
+  wire        _GEN_346 = _GEN_327 & index_5 == 4'h2;
+  wire        _GEN_347 = _GEN_327 & index_5 == 4'h3;
+  wire        _GEN_348 = _GEN_327 & index_5 == 4'h4;
+  wire        _GEN_349 = _GEN_327 & index_5 == 4'h5;
+  wire        _GEN_350 = _GEN_327 & index_5 == 4'h6;
+  wire        _GEN_351 = _GEN_327 & index_5 == 4'h7;
+  wire        _GEN_352 = _GEN_327 & index_5 == 4'h8;
+  wire        _GEN_353 = _GEN_327 & index_5 == 4'h9;
+  wire        _GEN_354 = _GEN_327 & index_5 == 4'hA;
+  wire        _GEN_355 = _GEN_327 & index_5 == 4'hB;
+  wire        _GEN_356 = _GEN_327 & index_5 == 4'hC;
+  wire        _GEN_357 = _GEN_327 & index_5 == 4'hD;
+  wire        _GEN_358 = _GEN_327 & index_5 == 4'hE;
+  wire        _GEN_359 = _GEN_327 & (&index_5);
+  wire        _GEN_360 = (|(io_valid_num[31:2])) & index_6 == 4'h0;
   wire        _GEN_361 =
-    _GEN_1 ? ~(index_9 == 4'h1 | _GEN_345) & _GEN_299 : ~_GEN_345 & _GEN_299;
-  wire        _GEN_362 =
-    _GEN_1 ? ~(index_9 == 4'h2 | _GEN_346) & _GEN_301 : ~_GEN_346 & _GEN_301;
+    _GEN_360
+      ? io_in_robs[2'h3].ready
+      : _GEN_328
+          ? io_in_robs[2'h2].ready
+          : _GEN_295
+              ? io_in_robs[2'h1].ready
+              : _GEN_263 ? io_in_robs[2'h0].ready : _GEN_124;
+  wire        _GEN_362 = (|(io_valid_num[31:2])) & index_6 == 4'h1;
   wire        _GEN_363 =
-    _GEN_1 ? ~(index_9 == 4'h3 | _GEN_347) & _GEN_303 : ~_GEN_347 & _GEN_303;
-  wire        _GEN_364 =
-    _GEN_1 ? ~(index_9 == 4'h4 | _GEN_348) & _GEN_305 : ~_GEN_348 & _GEN_305;
+    _GEN_362
+      ? io_in_robs[2'h3].ready
+      : _GEN_329
+          ? io_in_robs[2'h2].ready
+          : _GEN_296
+              ? io_in_robs[2'h1].ready
+              : _GEN_264 ? io_in_robs[2'h0].ready : _GEN_128;
+  wire        _GEN_364 = (|(io_valid_num[31:2])) & index_6 == 4'h2;
   wire        _GEN_365 =
-    _GEN_1 ? ~(index_9 == 4'h5 | _GEN_349) & _GEN_307 : ~_GEN_349 & _GEN_307;
-  wire        _GEN_366 =
-    _GEN_1 ? ~(index_9 == 4'h6 | _GEN_350) & _GEN_309 : ~_GEN_350 & _GEN_309;
+    _GEN_364
+      ? io_in_robs[2'h3].ready
+      : _GEN_330
+          ? io_in_robs[2'h2].ready
+          : _GEN_297
+              ? io_in_robs[2'h1].ready
+              : _GEN_265 ? io_in_robs[2'h0].ready : _GEN_132;
+  wire        _GEN_366 = (|(io_valid_num[31:2])) & index_6 == 4'h3;
   wire        _GEN_367 =
-    _GEN_1 ? ~(index_9 == 4'h7 | _GEN_351) & _GEN_311 : ~_GEN_351 & _GEN_311;
-  wire        _GEN_368 =
-    _GEN_1 ? ~(index_9 == 4'h8 | _GEN_352) & _GEN_313 : ~_GEN_352 & _GEN_313;
+    _GEN_366
+      ? io_in_robs[2'h3].ready
+      : _GEN_331
+          ? io_in_robs[2'h2].ready
+          : _GEN_298
+              ? io_in_robs[2'h1].ready
+              : _GEN_266 ? io_in_robs[2'h0].ready : _GEN_136;
+  wire        _GEN_368 = (|(io_valid_num[31:2])) & index_6 == 4'h4;
   wire        _GEN_369 =
-    _GEN_1 ? ~(index_9 == 4'h9 | _GEN_353) & _GEN_315 : ~_GEN_353 & _GEN_315;
-  wire        _GEN_370 =
-    _GEN_1 ? ~(index_9 == 4'hA | _GEN_354) & _GEN_317 : ~_GEN_354 & _GEN_317;
+    _GEN_368
+      ? io_in_robs[2'h3].ready
+      : _GEN_332
+          ? io_in_robs[2'h2].ready
+          : _GEN_299
+              ? io_in_robs[2'h1].ready
+              : _GEN_267 ? io_in_robs[2'h0].ready : _GEN_140;
+  wire        _GEN_370 = (|(io_valid_num[31:2])) & index_6 == 4'h5;
   wire        _GEN_371 =
-    _GEN_1 ? ~(index_9 == 4'hB | _GEN_355) & _GEN_319 : ~_GEN_355 & _GEN_319;
-  wire        _GEN_372 =
-    _GEN_1 ? ~(index_9 == 4'hC | _GEN_356) & _GEN_321 : ~_GEN_356 & _GEN_321;
+    _GEN_370
+      ? io_in_robs[2'h3].ready
+      : _GEN_333
+          ? io_in_robs[2'h2].ready
+          : _GEN_300
+              ? io_in_robs[2'h1].ready
+              : _GEN_268 ? io_in_robs[2'h0].ready : _GEN_144;
+  wire        _GEN_372 = (|(io_valid_num[31:2])) & index_6 == 4'h6;
   wire        _GEN_373 =
-    _GEN_1 ? ~(index_9 == 4'hD | _GEN_357) & _GEN_323 : ~_GEN_357 & _GEN_323;
-  wire        _GEN_374 =
-    _GEN_1 ? ~(index_9 == 4'hE | _GEN_358) & _GEN_325 : ~_GEN_358 & _GEN_325;
+    _GEN_372
+      ? io_in_robs[2'h3].ready
+      : _GEN_334
+          ? io_in_robs[2'h2].ready
+          : _GEN_301
+              ? io_in_robs[2'h1].ready
+              : _GEN_269 ? io_in_robs[2'h0].ready : _GEN_148;
+  wire        _GEN_374 = (|(io_valid_num[31:2])) & index_6 == 4'h7;
   wire        _GEN_375 =
-    _GEN_1 ? ~((&index_9) | _GEN_359) & _GEN_327 : ~_GEN_359 & _GEN_327;
-  wire        _GEN_376 = _GEN_0 & index_10 == 4'h0;
-  wire        _GEN_377 = _GEN_0 & index_10 == 4'h1;
-  wire        _GEN_378 = _GEN_0 & index_10 == 4'h2;
-  wire        _GEN_379 = _GEN_0 & index_10 == 4'h3;
-  wire        _GEN_380 = _GEN_0 & index_10 == 4'h4;
-  wire        _GEN_381 = _GEN_0 & index_10 == 4'h5;
-  wire        _GEN_382 = _GEN_0 & index_10 == 4'h6;
-  wire        _GEN_383 = _GEN_0 & index_10 == 4'h7;
-  wire        _GEN_384 = _GEN_0 & index_10 == 4'h8;
-  wire        _GEN_385 = _GEN_0 & index_10 == 4'h9;
-  wire        _GEN_386 = _GEN_0 & index_10 == 4'hA;
-  wire        _GEN_387 = _GEN_0 & index_10 == 4'hB;
-  wire        _GEN_388 = _GEN_0 & index_10 == 4'hC;
-  wire        _GEN_389 = _GEN_0 & index_10 == 4'hD;
-  wire        _GEN_390 = _GEN_0 & index_10 == 4'hE;
-  wire        _GEN_391 = _GEN_0 & (&index_10);
+    _GEN_374
+      ? io_in_robs[2'h3].ready
+      : _GEN_335
+          ? io_in_robs[2'h2].ready
+          : _GEN_302
+              ? io_in_robs[2'h1].ready
+              : _GEN_270 ? io_in_robs[2'h0].ready : _GEN_152;
+  wire        _GEN_376 = (|(io_valid_num[31:2])) & index_6 == 4'h8;
+  wire        _GEN_377 =
+    _GEN_376
+      ? io_in_robs[2'h3].ready
+      : _GEN_336
+          ? io_in_robs[2'h2].ready
+          : _GEN_303
+              ? io_in_robs[2'h1].ready
+              : _GEN_271 ? io_in_robs[2'h0].ready : _GEN_156;
+  wire        _GEN_378 = (|(io_valid_num[31:2])) & index_6 == 4'h9;
+  wire        _GEN_379 =
+    _GEN_378
+      ? io_in_robs[2'h3].ready
+      : _GEN_337
+          ? io_in_robs[2'h2].ready
+          : _GEN_304
+              ? io_in_robs[2'h1].ready
+              : _GEN_272 ? io_in_robs[2'h0].ready : _GEN_160;
+  wire        _GEN_380 = (|(io_valid_num[31:2])) & index_6 == 4'hA;
+  wire        _GEN_381 =
+    _GEN_380
+      ? io_in_robs[2'h3].ready
+      : _GEN_338
+          ? io_in_robs[2'h2].ready
+          : _GEN_305
+              ? io_in_robs[2'h1].ready
+              : _GEN_273 ? io_in_robs[2'h0].ready : _GEN_164;
+  wire        _GEN_382 = (|(io_valid_num[31:2])) & index_6 == 4'hB;
+  wire        _GEN_383 =
+    _GEN_382
+      ? io_in_robs[2'h3].ready
+      : _GEN_339
+          ? io_in_robs[2'h2].ready
+          : _GEN_306
+              ? io_in_robs[2'h1].ready
+              : _GEN_274 ? io_in_robs[2'h0].ready : _GEN_168;
+  wire        _GEN_384 = (|(io_valid_num[31:2])) & index_6 == 4'hC;
+  wire        _GEN_385 =
+    _GEN_384
+      ? io_in_robs[2'h3].ready
+      : _GEN_340
+          ? io_in_robs[2'h2].ready
+          : _GEN_307
+              ? io_in_robs[2'h1].ready
+              : _GEN_275 ? io_in_robs[2'h0].ready : _GEN_172;
+  wire        _GEN_386 = (|(io_valid_num[31:2])) & index_6 == 4'hD;
+  wire        _GEN_387 =
+    _GEN_386
+      ? io_in_robs[2'h3].ready
+      : _GEN_341
+          ? io_in_robs[2'h2].ready
+          : _GEN_308
+              ? io_in_robs[2'h1].ready
+              : _GEN_276 ? io_in_robs[2'h0].ready : _GEN_176;
+  wire        _GEN_388 = (|(io_valid_num[31:2])) & index_6 == 4'hE;
+  wire        _GEN_389 =
+    _GEN_388
+      ? io_in_robs[2'h3].ready
+      : _GEN_342
+          ? io_in_robs[2'h2].ready
+          : _GEN_309
+              ? io_in_robs[2'h1].ready
+              : _GEN_277 ? io_in_robs[2'h0].ready : _GEN_180;
+  wire        _GEN_390 = (|(io_valid_num[31:2])) & (&index_6);
+  wire        _GEN_391 =
+    _GEN_390
+      ? io_in_robs[2'h3].ready
+      : _GEN_343
+          ? io_in_robs[2'h2].ready
+          : _GEN_310
+              ? io_in_robs[2'h1].ready
+              : _GEN_278 ? io_in_robs[2'h0].ready : _GEN_184;
+  wire        _GEN_392 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'h0 | _GEN_344) & _GEN_311
+      : ~_GEN_344 & _GEN_311;
+  wire        _GEN_393 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'h1 | _GEN_345) & _GEN_312
+      : ~_GEN_345 & _GEN_312;
+  wire        _GEN_394 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'h2 | _GEN_346) & _GEN_313
+      : ~_GEN_346 & _GEN_313;
+  wire        _GEN_395 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'h3 | _GEN_347) & _GEN_314
+      : ~_GEN_347 & _GEN_314;
+  wire        _GEN_396 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'h4 | _GEN_348) & _GEN_315
+      : ~_GEN_348 & _GEN_315;
+  wire        _GEN_397 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'h5 | _GEN_349) & _GEN_316
+      : ~_GEN_349 & _GEN_316;
+  wire        _GEN_398 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'h6 | _GEN_350) & _GEN_317
+      : ~_GEN_350 & _GEN_317;
+  wire        _GEN_399 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'h7 | _GEN_351) & _GEN_318
+      : ~_GEN_351 & _GEN_318;
+  wire        _GEN_400 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'h8 | _GEN_352) & _GEN_319
+      : ~_GEN_352 & _GEN_319;
+  wire        _GEN_401 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'h9 | _GEN_353) & _GEN_320
+      : ~_GEN_353 & _GEN_320;
+  wire        _GEN_402 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'hA | _GEN_354) & _GEN_321
+      : ~_GEN_354 & _GEN_321;
+  wire        _GEN_403 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'hB | _GEN_355) & _GEN_322
+      : ~_GEN_355 & _GEN_322;
+  wire        _GEN_404 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'hC | _GEN_356) & _GEN_323
+      : ~_GEN_356 & _GEN_323;
+  wire        _GEN_405 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'hD | _GEN_357) & _GEN_324
+      : ~_GEN_357 & _GEN_324;
+  wire        _GEN_406 =
+    (|(io_valid_num[31:2]))
+      ? ~(index_7 == 4'hE | _GEN_358) & _GEN_325
+      : ~_GEN_358 & _GEN_325;
+  wire        _GEN_407 =
+    (|(io_valid_num[31:2])) ? ~((&index_7) | _GEN_359) & _GEN_326 : ~_GEN_359 & _GEN_326;
+  wire        _GEN_408 = _GEN_2 & index_8 == 4'h0;
+  wire        _GEN_409 = _GEN_2 & index_8 == 4'h1;
+  wire        _GEN_410 = _GEN_2 & index_8 == 4'h2;
+  wire        _GEN_411 = _GEN_2 & index_8 == 4'h3;
+  wire        _GEN_412 = _GEN_2 & index_8 == 4'h4;
+  wire        _GEN_413 = _GEN_2 & index_8 == 4'h5;
+  wire        _GEN_414 = _GEN_2 & index_8 == 4'h6;
+  wire        _GEN_415 = _GEN_2 & index_8 == 4'h7;
+  wire        _GEN_416 = _GEN_2 & index_8 == 4'h8;
+  wire        _GEN_417 = _GEN_2 & index_8 == 4'h9;
+  wire        _GEN_418 = _GEN_2 & index_8 == 4'hA;
+  wire        _GEN_419 = _GEN_2 & index_8 == 4'hB;
+  wire        _GEN_420 = _GEN_2 & index_8 == 4'hC;
+  wire        _GEN_421 = _GEN_2 & index_8 == 4'hD;
+  wire        _GEN_422 = _GEN_2 & index_8 == 4'hE;
+  wire        _GEN_423 = _GEN_2 & (&index_8);
+  wire        _GEN_424 =
+    _GEN_1 ? ~(index_9 == 4'h0 | _GEN_408) & _GEN_361 : ~_GEN_408 & _GEN_361;
+  wire        _GEN_425 =
+    _GEN_1 ? ~(index_9 == 4'h1 | _GEN_409) & _GEN_363 : ~_GEN_409 & _GEN_363;
+  wire        _GEN_426 =
+    _GEN_1 ? ~(index_9 == 4'h2 | _GEN_410) & _GEN_365 : ~_GEN_410 & _GEN_365;
+  wire        _GEN_427 =
+    _GEN_1 ? ~(index_9 == 4'h3 | _GEN_411) & _GEN_367 : ~_GEN_411 & _GEN_367;
+  wire        _GEN_428 =
+    _GEN_1 ? ~(index_9 == 4'h4 | _GEN_412) & _GEN_369 : ~_GEN_412 & _GEN_369;
+  wire        _GEN_429 =
+    _GEN_1 ? ~(index_9 == 4'h5 | _GEN_413) & _GEN_371 : ~_GEN_413 & _GEN_371;
+  wire        _GEN_430 =
+    _GEN_1 ? ~(index_9 == 4'h6 | _GEN_414) & _GEN_373 : ~_GEN_414 & _GEN_373;
+  wire        _GEN_431 =
+    _GEN_1 ? ~(index_9 == 4'h7 | _GEN_415) & _GEN_375 : ~_GEN_415 & _GEN_375;
+  wire        _GEN_432 =
+    _GEN_1 ? ~(index_9 == 4'h8 | _GEN_416) & _GEN_377 : ~_GEN_416 & _GEN_377;
+  wire        _GEN_433 =
+    _GEN_1 ? ~(index_9 == 4'h9 | _GEN_417) & _GEN_379 : ~_GEN_417 & _GEN_379;
+  wire        _GEN_434 =
+    _GEN_1 ? ~(index_9 == 4'hA | _GEN_418) & _GEN_381 : ~_GEN_418 & _GEN_381;
+  wire        _GEN_435 =
+    _GEN_1 ? ~(index_9 == 4'hB | _GEN_419) & _GEN_383 : ~_GEN_419 & _GEN_383;
+  wire        _GEN_436 =
+    _GEN_1 ? ~(index_9 == 4'hC | _GEN_420) & _GEN_385 : ~_GEN_420 & _GEN_385;
+  wire        _GEN_437 =
+    _GEN_1 ? ~(index_9 == 4'hD | _GEN_421) & _GEN_387 : ~_GEN_421 & _GEN_387;
+  wire        _GEN_438 =
+    _GEN_1 ? ~(index_9 == 4'hE | _GEN_422) & _GEN_389 : ~_GEN_422 & _GEN_389;
+  wire        _GEN_439 =
+    _GEN_1 ? ~((&index_9) | _GEN_423) & _GEN_391 : ~_GEN_423 & _GEN_391;
+  wire        _GEN_440 = _GEN_0 & index_10 == 4'h0;
+  wire        _GEN_441 = _GEN_0 & index_10 == 4'h1;
+  wire        _GEN_442 = _GEN_0 & index_10 == 4'h2;
+  wire        _GEN_443 = _GEN_0 & index_10 == 4'h3;
+  wire        _GEN_444 = _GEN_0 & index_10 == 4'h4;
+  wire        _GEN_445 = _GEN_0 & index_10 == 4'h5;
+  wire        _GEN_446 = _GEN_0 & index_10 == 4'h6;
+  wire        _GEN_447 = _GEN_0 & index_10 == 4'h7;
+  wire        _GEN_448 = _GEN_0 & index_10 == 4'h8;
+  wire        _GEN_449 = _GEN_0 & index_10 == 4'h9;
+  wire        _GEN_450 = _GEN_0 & index_10 == 4'hA;
+  wire        _GEN_451 = _GEN_0 & index_10 == 4'hB;
+  wire        _GEN_452 = _GEN_0 & index_10 == 4'hC;
+  wire        _GEN_453 = _GEN_0 & index_10 == 4'hD;
+  wire        _GEN_454 = _GEN_0 & index_10 == 4'hE;
+  wire        _GEN_455 = _GEN_0 & (&index_10);
   wire [3:0]  recovery_index =
     io_clear_valid
       ? l
-      : _GEN_80
+      : _GEN_245
           ? 4'hF
-          : _GEN_79
+          : _GEN_244
               ? 4'hE
-              : _GEN_78
+              : _GEN_243
                   ? 4'hD
-                  : _GEN_77
+                  : _GEN_242
                       ? 4'hC
-                      : _GEN_76
+                      : _GEN_241
                           ? 4'hB
-                          : _GEN_75
+                          : _GEN_240
                               ? 4'hA
-                              : _GEN_74
+                              : _GEN_239
                                   ? 4'h9
-                                  : _GEN_73
+                                  : _GEN_238
                                       ? 4'h8
-                                      : _GEN_72
+                                      : _GEN_237
                                           ? 4'h7
-                                          : _GEN_71
+                                          : _GEN_236
                                               ? 4'h6
-                                              : _GEN_70
+                                              : _GEN_235
                                                   ? 4'h5
-                                                  : _GEN_69
+                                                  : _GEN_234
                                                       ? 4'h4
-                                                      : _GEN_68
+                                                      : _GEN_233
                                                           ? 4'h3
-                                                          : _GEN_67
+                                                          : _GEN_232
                                                               ? 4'h2
-                                                              : _GEN_66
+                                                              : _GEN_231
                                                                   ? 4'h1
-                                                                  : _GEN_65
+                                                                  : _GEN_230
                                                                       ? 4'h0
-                                                                      : _GEN_63
-                                                                          ? (_GEN_54
-                                                                               ? (_GEN_44
-                                                                                    ? (_GEN_34
+                                                                      : _GEN_228
+                                                                          ? (_GEN_219
+                                                                               ? (_GEN_209
+                                                                                    ? (_GEN_199
                                                                                          ? l
                                                                                          : index_8)
                                                                                     : index_9)
                                                                                : index_10)
                                                                           : index_11;
-  wire [3:0]  _GEN_392 = recovery_index - l;
-  wire        _GEN_393 = _GEN_3 & age > _GEN_392;
-  wire        _GEN_394 = _GEN_4 & _age_T_1 > _GEN_392;
-  wire        _GEN_395 = _GEN_5 & _age_T_2 > _GEN_392;
-  wire        _GEN_396 = _GEN_6 & _age_T_3 > _GEN_392;
-  wire        _GEN_397 = _GEN_7 & _age_T_4 > _GEN_392;
-  wire        _GEN_398 = _GEN_8 & _age_T_5 > _GEN_392;
-  wire        _GEN_399 = _GEN_9 & _age_T_6 > _GEN_392;
-  wire        _GEN_400 = _GEN_10 & _age_T_7 > _GEN_392;
-  wire        _GEN_401 = _GEN_11 & _age_T_8 > _GEN_392;
-  wire        _GEN_402 = _GEN_12 & _age_T_9 > _GEN_392;
-  wire        _GEN_403 = _GEN_13 & _age_T_10 > _GEN_392;
-  wire        _GEN_404 = _GEN_14 & _age_T_11 > _GEN_392;
-  wire        _GEN_405 = _GEN_15 & _age_T_12 > _GEN_392;
-  wire        _GEN_406 = _GEN_16 & _age_T_13 > _GEN_392;
-  wire        _GEN_407 = _GEN_17 & _age_T_14 > _GEN_392;
-  wire        _GEN_408 = _GEN_18 & _age_T_15 > _GEN_392;
-  wire        _GEN_409 = ~_GEN_27 | waiting;
+  wire [3:0]  _GEN_456 = recovery_index - l;
+  wire        _GEN_457 = _GEN_3 & age > _GEN_456;
+  wire        _GEN_458 = _GEN_7 & _age_T_1 > _GEN_456;
+  wire        _GEN_459 = _GEN_10 & _age_T_2 > _GEN_456;
+  wire        _GEN_460 = _GEN_13 & _age_T_3 > _GEN_456;
+  wire        _GEN_461 = _GEN_16 & _age_T_4 > _GEN_456;
+  wire        _GEN_462 = _GEN_19 & _age_T_5 > _GEN_456;
+  wire        _GEN_463 = _GEN_22 & _age_T_6 > _GEN_456;
+  wire        _GEN_464 = _GEN_25 & _age_T_7 > _GEN_456;
+  wire        _GEN_465 = _GEN_28 & _age_T_8 > _GEN_456;
+  wire        _GEN_466 = _GEN_31 & _age_T_9 > _GEN_456;
+  wire        _GEN_467 = _GEN_34 & _age_T_10 > _GEN_456;
+  wire        _GEN_468 = _GEN_37 & _age_T_11 > _GEN_456;
+  wire        _GEN_469 = _GEN_40 & _age_T_12 > _GEN_456;
+  wire        _GEN_470 = _GEN_43 & _age_T_13 > _GEN_456;
+  wire        _GEN_471 = _GEN_46 & _age_T_14 > _GEN_456;
+  wire        _GEN_472 = _GEN_49 & _age_T_15 > _GEN_456;
+  wire        _GEN_473 = ~_GEN_192 | waiting;
   always @(posedge clock) begin
     if (reset) begin
       l <= 4'h0;
@@ -1864,7 +2552,7 @@ module Committer(
       end
       else begin
         l <= l + {1'h0, _io_out_commit_num_T_5};
-        if (_GEN_81)
+        if (_GEN_246)
           r <= recovery_index + 4'h1;
         else
           r <= r + io_valid_num[3:0];
@@ -1873,1675 +2561,1020 @@ module Committer(
         '{id:
             (io_clear_valid
                ? robs[4'h0].id
-               : _GEN_296
+               : _GEN_360
                    ? io_in_robs[2'h3].id
-                   : _GEN_264
+                   : _GEN_328
                        ? io_in_robs[2'h2].id
-                       : _GEN_231
+                       : _GEN_295
                            ? io_in_robs[2'h1].id
-                           : _GEN_199 ? io_in_robs[2'h0].id : robs[4'h0].id),
+                           : _GEN_263 ? io_in_robs[2'h0].id : robs[4'h0].id),
           value:
             (io_clear_valid
                ? robs[4'h0].value
-               : _GEN_296
+               : _GEN_360
                    ? io_in_robs[2'h3].value
-                   : _GEN_264
+                   : _GEN_328
                        ? io_in_robs[2'h2].value
-                       : _GEN_231
+                       : _GEN_295
                            ? io_in_robs[2'h1].value
-                           : _GEN_199
-                               ? io_in_robs[2'h0].value
-                               : _GEN_183
-                                   ? (_GEN_19
-                                        ? _GEN_84 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_166
-                                       ? (_GEN_167
-                                            ? _GEN_84 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_149
-                                           ? (_GEN_150
-                                                ? _GEN_84 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_132
-                                               ? (_GEN_133
-                                                    ? _GEN_84 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_115
-                                                   ? (_GEN_116
-                                                        ? _GEN_84 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_82
-                                                       ? (_GEN_83
-                                                            ? _GEN_84
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'h0].value),
+                           : _GEN_263 ? io_in_robs[2'h0].value : _GEN_123),
           dest:
             (io_clear_valid
                ? robs[4'h0].dest
-               : _GEN_296
+               : _GEN_360
                    ? io_in_robs[2'h3].dest
-                   : _GEN_264
+                   : _GEN_328
                        ? io_in_robs[2'h2].dest
-                       : _GEN_231
+                       : _GEN_295
                            ? io_in_robs[2'h1].dest
-                           : _GEN_199
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_183 | _GEN_19
-                                   ? (~_GEN_166 | _GEN_167
-                                        ? (~_GEN_149 | _GEN_150
-                                             ? (~_GEN_132 | _GEN_133
-                                                  ? (~_GEN_115 | _GEN_116
-                                                       ? (~_GEN_82 | _GEN_83
-                                                            ? robs[4'h0].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_263 ? io_in_robs[2'h0].dest : _GEN_122),
           type_:
             (io_clear_valid
                ? robs[4'h0].type_
-               : _GEN_296
+               : _GEN_360
                    ? io_in_robs[2'h3].type_
-                   : _GEN_264
+                   : _GEN_328
                        ? io_in_robs[2'h2].type_
-                       : _GEN_231
+                       : _GEN_295
                            ? io_in_robs[2'h1].type_
-                           : _GEN_199 ? io_in_robs[2'h0].type_ : robs[4'h0].type_),
+                           : _GEN_263 ? io_in_robs[2'h0].type_ : robs[4'h0].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_393)
+            (~(io_clear_valid | _GEN_246 & _GEN_457)
              & (_GEN
-                  ? ~(index_11 == 4'h0 | _GEN_376) & _GEN_360
-                  : ~_GEN_376 & _GEN_360))};
+                  ? ~(index_11 == 4'h0 | _GEN_440) & _GEN_424
+                  : ~_GEN_440 & _GEN_424))};
       robs[4'h1] <=
         '{id:
             (io_clear_valid
                ? robs[4'h1].id
-               : _GEN_298
+               : _GEN_362
                    ? io_in_robs[2'h3].id
-                   : _GEN_265
+                   : _GEN_329
                        ? io_in_robs[2'h2].id
-                       : _GEN_232
+                       : _GEN_296
                            ? io_in_robs[2'h1].id
-                           : _GEN_200 ? io_in_robs[2'h0].id : robs[4'h1].id),
+                           : _GEN_264 ? io_in_robs[2'h0].id : robs[4'h1].id),
           value:
             (io_clear_valid
                ? robs[4'h1].value
-               : _GEN_298
+               : _GEN_362
                    ? io_in_robs[2'h3].value
-                   : _GEN_265
+                   : _GEN_329
                        ? io_in_robs[2'h2].value
-                       : _GEN_232
+                       : _GEN_296
                            ? io_in_robs[2'h1].value
-                           : _GEN_200
-                               ? io_in_robs[2'h0].value
-                               : _GEN_184
-                                   ? (_GEN_19
-                                        ? _GEN_86 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_168
-                                       ? (_GEN_167
-                                            ? _GEN_86 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_151
-                                           ? (_GEN_150
-                                                ? _GEN_86 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_134
-                                               ? (_GEN_133
-                                                    ? _GEN_86 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_117
-                                                   ? (_GEN_116
-                                                        ? _GEN_86 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_85
-                                                       ? (_GEN_83
-                                                            ? _GEN_86
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'h1].value),
+                           : _GEN_264 ? io_in_robs[2'h0].value : _GEN_127),
           dest:
             (io_clear_valid
                ? robs[4'h1].dest
-               : _GEN_298
+               : _GEN_362
                    ? io_in_robs[2'h3].dest
-                   : _GEN_265
+                   : _GEN_329
                        ? io_in_robs[2'h2].dest
-                       : _GEN_232
+                       : _GEN_296
                            ? io_in_robs[2'h1].dest
-                           : _GEN_200
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_184 | _GEN_19
-                                   ? (~_GEN_168 | _GEN_167
-                                        ? (~_GEN_151 | _GEN_150
-                                             ? (~_GEN_134 | _GEN_133
-                                                  ? (~_GEN_117 | _GEN_116
-                                                       ? (~_GEN_85 | _GEN_83
-                                                            ? robs[4'h1].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_264 ? io_in_robs[2'h0].dest : _GEN_126),
           type_:
             (io_clear_valid
                ? robs[4'h1].type_
-               : _GEN_298
+               : _GEN_362
                    ? io_in_robs[2'h3].type_
-                   : _GEN_265
+                   : _GEN_329
                        ? io_in_robs[2'h2].type_
-                       : _GEN_232
+                       : _GEN_296
                            ? io_in_robs[2'h1].type_
-                           : _GEN_200 ? io_in_robs[2'h0].type_ : robs[4'h1].type_),
+                           : _GEN_264 ? io_in_robs[2'h0].type_ : robs[4'h1].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_394)
+            (~(io_clear_valid | _GEN_246 & _GEN_458)
              & (_GEN
-                  ? ~(index_11 == 4'h1 | _GEN_377) & _GEN_361
-                  : ~_GEN_377 & _GEN_361))};
+                  ? ~(index_11 == 4'h1 | _GEN_441) & _GEN_425
+                  : ~_GEN_441 & _GEN_425))};
       robs[4'h2] <=
         '{id:
             (io_clear_valid
                ? robs[4'h2].id
-               : _GEN_300
+               : _GEN_364
                    ? io_in_robs[2'h3].id
-                   : _GEN_266
+                   : _GEN_330
                        ? io_in_robs[2'h2].id
-                       : _GEN_233
+                       : _GEN_297
                            ? io_in_robs[2'h1].id
-                           : _GEN_201 ? io_in_robs[2'h0].id : robs[4'h2].id),
+                           : _GEN_265 ? io_in_robs[2'h0].id : robs[4'h2].id),
           value:
             (io_clear_valid
                ? robs[4'h2].value
-               : _GEN_300
+               : _GEN_364
                    ? io_in_robs[2'h3].value
-                   : _GEN_266
+                   : _GEN_330
                        ? io_in_robs[2'h2].value
-                       : _GEN_233
+                       : _GEN_297
                            ? io_in_robs[2'h1].value
-                           : _GEN_201
-                               ? io_in_robs[2'h0].value
-                               : _GEN_185
-                                   ? (_GEN_19
-                                        ? _GEN_88 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_169
-                                       ? (_GEN_167
-                                            ? _GEN_88 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_152
-                                           ? (_GEN_150
-                                                ? _GEN_88 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_135
-                                               ? (_GEN_133
-                                                    ? _GEN_88 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_118
-                                                   ? (_GEN_116
-                                                        ? _GEN_88 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_87
-                                                       ? (_GEN_83
-                                                            ? _GEN_88
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'h2].value),
+                           : _GEN_265 ? io_in_robs[2'h0].value : _GEN_131),
           dest:
             (io_clear_valid
                ? robs[4'h2].dest
-               : _GEN_300
+               : _GEN_364
                    ? io_in_robs[2'h3].dest
-                   : _GEN_266
+                   : _GEN_330
                        ? io_in_robs[2'h2].dest
-                       : _GEN_233
+                       : _GEN_297
                            ? io_in_robs[2'h1].dest
-                           : _GEN_201
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_185 | _GEN_19
-                                   ? (~_GEN_169 | _GEN_167
-                                        ? (~_GEN_152 | _GEN_150
-                                             ? (~_GEN_135 | _GEN_133
-                                                  ? (~_GEN_118 | _GEN_116
-                                                       ? (~_GEN_87 | _GEN_83
-                                                            ? robs[4'h2].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_265 ? io_in_robs[2'h0].dest : _GEN_130),
           type_:
             (io_clear_valid
                ? robs[4'h2].type_
-               : _GEN_300
+               : _GEN_364
                    ? io_in_robs[2'h3].type_
-                   : _GEN_266
+                   : _GEN_330
                        ? io_in_robs[2'h2].type_
-                       : _GEN_233
+                       : _GEN_297
                            ? io_in_robs[2'h1].type_
-                           : _GEN_201 ? io_in_robs[2'h0].type_ : robs[4'h2].type_),
+                           : _GEN_265 ? io_in_robs[2'h0].type_ : robs[4'h2].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_395)
+            (~(io_clear_valid | _GEN_246 & _GEN_459)
              & (_GEN
-                  ? ~(index_11 == 4'h2 | _GEN_378) & _GEN_362
-                  : ~_GEN_378 & _GEN_362))};
+                  ? ~(index_11 == 4'h2 | _GEN_442) & _GEN_426
+                  : ~_GEN_442 & _GEN_426))};
       robs[4'h3] <=
         '{id:
             (io_clear_valid
                ? robs[4'h3].id
-               : _GEN_302
+               : _GEN_366
                    ? io_in_robs[2'h3].id
-                   : _GEN_267
+                   : _GEN_331
                        ? io_in_robs[2'h2].id
-                       : _GEN_234
+                       : _GEN_298
                            ? io_in_robs[2'h1].id
-                           : _GEN_202 ? io_in_robs[2'h0].id : robs[4'h3].id),
+                           : _GEN_266 ? io_in_robs[2'h0].id : robs[4'h3].id),
           value:
             (io_clear_valid
                ? robs[4'h3].value
-               : _GEN_302
+               : _GEN_366
                    ? io_in_robs[2'h3].value
-                   : _GEN_267
+                   : _GEN_331
                        ? io_in_robs[2'h2].value
-                       : _GEN_234
+                       : _GEN_298
                            ? io_in_robs[2'h1].value
-                           : _GEN_202
-                               ? io_in_robs[2'h0].value
-                               : _GEN_186
-                                   ? (_GEN_19
-                                        ? _GEN_90 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_170
-                                       ? (_GEN_167
-                                            ? _GEN_90 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_153
-                                           ? (_GEN_150
-                                                ? _GEN_90 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_136
-                                               ? (_GEN_133
-                                                    ? _GEN_90 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_119
-                                                   ? (_GEN_116
-                                                        ? _GEN_90 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_89
-                                                       ? (_GEN_83
-                                                            ? _GEN_90
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'h3].value),
+                           : _GEN_266 ? io_in_robs[2'h0].value : _GEN_135),
           dest:
             (io_clear_valid
                ? robs[4'h3].dest
-               : _GEN_302
+               : _GEN_366
                    ? io_in_robs[2'h3].dest
-                   : _GEN_267
+                   : _GEN_331
                        ? io_in_robs[2'h2].dest
-                       : _GEN_234
+                       : _GEN_298
                            ? io_in_robs[2'h1].dest
-                           : _GEN_202
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_186 | _GEN_19
-                                   ? (~_GEN_170 | _GEN_167
-                                        ? (~_GEN_153 | _GEN_150
-                                             ? (~_GEN_136 | _GEN_133
-                                                  ? (~_GEN_119 | _GEN_116
-                                                       ? (~_GEN_89 | _GEN_83
-                                                            ? robs[4'h3].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_266 ? io_in_robs[2'h0].dest : _GEN_134),
           type_:
             (io_clear_valid
                ? robs[4'h3].type_
-               : _GEN_302
+               : _GEN_366
                    ? io_in_robs[2'h3].type_
-                   : _GEN_267
+                   : _GEN_331
                        ? io_in_robs[2'h2].type_
-                       : _GEN_234
+                       : _GEN_298
                            ? io_in_robs[2'h1].type_
-                           : _GEN_202 ? io_in_robs[2'h0].type_ : robs[4'h3].type_),
+                           : _GEN_266 ? io_in_robs[2'h0].type_ : robs[4'h3].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_396)
+            (~(io_clear_valid | _GEN_246 & _GEN_460)
              & (_GEN
-                  ? ~(index_11 == 4'h3 | _GEN_379) & _GEN_363
-                  : ~_GEN_379 & _GEN_363))};
+                  ? ~(index_11 == 4'h3 | _GEN_443) & _GEN_427
+                  : ~_GEN_443 & _GEN_427))};
       robs[4'h4] <=
         '{id:
             (io_clear_valid
                ? robs[4'h4].id
-               : _GEN_304
+               : _GEN_368
                    ? io_in_robs[2'h3].id
-                   : _GEN_268
+                   : _GEN_332
                        ? io_in_robs[2'h2].id
-                       : _GEN_235
+                       : _GEN_299
                            ? io_in_robs[2'h1].id
-                           : _GEN_203 ? io_in_robs[2'h0].id : robs[4'h4].id),
+                           : _GEN_267 ? io_in_robs[2'h0].id : robs[4'h4].id),
           value:
             (io_clear_valid
                ? robs[4'h4].value
-               : _GEN_304
+               : _GEN_368
                    ? io_in_robs[2'h3].value
-                   : _GEN_268
+                   : _GEN_332
                        ? io_in_robs[2'h2].value
-                       : _GEN_235
+                       : _GEN_299
                            ? io_in_robs[2'h1].value
-                           : _GEN_203
-                               ? io_in_robs[2'h0].value
-                               : _GEN_187
-                                   ? (_GEN_19
-                                        ? _GEN_92 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_171
-                                       ? (_GEN_167
-                                            ? _GEN_92 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_154
-                                           ? (_GEN_150
-                                                ? _GEN_92 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_137
-                                               ? (_GEN_133
-                                                    ? _GEN_92 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_120
-                                                   ? (_GEN_116
-                                                        ? _GEN_92 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_91
-                                                       ? (_GEN_83
-                                                            ? _GEN_92
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'h4].value),
+                           : _GEN_267 ? io_in_robs[2'h0].value : _GEN_139),
           dest:
             (io_clear_valid
                ? robs[4'h4].dest
-               : _GEN_304
+               : _GEN_368
                    ? io_in_robs[2'h3].dest
-                   : _GEN_268
+                   : _GEN_332
                        ? io_in_robs[2'h2].dest
-                       : _GEN_235
+                       : _GEN_299
                            ? io_in_robs[2'h1].dest
-                           : _GEN_203
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_187 | _GEN_19
-                                   ? (~_GEN_171 | _GEN_167
-                                        ? (~_GEN_154 | _GEN_150
-                                             ? (~_GEN_137 | _GEN_133
-                                                  ? (~_GEN_120 | _GEN_116
-                                                       ? (~_GEN_91 | _GEN_83
-                                                            ? robs[4'h4].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_267 ? io_in_robs[2'h0].dest : _GEN_138),
           type_:
             (io_clear_valid
                ? robs[4'h4].type_
-               : _GEN_304
+               : _GEN_368
                    ? io_in_robs[2'h3].type_
-                   : _GEN_268
+                   : _GEN_332
                        ? io_in_robs[2'h2].type_
-                       : _GEN_235
+                       : _GEN_299
                            ? io_in_robs[2'h1].type_
-                           : _GEN_203 ? io_in_robs[2'h0].type_ : robs[4'h4].type_),
+                           : _GEN_267 ? io_in_robs[2'h0].type_ : robs[4'h4].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_397)
+            (~(io_clear_valid | _GEN_246 & _GEN_461)
              & (_GEN
-                  ? ~(index_11 == 4'h4 | _GEN_380) & _GEN_364
-                  : ~_GEN_380 & _GEN_364))};
+                  ? ~(index_11 == 4'h4 | _GEN_444) & _GEN_428
+                  : ~_GEN_444 & _GEN_428))};
       robs[4'h5] <=
         '{id:
             (io_clear_valid
                ? robs[4'h5].id
-               : _GEN_306
+               : _GEN_370
                    ? io_in_robs[2'h3].id
-                   : _GEN_269
+                   : _GEN_333
                        ? io_in_robs[2'h2].id
-                       : _GEN_236
+                       : _GEN_300
                            ? io_in_robs[2'h1].id
-                           : _GEN_204 ? io_in_robs[2'h0].id : robs[4'h5].id),
+                           : _GEN_268 ? io_in_robs[2'h0].id : robs[4'h5].id),
           value:
             (io_clear_valid
                ? robs[4'h5].value
-               : _GEN_306
+               : _GEN_370
                    ? io_in_robs[2'h3].value
-                   : _GEN_269
+                   : _GEN_333
                        ? io_in_robs[2'h2].value
-                       : _GEN_236
+                       : _GEN_300
                            ? io_in_robs[2'h1].value
-                           : _GEN_204
-                               ? io_in_robs[2'h0].value
-                               : _GEN_188
-                                   ? (_GEN_19
-                                        ? _GEN_94 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_172
-                                       ? (_GEN_167
-                                            ? _GEN_94 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_155
-                                           ? (_GEN_150
-                                                ? _GEN_94 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_138
-                                               ? (_GEN_133
-                                                    ? _GEN_94 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_121
-                                                   ? (_GEN_116
-                                                        ? _GEN_94 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_93
-                                                       ? (_GEN_83
-                                                            ? _GEN_94
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'h5].value),
+                           : _GEN_268 ? io_in_robs[2'h0].value : _GEN_143),
           dest:
             (io_clear_valid
                ? robs[4'h5].dest
-               : _GEN_306
+               : _GEN_370
                    ? io_in_robs[2'h3].dest
-                   : _GEN_269
+                   : _GEN_333
                        ? io_in_robs[2'h2].dest
-                       : _GEN_236
+                       : _GEN_300
                            ? io_in_robs[2'h1].dest
-                           : _GEN_204
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_188 | _GEN_19
-                                   ? (~_GEN_172 | _GEN_167
-                                        ? (~_GEN_155 | _GEN_150
-                                             ? (~_GEN_138 | _GEN_133
-                                                  ? (~_GEN_121 | _GEN_116
-                                                       ? (~_GEN_93 | _GEN_83
-                                                            ? robs[4'h5].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_268 ? io_in_robs[2'h0].dest : _GEN_142),
           type_:
             (io_clear_valid
                ? robs[4'h5].type_
-               : _GEN_306
+               : _GEN_370
                    ? io_in_robs[2'h3].type_
-                   : _GEN_269
+                   : _GEN_333
                        ? io_in_robs[2'h2].type_
-                       : _GEN_236
+                       : _GEN_300
                            ? io_in_robs[2'h1].type_
-                           : _GEN_204 ? io_in_robs[2'h0].type_ : robs[4'h5].type_),
+                           : _GEN_268 ? io_in_robs[2'h0].type_ : robs[4'h5].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_398)
+            (~(io_clear_valid | _GEN_246 & _GEN_462)
              & (_GEN
-                  ? ~(index_11 == 4'h5 | _GEN_381) & _GEN_365
-                  : ~_GEN_381 & _GEN_365))};
+                  ? ~(index_11 == 4'h5 | _GEN_445) & _GEN_429
+                  : ~_GEN_445 & _GEN_429))};
       robs[4'h6] <=
         '{id:
             (io_clear_valid
                ? robs[4'h6].id
-               : _GEN_308
+               : _GEN_372
                    ? io_in_robs[2'h3].id
-                   : _GEN_270
+                   : _GEN_334
                        ? io_in_robs[2'h2].id
-                       : _GEN_237
+                       : _GEN_301
                            ? io_in_robs[2'h1].id
-                           : _GEN_205 ? io_in_robs[2'h0].id : robs[4'h6].id),
+                           : _GEN_269 ? io_in_robs[2'h0].id : robs[4'h6].id),
           value:
             (io_clear_valid
                ? robs[4'h6].value
-               : _GEN_308
+               : _GEN_372
                    ? io_in_robs[2'h3].value
-                   : _GEN_270
+                   : _GEN_334
                        ? io_in_robs[2'h2].value
-                       : _GEN_237
+                       : _GEN_301
                            ? io_in_robs[2'h1].value
-                           : _GEN_205
-                               ? io_in_robs[2'h0].value
-                               : _GEN_189
-                                   ? (_GEN_19
-                                        ? _GEN_96 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_173
-                                       ? (_GEN_167
-                                            ? _GEN_96 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_156
-                                           ? (_GEN_150
-                                                ? _GEN_96 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_139
-                                               ? (_GEN_133
-                                                    ? _GEN_96 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_122
-                                                   ? (_GEN_116
-                                                        ? _GEN_96 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_95
-                                                       ? (_GEN_83
-                                                            ? _GEN_96
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'h6].value),
+                           : _GEN_269 ? io_in_robs[2'h0].value : _GEN_147),
           dest:
             (io_clear_valid
                ? robs[4'h6].dest
-               : _GEN_308
+               : _GEN_372
                    ? io_in_robs[2'h3].dest
-                   : _GEN_270
+                   : _GEN_334
                        ? io_in_robs[2'h2].dest
-                       : _GEN_237
+                       : _GEN_301
                            ? io_in_robs[2'h1].dest
-                           : _GEN_205
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_189 | _GEN_19
-                                   ? (~_GEN_173 | _GEN_167
-                                        ? (~_GEN_156 | _GEN_150
-                                             ? (~_GEN_139 | _GEN_133
-                                                  ? (~_GEN_122 | _GEN_116
-                                                       ? (~_GEN_95 | _GEN_83
-                                                            ? robs[4'h6].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_269 ? io_in_robs[2'h0].dest : _GEN_146),
           type_:
             (io_clear_valid
                ? robs[4'h6].type_
-               : _GEN_308
+               : _GEN_372
                    ? io_in_robs[2'h3].type_
-                   : _GEN_270
+                   : _GEN_334
                        ? io_in_robs[2'h2].type_
-                       : _GEN_237
+                       : _GEN_301
                            ? io_in_robs[2'h1].type_
-                           : _GEN_205 ? io_in_robs[2'h0].type_ : robs[4'h6].type_),
+                           : _GEN_269 ? io_in_robs[2'h0].type_ : robs[4'h6].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_399)
+            (~(io_clear_valid | _GEN_246 & _GEN_463)
              & (_GEN
-                  ? ~(index_11 == 4'h6 | _GEN_382) & _GEN_366
-                  : ~_GEN_382 & _GEN_366))};
+                  ? ~(index_11 == 4'h6 | _GEN_446) & _GEN_430
+                  : ~_GEN_446 & _GEN_430))};
       robs[4'h7] <=
         '{id:
             (io_clear_valid
                ? robs[4'h7].id
-               : _GEN_310
+               : _GEN_374
                    ? io_in_robs[2'h3].id
-                   : _GEN_271
+                   : _GEN_335
                        ? io_in_robs[2'h2].id
-                       : _GEN_238
+                       : _GEN_302
                            ? io_in_robs[2'h1].id
-                           : _GEN_206 ? io_in_robs[2'h0].id : robs[4'h7].id),
+                           : _GEN_270 ? io_in_robs[2'h0].id : robs[4'h7].id),
           value:
             (io_clear_valid
                ? robs[4'h7].value
-               : _GEN_310
+               : _GEN_374
                    ? io_in_robs[2'h3].value
-                   : _GEN_271
+                   : _GEN_335
                        ? io_in_robs[2'h2].value
-                       : _GEN_238
+                       : _GEN_302
                            ? io_in_robs[2'h1].value
-                           : _GEN_206
-                               ? io_in_robs[2'h0].value
-                               : _GEN_190
-                                   ? (_GEN_19
-                                        ? _GEN_98 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_174
-                                       ? (_GEN_167
-                                            ? _GEN_98 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_157
-                                           ? (_GEN_150
-                                                ? _GEN_98 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_140
-                                               ? (_GEN_133
-                                                    ? _GEN_98 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_123
-                                                   ? (_GEN_116
-                                                        ? _GEN_98 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_97
-                                                       ? (_GEN_83
-                                                            ? _GEN_98
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'h7].value),
+                           : _GEN_270 ? io_in_robs[2'h0].value : _GEN_151),
           dest:
             (io_clear_valid
                ? robs[4'h7].dest
-               : _GEN_310
+               : _GEN_374
                    ? io_in_robs[2'h3].dest
-                   : _GEN_271
+                   : _GEN_335
                        ? io_in_robs[2'h2].dest
-                       : _GEN_238
+                       : _GEN_302
                            ? io_in_robs[2'h1].dest
-                           : _GEN_206
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_190 | _GEN_19
-                                   ? (~_GEN_174 | _GEN_167
-                                        ? (~_GEN_157 | _GEN_150
-                                             ? (~_GEN_140 | _GEN_133
-                                                  ? (~_GEN_123 | _GEN_116
-                                                       ? (~_GEN_97 | _GEN_83
-                                                            ? robs[4'h7].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_270 ? io_in_robs[2'h0].dest : _GEN_150),
           type_:
             (io_clear_valid
                ? robs[4'h7].type_
-               : _GEN_310
+               : _GEN_374
                    ? io_in_robs[2'h3].type_
-                   : _GEN_271
+                   : _GEN_335
                        ? io_in_robs[2'h2].type_
-                       : _GEN_238
+                       : _GEN_302
                            ? io_in_robs[2'h1].type_
-                           : _GEN_206 ? io_in_robs[2'h0].type_ : robs[4'h7].type_),
+                           : _GEN_270 ? io_in_robs[2'h0].type_ : robs[4'h7].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_400)
+            (~(io_clear_valid | _GEN_246 & _GEN_464)
              & (_GEN
-                  ? ~(index_11 == 4'h7 | _GEN_383) & _GEN_367
-                  : ~_GEN_383 & _GEN_367))};
+                  ? ~(index_11 == 4'h7 | _GEN_447) & _GEN_431
+                  : ~_GEN_447 & _GEN_431))};
       robs[4'h8] <=
         '{id:
             (io_clear_valid
                ? robs[4'h8].id
-               : _GEN_312
+               : _GEN_376
                    ? io_in_robs[2'h3].id
-                   : _GEN_272
+                   : _GEN_336
                        ? io_in_robs[2'h2].id
-                       : _GEN_239
+                       : _GEN_303
                            ? io_in_robs[2'h1].id
-                           : _GEN_207 ? io_in_robs[2'h0].id : robs[4'h8].id),
+                           : _GEN_271 ? io_in_robs[2'h0].id : robs[4'h8].id),
           value:
             (io_clear_valid
                ? robs[4'h8].value
-               : _GEN_312
+               : _GEN_376
                    ? io_in_robs[2'h3].value
-                   : _GEN_272
+                   : _GEN_336
                        ? io_in_robs[2'h2].value
-                       : _GEN_239
+                       : _GEN_303
                            ? io_in_robs[2'h1].value
-                           : _GEN_207
-                               ? io_in_robs[2'h0].value
-                               : _GEN_191
-                                   ? (_GEN_19
-                                        ? _GEN_100 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_175
-                                       ? (_GEN_167
-                                            ? _GEN_100 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_158
-                                           ? (_GEN_150
-                                                ? _GEN_100 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_141
-                                               ? (_GEN_133
-                                                    ? _GEN_100 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_124
-                                                   ? (_GEN_116
-                                                        ? _GEN_100 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_99
-                                                       ? (_GEN_83
-                                                            ? _GEN_100
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'h8].value),
+                           : _GEN_271 ? io_in_robs[2'h0].value : _GEN_155),
           dest:
             (io_clear_valid
                ? robs[4'h8].dest
-               : _GEN_312
+               : _GEN_376
                    ? io_in_robs[2'h3].dest
-                   : _GEN_272
+                   : _GEN_336
                        ? io_in_robs[2'h2].dest
-                       : _GEN_239
+                       : _GEN_303
                            ? io_in_robs[2'h1].dest
-                           : _GEN_207
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_191 | _GEN_19
-                                   ? (~_GEN_175 | _GEN_167
-                                        ? (~_GEN_158 | _GEN_150
-                                             ? (~_GEN_141 | _GEN_133
-                                                  ? (~_GEN_124 | _GEN_116
-                                                       ? (~_GEN_99 | _GEN_83
-                                                            ? robs[4'h8].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_271 ? io_in_robs[2'h0].dest : _GEN_154),
           type_:
             (io_clear_valid
                ? robs[4'h8].type_
-               : _GEN_312
+               : _GEN_376
                    ? io_in_robs[2'h3].type_
-                   : _GEN_272
+                   : _GEN_336
                        ? io_in_robs[2'h2].type_
-                       : _GEN_239
+                       : _GEN_303
                            ? io_in_robs[2'h1].type_
-                           : _GEN_207 ? io_in_robs[2'h0].type_ : robs[4'h8].type_),
+                           : _GEN_271 ? io_in_robs[2'h0].type_ : robs[4'h8].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_401)
+            (~(io_clear_valid | _GEN_246 & _GEN_465)
              & (_GEN
-                  ? ~(index_11 == 4'h8 | _GEN_384) & _GEN_368
-                  : ~_GEN_384 & _GEN_368))};
+                  ? ~(index_11 == 4'h8 | _GEN_448) & _GEN_432
+                  : ~_GEN_448 & _GEN_432))};
       robs[4'h9] <=
         '{id:
             (io_clear_valid
                ? robs[4'h9].id
-               : _GEN_314
+               : _GEN_378
                    ? io_in_robs[2'h3].id
-                   : _GEN_273
+                   : _GEN_337
                        ? io_in_robs[2'h2].id
-                       : _GEN_240
+                       : _GEN_304
                            ? io_in_robs[2'h1].id
-                           : _GEN_208 ? io_in_robs[2'h0].id : robs[4'h9].id),
+                           : _GEN_272 ? io_in_robs[2'h0].id : robs[4'h9].id),
           value:
             (io_clear_valid
                ? robs[4'h9].value
-               : _GEN_314
+               : _GEN_378
                    ? io_in_robs[2'h3].value
-                   : _GEN_273
+                   : _GEN_337
                        ? io_in_robs[2'h2].value
-                       : _GEN_240
+                       : _GEN_304
                            ? io_in_robs[2'h1].value
-                           : _GEN_208
-                               ? io_in_robs[2'h0].value
-                               : _GEN_192
-                                   ? (_GEN_19
-                                        ? _GEN_102 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_176
-                                       ? (_GEN_167
-                                            ? _GEN_102 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_159
-                                           ? (_GEN_150
-                                                ? _GEN_102 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_142
-                                               ? (_GEN_133
-                                                    ? _GEN_102 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_125
-                                                   ? (_GEN_116
-                                                        ? _GEN_102 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_101
-                                                       ? (_GEN_83
-                                                            ? _GEN_102
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'h9].value),
+                           : _GEN_272 ? io_in_robs[2'h0].value : _GEN_159),
           dest:
             (io_clear_valid
                ? robs[4'h9].dest
-               : _GEN_314
+               : _GEN_378
                    ? io_in_robs[2'h3].dest
-                   : _GEN_273
+                   : _GEN_337
                        ? io_in_robs[2'h2].dest
-                       : _GEN_240
+                       : _GEN_304
                            ? io_in_robs[2'h1].dest
-                           : _GEN_208
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_192 | _GEN_19
-                                   ? (~_GEN_176 | _GEN_167
-                                        ? (~_GEN_159 | _GEN_150
-                                             ? (~_GEN_142 | _GEN_133
-                                                  ? (~_GEN_125 | _GEN_116
-                                                       ? (~_GEN_101 | _GEN_83
-                                                            ? robs[4'h9].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_272 ? io_in_robs[2'h0].dest : _GEN_158),
           type_:
             (io_clear_valid
                ? robs[4'h9].type_
-               : _GEN_314
+               : _GEN_378
                    ? io_in_robs[2'h3].type_
-                   : _GEN_273
+                   : _GEN_337
                        ? io_in_robs[2'h2].type_
-                       : _GEN_240
+                       : _GEN_304
                            ? io_in_robs[2'h1].type_
-                           : _GEN_208 ? io_in_robs[2'h0].type_ : robs[4'h9].type_),
+                           : _GEN_272 ? io_in_robs[2'h0].type_ : robs[4'h9].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_402)
+            (~(io_clear_valid | _GEN_246 & _GEN_466)
              & (_GEN
-                  ? ~(index_11 == 4'h9 | _GEN_385) & _GEN_369
-                  : ~_GEN_385 & _GEN_369))};
+                  ? ~(index_11 == 4'h9 | _GEN_449) & _GEN_433
+                  : ~_GEN_449 & _GEN_433))};
       robs[4'hA] <=
         '{id:
             (io_clear_valid
                ? robs[4'hA].id
-               : _GEN_316
+               : _GEN_380
                    ? io_in_robs[2'h3].id
-                   : _GEN_274
+                   : _GEN_338
                        ? io_in_robs[2'h2].id
-                       : _GEN_241
+                       : _GEN_305
                            ? io_in_robs[2'h1].id
-                           : _GEN_209 ? io_in_robs[2'h0].id : robs[4'hA].id),
+                           : _GEN_273 ? io_in_robs[2'h0].id : robs[4'hA].id),
           value:
             (io_clear_valid
                ? robs[4'hA].value
-               : _GEN_316
+               : _GEN_380
                    ? io_in_robs[2'h3].value
-                   : _GEN_274
+                   : _GEN_338
                        ? io_in_robs[2'h2].value
-                       : _GEN_241
+                       : _GEN_305
                            ? io_in_robs[2'h1].value
-                           : _GEN_209
-                               ? io_in_robs[2'h0].value
-                               : _GEN_193
-                                   ? (_GEN_19
-                                        ? _GEN_104 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_177
-                                       ? (_GEN_167
-                                            ? _GEN_104 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_160
-                                           ? (_GEN_150
-                                                ? _GEN_104 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_143
-                                               ? (_GEN_133
-                                                    ? _GEN_104 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_126
-                                                   ? (_GEN_116
-                                                        ? _GEN_104 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_103
-                                                       ? (_GEN_83
-                                                            ? _GEN_104
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'hA].value),
+                           : _GEN_273 ? io_in_robs[2'h0].value : _GEN_163),
           dest:
             (io_clear_valid
                ? robs[4'hA].dest
-               : _GEN_316
+               : _GEN_380
                    ? io_in_robs[2'h3].dest
-                   : _GEN_274
+                   : _GEN_338
                        ? io_in_robs[2'h2].dest
-                       : _GEN_241
+                       : _GEN_305
                            ? io_in_robs[2'h1].dest
-                           : _GEN_209
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_193 | _GEN_19
-                                   ? (~_GEN_177 | _GEN_167
-                                        ? (~_GEN_160 | _GEN_150
-                                             ? (~_GEN_143 | _GEN_133
-                                                  ? (~_GEN_126 | _GEN_116
-                                                       ? (~_GEN_103 | _GEN_83
-                                                            ? robs[4'hA].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_273 ? io_in_robs[2'h0].dest : _GEN_162),
           type_:
             (io_clear_valid
                ? robs[4'hA].type_
-               : _GEN_316
+               : _GEN_380
                    ? io_in_robs[2'h3].type_
-                   : _GEN_274
+                   : _GEN_338
                        ? io_in_robs[2'h2].type_
-                       : _GEN_241
+                       : _GEN_305
                            ? io_in_robs[2'h1].type_
-                           : _GEN_209 ? io_in_robs[2'h0].type_ : robs[4'hA].type_),
+                           : _GEN_273 ? io_in_robs[2'h0].type_ : robs[4'hA].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_403)
+            (~(io_clear_valid | _GEN_246 & _GEN_467)
              & (_GEN
-                  ? ~(index_11 == 4'hA | _GEN_386) & _GEN_370
-                  : ~_GEN_386 & _GEN_370))};
+                  ? ~(index_11 == 4'hA | _GEN_450) & _GEN_434
+                  : ~_GEN_450 & _GEN_434))};
       robs[4'hB] <=
         '{id:
             (io_clear_valid
                ? robs[4'hB].id
-               : _GEN_318
+               : _GEN_382
                    ? io_in_robs[2'h3].id
-                   : _GEN_275
+                   : _GEN_339
                        ? io_in_robs[2'h2].id
-                       : _GEN_242
+                       : _GEN_306
                            ? io_in_robs[2'h1].id
-                           : _GEN_210 ? io_in_robs[2'h0].id : robs[4'hB].id),
+                           : _GEN_274 ? io_in_robs[2'h0].id : robs[4'hB].id),
           value:
             (io_clear_valid
                ? robs[4'hB].value
-               : _GEN_318
+               : _GEN_382
                    ? io_in_robs[2'h3].value
-                   : _GEN_275
+                   : _GEN_339
                        ? io_in_robs[2'h2].value
-                       : _GEN_242
+                       : _GEN_306
                            ? io_in_robs[2'h1].value
-                           : _GEN_210
-                               ? io_in_robs[2'h0].value
-                               : _GEN_194
-                                   ? (_GEN_19
-                                        ? _GEN_106 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_178
-                                       ? (_GEN_167
-                                            ? _GEN_106 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_161
-                                           ? (_GEN_150
-                                                ? _GEN_106 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_144
-                                               ? (_GEN_133
-                                                    ? _GEN_106 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_127
-                                                   ? (_GEN_116
-                                                        ? _GEN_106 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_105
-                                                       ? (_GEN_83
-                                                            ? _GEN_106
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'hB].value),
+                           : _GEN_274 ? io_in_robs[2'h0].value : _GEN_167),
           dest:
             (io_clear_valid
                ? robs[4'hB].dest
-               : _GEN_318
+               : _GEN_382
                    ? io_in_robs[2'h3].dest
-                   : _GEN_275
+                   : _GEN_339
                        ? io_in_robs[2'h2].dest
-                       : _GEN_242
+                       : _GEN_306
                            ? io_in_robs[2'h1].dest
-                           : _GEN_210
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_194 | _GEN_19
-                                   ? (~_GEN_178 | _GEN_167
-                                        ? (~_GEN_161 | _GEN_150
-                                             ? (~_GEN_144 | _GEN_133
-                                                  ? (~_GEN_127 | _GEN_116
-                                                       ? (~_GEN_105 | _GEN_83
-                                                            ? robs[4'hB].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_274 ? io_in_robs[2'h0].dest : _GEN_166),
           type_:
             (io_clear_valid
                ? robs[4'hB].type_
-               : _GEN_318
+               : _GEN_382
                    ? io_in_robs[2'h3].type_
-                   : _GEN_275
+                   : _GEN_339
                        ? io_in_robs[2'h2].type_
-                       : _GEN_242
+                       : _GEN_306
                            ? io_in_robs[2'h1].type_
-                           : _GEN_210 ? io_in_robs[2'h0].type_ : robs[4'hB].type_),
+                           : _GEN_274 ? io_in_robs[2'h0].type_ : robs[4'hB].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_404)
+            (~(io_clear_valid | _GEN_246 & _GEN_468)
              & (_GEN
-                  ? ~(index_11 == 4'hB | _GEN_387) & _GEN_371
-                  : ~_GEN_387 & _GEN_371))};
+                  ? ~(index_11 == 4'hB | _GEN_451) & _GEN_435
+                  : ~_GEN_451 & _GEN_435))};
       robs[4'hC] <=
         '{id:
             (io_clear_valid
                ? robs[4'hC].id
-               : _GEN_320
+               : _GEN_384
                    ? io_in_robs[2'h3].id
-                   : _GEN_276
+                   : _GEN_340
                        ? io_in_robs[2'h2].id
-                       : _GEN_243
+                       : _GEN_307
                            ? io_in_robs[2'h1].id
-                           : _GEN_211 ? io_in_robs[2'h0].id : robs[4'hC].id),
+                           : _GEN_275 ? io_in_robs[2'h0].id : robs[4'hC].id),
           value:
             (io_clear_valid
                ? robs[4'hC].value
-               : _GEN_320
+               : _GEN_384
                    ? io_in_robs[2'h3].value
-                   : _GEN_276
+                   : _GEN_340
                        ? io_in_robs[2'h2].value
-                       : _GEN_243
+                       : _GEN_307
                            ? io_in_robs[2'h1].value
-                           : _GEN_211
-                               ? io_in_robs[2'h0].value
-                               : _GEN_195
-                                   ? (_GEN_19
-                                        ? _GEN_108 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_179
-                                       ? (_GEN_167
-                                            ? _GEN_108 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_162
-                                           ? (_GEN_150
-                                                ? _GEN_108 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_145
-                                               ? (_GEN_133
-                                                    ? _GEN_108 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_128
-                                                   ? (_GEN_116
-                                                        ? _GEN_108 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_107
-                                                       ? (_GEN_83
-                                                            ? _GEN_108
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'hC].value),
+                           : _GEN_275 ? io_in_robs[2'h0].value : _GEN_171),
           dest:
             (io_clear_valid
                ? robs[4'hC].dest
-               : _GEN_320
+               : _GEN_384
                    ? io_in_robs[2'h3].dest
-                   : _GEN_276
+                   : _GEN_340
                        ? io_in_robs[2'h2].dest
-                       : _GEN_243
+                       : _GEN_307
                            ? io_in_robs[2'h1].dest
-                           : _GEN_211
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_195 | _GEN_19
-                                   ? (~_GEN_179 | _GEN_167
-                                        ? (~_GEN_162 | _GEN_150
-                                             ? (~_GEN_145 | _GEN_133
-                                                  ? (~_GEN_128 | _GEN_116
-                                                       ? (~_GEN_107 | _GEN_83
-                                                            ? robs[4'hC].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_275 ? io_in_robs[2'h0].dest : _GEN_170),
           type_:
             (io_clear_valid
                ? robs[4'hC].type_
-               : _GEN_320
+               : _GEN_384
                    ? io_in_robs[2'h3].type_
-                   : _GEN_276
+                   : _GEN_340
                        ? io_in_robs[2'h2].type_
-                       : _GEN_243
+                       : _GEN_307
                            ? io_in_robs[2'h1].type_
-                           : _GEN_211 ? io_in_robs[2'h0].type_ : robs[4'hC].type_),
+                           : _GEN_275 ? io_in_robs[2'h0].type_ : robs[4'hC].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_405)
+            (~(io_clear_valid | _GEN_246 & _GEN_469)
              & (_GEN
-                  ? ~(index_11 == 4'hC | _GEN_388) & _GEN_372
-                  : ~_GEN_388 & _GEN_372))};
+                  ? ~(index_11 == 4'hC | _GEN_452) & _GEN_436
+                  : ~_GEN_452 & _GEN_436))};
       robs[4'hD] <=
         '{id:
             (io_clear_valid
                ? robs[4'hD].id
-               : _GEN_322
+               : _GEN_386
                    ? io_in_robs[2'h3].id
-                   : _GEN_277
+                   : _GEN_341
                        ? io_in_robs[2'h2].id
-                       : _GEN_244
+                       : _GEN_308
                            ? io_in_robs[2'h1].id
-                           : _GEN_212 ? io_in_robs[2'h0].id : robs[4'hD].id),
+                           : _GEN_276 ? io_in_robs[2'h0].id : robs[4'hD].id),
           value:
             (io_clear_valid
                ? robs[4'hD].value
-               : _GEN_322
+               : _GEN_386
                    ? io_in_robs[2'h3].value
-                   : _GEN_277
+                   : _GEN_341
                        ? io_in_robs[2'h2].value
-                       : _GEN_244
+                       : _GEN_308
                            ? io_in_robs[2'h1].value
-                           : _GEN_212
-                               ? io_in_robs[2'h0].value
-                               : _GEN_196
-                                   ? (_GEN_19
-                                        ? _GEN_110 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_180
-                                       ? (_GEN_167
-                                            ? _GEN_110 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_163
-                                           ? (_GEN_150
-                                                ? _GEN_110 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_146
-                                               ? (_GEN_133
-                                                    ? _GEN_110 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_129
-                                                   ? (_GEN_116
-                                                        ? _GEN_110 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_109
-                                                       ? (_GEN_83
-                                                            ? _GEN_110
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'hD].value),
+                           : _GEN_276 ? io_in_robs[2'h0].value : _GEN_175),
           dest:
             (io_clear_valid
                ? robs[4'hD].dest
-               : _GEN_322
+               : _GEN_386
                    ? io_in_robs[2'h3].dest
-                   : _GEN_277
+                   : _GEN_341
                        ? io_in_robs[2'h2].dest
-                       : _GEN_244
+                       : _GEN_308
                            ? io_in_robs[2'h1].dest
-                           : _GEN_212
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_196 | _GEN_19
-                                   ? (~_GEN_180 | _GEN_167
-                                        ? (~_GEN_163 | _GEN_150
-                                             ? (~_GEN_146 | _GEN_133
-                                                  ? (~_GEN_129 | _GEN_116
-                                                       ? (~_GEN_109 | _GEN_83
-                                                            ? robs[4'hD].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_276 ? io_in_robs[2'h0].dest : _GEN_174),
           type_:
             (io_clear_valid
                ? robs[4'hD].type_
-               : _GEN_322
+               : _GEN_386
                    ? io_in_robs[2'h3].type_
-                   : _GEN_277
+                   : _GEN_341
                        ? io_in_robs[2'h2].type_
-                       : _GEN_244
+                       : _GEN_308
                            ? io_in_robs[2'h1].type_
-                           : _GEN_212 ? io_in_robs[2'h0].type_ : robs[4'hD].type_),
+                           : _GEN_276 ? io_in_robs[2'h0].type_ : robs[4'hD].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_406)
+            (~(io_clear_valid | _GEN_246 & _GEN_470)
              & (_GEN
-                  ? ~(index_11 == 4'hD | _GEN_389) & _GEN_373
-                  : ~_GEN_389 & _GEN_373))};
+                  ? ~(index_11 == 4'hD | _GEN_453) & _GEN_437
+                  : ~_GEN_453 & _GEN_437))};
       robs[4'hE] <=
         '{id:
             (io_clear_valid
                ? robs[4'hE].id
-               : _GEN_324
+               : _GEN_388
                    ? io_in_robs[2'h3].id
-                   : _GEN_278
+                   : _GEN_342
                        ? io_in_robs[2'h2].id
-                       : _GEN_245
+                       : _GEN_309
                            ? io_in_robs[2'h1].id
-                           : _GEN_213 ? io_in_robs[2'h0].id : robs[4'hE].id),
+                           : _GEN_277 ? io_in_robs[2'h0].id : robs[4'hE].id),
           value:
             (io_clear_valid
                ? robs[4'hE].value
-               : _GEN_324
+               : _GEN_388
                    ? io_in_robs[2'h3].value
-                   : _GEN_278
+                   : _GEN_342
                        ? io_in_robs[2'h2].value
-                       : _GEN_245
+                       : _GEN_309
                            ? io_in_robs[2'h1].value
-                           : _GEN_213
-                               ? io_in_robs[2'h0].value
-                               : _GEN_197
-                                   ? (_GEN_19
-                                        ? _GEN_112 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_181
-                                       ? (_GEN_167
-                                            ? _GEN_112 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_164
-                                           ? (_GEN_150
-                                                ? _GEN_112 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_147
-                                               ? (_GEN_133
-                                                    ? _GEN_112 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_130
-                                                   ? (_GEN_116
-                                                        ? _GEN_112 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_111
-                                                       ? (_GEN_83
-                                                            ? _GEN_112
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'hE].value),
+                           : _GEN_277 ? io_in_robs[2'h0].value : _GEN_179),
           dest:
             (io_clear_valid
                ? robs[4'hE].dest
-               : _GEN_324
+               : _GEN_388
                    ? io_in_robs[2'h3].dest
-                   : _GEN_278
+                   : _GEN_342
                        ? io_in_robs[2'h2].dest
-                       : _GEN_245
+                       : _GEN_309
                            ? io_in_robs[2'h1].dest
-                           : _GEN_213
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_197 | _GEN_19
-                                   ? (~_GEN_181 | _GEN_167
-                                        ? (~_GEN_164 | _GEN_150
-                                             ? (~_GEN_147 | _GEN_133
-                                                  ? (~_GEN_130 | _GEN_116
-                                                       ? (~_GEN_111 | _GEN_83
-                                                            ? robs[4'hE].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_277 ? io_in_robs[2'h0].dest : _GEN_178),
           type_:
             (io_clear_valid
                ? robs[4'hE].type_
-               : _GEN_324
+               : _GEN_388
                    ? io_in_robs[2'h3].type_
-                   : _GEN_278
+                   : _GEN_342
                        ? io_in_robs[2'h2].type_
-                       : _GEN_245
+                       : _GEN_309
                            ? io_in_robs[2'h1].type_
-                           : _GEN_213 ? io_in_robs[2'h0].type_ : robs[4'hE].type_),
+                           : _GEN_277 ? io_in_robs[2'h0].type_ : robs[4'hE].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_407)
+            (~(io_clear_valid | _GEN_246 & _GEN_471)
              & (_GEN
-                  ? ~(index_11 == 4'hE | _GEN_390) & _GEN_374
-                  : ~_GEN_390 & _GEN_374))};
+                  ? ~(index_11 == 4'hE | _GEN_454) & _GEN_438
+                  : ~_GEN_454 & _GEN_438))};
       robs[4'hF] <=
         '{id:
             (io_clear_valid
                ? robs[4'hF].id
-               : _GEN_326
+               : _GEN_390
                    ? io_in_robs[2'h3].id
-                   : _GEN_279
+                   : _GEN_343
                        ? io_in_robs[2'h2].id
-                       : _GEN_246
+                       : _GEN_310
                            ? io_in_robs[2'h1].id
-                           : _GEN_214 ? io_in_robs[2'h0].id : robs[4'hF].id),
+                           : _GEN_278 ? io_in_robs[2'h0].id : robs[4'hF].id),
           value:
             (io_clear_valid
                ? robs[4'hF].value
-               : _GEN_326
+               : _GEN_390
                    ? io_in_robs[2'h3].value
-                   : _GEN_279
+                   : _GEN_343
                        ? io_in_robs[2'h2].value
-                       : _GEN_246
+                       : _GEN_310
                            ? io_in_robs[2'h1].value
-                           : _GEN_214
-                               ? io_in_robs[2'h0].value
-                               : _GEN_198
-                                   ? (_GEN_19
-                                        ? _GEN_114 + io_cdbs[3'h5].value
-                                        : io_cdbs[3'h5].value)
-                                   : _GEN_182
-                                       ? (_GEN_167
-                                            ? _GEN_114 + io_cdbs[3'h4].value
-                                            : io_cdbs[3'h4].value)
-                                       : _GEN_165
-                                           ? (_GEN_150
-                                                ? _GEN_114 + io_cdbs[3'h3].value
-                                                : io_cdbs[3'h3].value)
-                                           : _GEN_148
-                                               ? (_GEN_133
-                                                    ? _GEN_114 + io_cdbs[3'h2].value
-                                                    : io_cdbs[3'h2].value)
-                                               : _GEN_131
-                                                   ? (_GEN_116
-                                                        ? _GEN_114 + io_cdbs[3'h1].value
-                                                        : io_cdbs[3'h1].value)
-                                                   : _GEN_113
-                                                       ? (_GEN_83
-                                                            ? _GEN_114
-                                                              + io_cdbs[3'h0].value
-                                                            : io_cdbs[3'h0].value)
-                                                       : robs[4'hF].value),
+                           : _GEN_278 ? io_in_robs[2'h0].value : _GEN_183),
           dest:
             (io_clear_valid
                ? robs[4'hF].dest
-               : _GEN_326
+               : _GEN_390
                    ? io_in_robs[2'h3].dest
-                   : _GEN_279
+                   : _GEN_343
                        ? io_in_robs[2'h2].dest
-                       : _GEN_246
+                       : _GEN_310
                            ? io_in_robs[2'h1].dest
-                           : _GEN_214
-                               ? io_in_robs[2'h0].dest
-                               : ~_GEN_198 | _GEN_19
-                                   ? (~_GEN_182 | _GEN_167
-                                        ? (~_GEN_165 | _GEN_150
-                                             ? (~_GEN_148 | _GEN_133
-                                                  ? (~_GEN_131 | _GEN_116
-                                                       ? (~_GEN_113 | _GEN_83
-                                                            ? robs[4'hF].dest
-                                                            : io_cdbs[3'h0].dest)
-                                                       : io_cdbs[3'h1].dest)
-                                                  : io_cdbs[3'h2].dest)
-                                             : io_cdbs[3'h3].dest)
-                                        : io_cdbs[3'h4].dest)
-                                   : io_cdbs[3'h5].dest),
+                           : _GEN_278 ? io_in_robs[2'h0].dest : _GEN_182),
           type_:
             (io_clear_valid
                ? robs[4'hF].type_
-               : _GEN_326
+               : _GEN_390
                    ? io_in_robs[2'h3].type_
-                   : _GEN_279
+                   : _GEN_343
                        ? io_in_robs[2'h2].type_
-                       : _GEN_246
+                       : _GEN_310
                            ? io_in_robs[2'h1].type_
-                           : _GEN_214 ? io_in_robs[2'h0].type_ : robs[4'hF].type_),
+                           : _GEN_278 ? io_in_robs[2'h0].type_ : robs[4'hF].type_),
           ready:
-            (~(io_clear_valid | _GEN_81 & _GEN_408)
-             & (_GEN ? ~((&index_11) | _GEN_391) & _GEN_375 : ~_GEN_391 & _GEN_375))};
+            (~(io_clear_valid | _GEN_246 & _GEN_472)
+             & (_GEN ? ~((&index_11) | _GEN_455) & _GEN_439 : ~_GEN_455 & _GEN_439))};
       recovered[4'h0] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_393 & (recovery_index == 4'h0 | _GEN_328) : _GEN_328);
+        & (_GEN_246 ? ~_GEN_457 & (recovery_index == 4'h0 | _GEN_392) : _GEN_392);
       recovered[4'h1] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_394 & (recovery_index == 4'h1 | _GEN_329) : _GEN_329);
+        & (_GEN_246 ? ~_GEN_458 & (recovery_index == 4'h1 | _GEN_393) : _GEN_393);
       recovered[4'h2] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_395 & (recovery_index == 4'h2 | _GEN_330) : _GEN_330);
+        & (_GEN_246 ? ~_GEN_459 & (recovery_index == 4'h2 | _GEN_394) : _GEN_394);
       recovered[4'h3] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_396 & (recovery_index == 4'h3 | _GEN_331) : _GEN_331);
+        & (_GEN_246 ? ~_GEN_460 & (recovery_index == 4'h3 | _GEN_395) : _GEN_395);
       recovered[4'h4] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_397 & (recovery_index == 4'h4 | _GEN_332) : _GEN_332);
+        & (_GEN_246 ? ~_GEN_461 & (recovery_index == 4'h4 | _GEN_396) : _GEN_396);
       recovered[4'h5] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_398 & (recovery_index == 4'h5 | _GEN_333) : _GEN_333);
+        & (_GEN_246 ? ~_GEN_462 & (recovery_index == 4'h5 | _GEN_397) : _GEN_397);
       recovered[4'h6] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_399 & (recovery_index == 4'h6 | _GEN_334) : _GEN_334);
+        & (_GEN_246 ? ~_GEN_463 & (recovery_index == 4'h6 | _GEN_398) : _GEN_398);
       recovered[4'h7] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_400 & (recovery_index == 4'h7 | _GEN_335) : _GEN_335);
+        & (_GEN_246 ? ~_GEN_464 & (recovery_index == 4'h7 | _GEN_399) : _GEN_399);
       recovered[4'h8] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_401 & (recovery_index == 4'h8 | _GEN_336) : _GEN_336);
+        & (_GEN_246 ? ~_GEN_465 & (recovery_index == 4'h8 | _GEN_400) : _GEN_400);
       recovered[4'h9] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_402 & (recovery_index == 4'h9 | _GEN_337) : _GEN_337);
+        & (_GEN_246 ? ~_GEN_466 & (recovery_index == 4'h9 | _GEN_401) : _GEN_401);
       recovered[4'hA] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_403 & (recovery_index == 4'hA | _GEN_338) : _GEN_338);
+        & (_GEN_246 ? ~_GEN_467 & (recovery_index == 4'hA | _GEN_402) : _GEN_402);
       recovered[4'hB] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_404 & (recovery_index == 4'hB | _GEN_339) : _GEN_339);
+        & (_GEN_246 ? ~_GEN_468 & (recovery_index == 4'hB | _GEN_403) : _GEN_403);
       recovered[4'hC] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_405 & (recovery_index == 4'hC | _GEN_340) : _GEN_340);
+        & (_GEN_246 ? ~_GEN_469 & (recovery_index == 4'hC | _GEN_404) : _GEN_404);
       recovered[4'hD] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_406 & (recovery_index == 4'hD | _GEN_341) : _GEN_341);
+        & (_GEN_246 ? ~_GEN_470 & (recovery_index == 4'hD | _GEN_405) : _GEN_405);
       recovered[4'hE] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_407 & (recovery_index == 4'hE | _GEN_342) : _GEN_342);
+        & (_GEN_246 ? ~_GEN_471 & (recovery_index == 4'hE | _GEN_406) : _GEN_406);
       recovered[4'hF] <=
         ~io_clear_valid
-        & (_GEN_81 ? ~_GEN_408 & ((&recovery_index) | _GEN_343) : _GEN_343);
+        & (_GEN_246 ? ~_GEN_472 & ((&recovery_index) | _GEN_407) : _GEN_407);
       waiting <=
         ~io_clear_valid
-        & (_GEN_58 | _GEN_48 | _GEN_38 | _GEN_27 ? ~io_store_received : waiting);
+        & (_GEN_223 | _GEN_213 | _GEN_203 | _GEN_192 ? ~io_store_received : waiting);
     end
     cur_rb <=
       '{id:
           (io_clear_valid
              ? cur_rb.id
-             : _GEN_58
-                 ? robs[index_11].id
-                 : _GEN_48
-                     ? robs[index_10].id
-                     : _GEN_38
-                         ? robs[index_9].id
-                         : _GEN_409 ? cur_rb.id : robs[index_8].id),
+             : _GEN_223
+                 ? completed[index_11].id
+                 : _GEN_213
+                     ? completed[index_10].id
+                     : _GEN_203
+                         ? completed[index_9].id
+                         : _GEN_473 ? cur_rb.id : completed[index_8].id),
         value:
           (io_clear_valid
              ? cur_rb.value
-             : _GEN_58
-                 ? robs[index_11].value
-                 : _GEN_48
-                     ? robs[index_10].value
-                     : _GEN_38
-                         ? robs[index_9].value
-                         : _GEN_409 ? cur_rb.value : robs[index_8].value),
+             : _GEN_223
+                 ? completed[index_11].value
+                 : _GEN_213
+                     ? completed[index_10].value
+                     : _GEN_203
+                         ? completed[index_9].value
+                         : _GEN_473 ? cur_rb.value : completed[index_8].value),
         dest:
           (io_clear_valid
              ? cur_rb.dest
-             : _GEN_58
-                 ? robs[index_11].dest
-                 : _GEN_48
-                     ? robs[index_10].dest
-                     : _GEN_38
-                         ? robs[index_9].dest
-                         : _GEN_409 ? cur_rb.dest : robs[index_8].dest),
+             : _GEN_223
+                 ? completed[index_11].dest
+                 : _GEN_213
+                     ? completed[index_10].dest
+                     : _GEN_203
+                         ? completed[index_9].dest
+                         : _GEN_473 ? cur_rb.dest : completed[index_8].dest),
         type_:
           (io_clear_valid
              ? cur_rb.type_
-             : _GEN_58
-                 ? robs[index_11].type_
-                 : _GEN_48
-                     ? robs[index_10].type_
-                     : _GEN_38
-                         ? robs[index_9].type_
-                         : _GEN_409 ? cur_rb.type_ : robs[index_8].type_),
+             : _GEN_223
+                 ? completed[index_11].type_
+                 : _GEN_213
+                     ? completed[index_10].type_
+                     : _GEN_203
+                         ? completed[index_9].type_
+                         : _GEN_473 ? cur_rb.type_ : completed[index_8].type_),
         ready:
           (io_clear_valid
              ? cur_rb.ready
-             : _GEN_58
-                 ? robs[index_11].ready
-                 : _GEN_48
-                     ? robs[index_10].ready
-                     : _GEN_38
-                         ? robs[index_9].ready
-                         : _GEN_409 ? cur_rb.ready : robs[index_8].ready)};
+             : _GEN_223
+                 ? completed[index_11].ready
+                 : _GEN_213
+                     ? completed[index_10].ready
+                     : _GEN_203
+                         ? completed[index_9].ready
+                         : _GEN_473 ? cur_rb.ready : completed[index_8].ready)};
   end // always @(posedge)
   assign io_out_store_valid =
     ~io_clear_valid
-    & (_GEN_58 | (_GEN_46 ? _GEN_47 | _GEN_38 | _GEN_26 : _GEN_38 | _GEN_26));
+    & (_GEN_223 | (_GEN_211 ? _GEN_212 | _GEN_203 | _GEN_191 : _GEN_203 | _GEN_191));
   assign io_out_store_addr =
     io_clear_valid
       ? 32'h0
-      : _GEN_58
-          ? robs[index_11].dest
-          : _GEN_48
-              ? robs[index_10].dest
-              : _GEN_38 ? robs[index_9].dest : _GEN_27 ? _GEN_23 : 32'h0;
+      : _GEN_223
+          ? completed[index_11].dest
+          : _GEN_213
+              ? completed[index_10].dest
+              : _GEN_203 ? completed[index_9].dest : _GEN_192 ? _GEN_188 : 32'h0;
   assign io_out_store_value =
     io_clear_valid
       ? 32'h0
-      : _GEN_58
-          ? robs[index_11].value
-          : _GEN_48
-              ? robs[index_10].value
-              : _GEN_38 ? robs[index_9].value : _GEN_27 ? _GEN_22 : 32'h0;
+      : _GEN_223
+          ? completed[index_11].value
+          : _GEN_213
+              ? completed[index_10].value
+              : _GEN_203 ? completed[index_9].value : _GEN_192 ? _GEN_187 : 32'h0;
   assign io_out_store_mask =
     io_clear_valid
       ? 4'h0
-      : _GEN_58
-          ? (robs[index_11].type_ == 32'h1
+      : _GEN_223
+          ? (completed[index_11].type_ == 32'h1
                ? 4'h1
-               : robs[index_11].type_ == 32'h2 ? 4'h3 : 4'hF)
-          : _GEN_48
-              ? (robs[index_10].type_ == 32'h1
+               : completed[index_11].type_ == 32'h2 ? 4'h3 : 4'hF)
+          : _GEN_213
+              ? (completed[index_10].type_ == 32'h1
                    ? 4'h1
-                   : robs[index_10].type_ == 32'h2 ? 4'h3 : 4'hF)
-              : _GEN_38
-                  ? (robs[index_9].type_ == 32'h1
+                   : completed[index_10].type_ == 32'h2 ? 4'h3 : 4'hF)
+              : _GEN_203
+                  ? (completed[index_9].type_ == 32'h1
                        ? 4'h1
-                       : robs[index_9].type_ == 32'h2 ? 4'h3 : 4'hF)
-                  : _GEN_27
-                      ? (_GEN_24 == 32'h1 ? 4'h1 : _GEN_24 == 32'h2 ? 4'h3 : 4'hF)
+                       : completed[index_9].type_ == 32'h2 ? 4'h3 : 4'hF)
+                  : _GEN_192
+                      ? (_GEN_189 == 32'h1 ? 4'h1 : _GEN_189 == 32'h2 ? 4'h3 : 4'hF)
                       : 4'h0;
   assign io_out_reg_valid =
-    {{~io_clear_valid & _GEN_56 & ~_GEN_57 & _GEN_59 & ~(&robs[index_11].dest)
-        & (|robs[index_11].dest)},
-     {~io_clear_valid & _GEN_46 & ~_GEN_47 & _GEN_49 & ~(&robs[index_10].dest)
-        & (|robs[index_10].dest)},
-     {~io_clear_valid & _GEN_36 & ~_GEN_37 & _GEN_39 & ~(&robs[index_9].dest)
-        & (|robs[index_9].dest)},
-     {~io_clear_valid & _GEN_20 & ~_GEN_25 & _GEN_28 & ~(&_GEN_23) & (|_GEN_23)}};
+    {{~io_clear_valid & _GEN_221 & ~_GEN_222 & _GEN_224 & ~(&completed[index_11].dest)
+        & (|completed[index_11].dest)},
+     {~io_clear_valid & _GEN_211 & ~_GEN_212 & _GEN_214 & ~(&completed[index_10].dest)
+        & (|completed[index_10].dest)},
+     {~io_clear_valid & _GEN_201 & ~_GEN_202 & _GEN_204 & ~(&completed[index_9].dest)
+        & (|completed[index_9].dest)},
+     {~io_clear_valid & _GEN_185 & ~_GEN_190 & _GEN_193 & ~(&_GEN_188) & (|_GEN_188)}};
   assign io_out_reg_id =
-    {{_GEN_60 ? 5'h0 : robs[index_11].dest[4:0]},
-     {_GEN_50 ? 5'h0 : robs[index_10].dest[4:0]},
-     {_GEN_40 ? 5'h0 : robs[index_9].dest[4:0]},
-     {_GEN_29 ? 5'h0 : _GEN_23[4:0]}};
+    {{_GEN_225 ? 5'h0 : completed[index_11].dest[4:0]},
+     {_GEN_215 ? 5'h0 : completed[index_10].dest[4:0]},
+     {_GEN_205 ? 5'h0 : completed[index_9].dest[4:0]},
+     {_GEN_194 ? 5'h0 : _GEN_188[4:0]}};
   assign io_out_reg_val =
-    {{_GEN_60 ? 32'h0 : robs[index_11].value},
-     {_GEN_50 ? 32'h0 : robs[index_10].value},
-     {_GEN_40 ? 32'h0 : robs[index_9].value},
-     {_GEN_29 ? 32'h0 : _GEN_22}};
+    {{_GEN_225 ? 32'h0 : completed[index_11].value},
+     {_GEN_215 ? 32'h0 : completed[index_10].value},
+     {_GEN_205 ? 32'h0 : completed[index_9].value},
+     {_GEN_194 ? 32'h0 : _GEN_187}};
   assign io_out_reg_prod =
-    {{_GEN_60 ? 32'h0 : robs[index_11].id},
-     {_GEN_50 ? 32'h0 : robs[index_10].id},
-     {_GEN_40 ? 32'h0 : robs[index_9].id},
-     {_GEN_29 ? 32'h0 : _GEN_21}};
+    {{_GEN_225 ? 32'h0 : completed[index_11].id},
+     {_GEN_215 ? 32'h0 : completed[index_10].id},
+     {_GEN_205 ? 32'h0 : completed[index_9].id},
+     {_GEN_194 ? 32'h0 : _GEN_186}};
   assign io_out_commit_num = _io_out_commit_num_T_5;
-  assign io_out_flush = _GEN_81;
+  assign io_out_flush = _GEN_246;
   assign io_out_flushval =
     io_clear_valid
       ? 32'h0
-      : _GEN_80
+      : _GEN_245
           ? robs[4'hF].id
-          : _GEN_79
+          : _GEN_244
               ? robs[4'hE].id
-              : _GEN_78
+              : _GEN_243
                   ? robs[4'hD].id
-                  : _GEN_77
+                  : _GEN_242
                       ? robs[4'hC].id
-                      : _GEN_76
+                      : _GEN_241
                           ? robs[4'hB].id
-                          : _GEN_75
+                          : _GEN_240
                               ? robs[4'hA].id
-                              : _GEN_74
+                              : _GEN_239
                                   ? robs[4'h9].id
-                                  : _GEN_73
+                                  : _GEN_238
                                       ? robs[4'h8].id
-                                      : _GEN_72
+                                      : _GEN_237
                                           ? robs[4'h7].id
-                                          : _GEN_71
+                                          : _GEN_236
                                               ? robs[4'h6].id
-                                              : _GEN_70
+                                              : _GEN_235
                                                   ? robs[4'h5].id
-                                                  : _GEN_69
+                                                  : _GEN_234
                                                       ? robs[4'h4].id
-                                                      : _GEN_68
+                                                      : _GEN_233
                                                           ? robs[4'h3].id
-                                                          : _GEN_67
+                                                          : _GEN_232
                                                               ? robs[4'h2].id
-                                                              : _GEN_66
+                                                              : _GEN_231
                                                                   ? robs[4'h1].id
-                                                                  : _GEN_65
+                                                                  : _GEN_230
                                                                       ? robs[4'h0].id
-                                                                      : _GEN_63
-                                                                          ? (_GEN_54
-                                                                               ? (_GEN_44
-                                                                                    ? (_GEN_34
+                                                                      : _GEN_228
+                                                                          ? (_GEN_219
+                                                                               ? (_GEN_209
+                                                                                    ? (_GEN_199
                                                                                          ? 32'h0
-                                                                                         : _GEN_21)
-                                                                                    : robs[index_9].id)
-                                                                               : robs[index_10].id)
-                                                                          : robs[index_11].id;
+                                                                                         : _GEN_186)
+                                                                                    : completed[index_9].id)
+                                                                               : completed[index_10].id)
+                                                                          : completed[index_11].id;
   assign io_out_newaddr =
     io_clear_valid
       ? 32'h0
-      : _GEN_80
+      : _GEN_245
           ? robs[4'hF].dest
-          : _GEN_79
+          : _GEN_244
               ? robs[4'hE].dest
-              : _GEN_78
+              : _GEN_243
                   ? robs[4'hD].dest
-                  : _GEN_77
+                  : _GEN_242
                       ? robs[4'hC].dest
-                      : _GEN_76
+                      : _GEN_241
                           ? robs[4'hB].dest
-                          : _GEN_75
+                          : _GEN_240
                               ? robs[4'hA].dest
-                              : _GEN_74
+                              : _GEN_239
                                   ? robs[4'h9].dest
-                                  : _GEN_73
+                                  : _GEN_238
                                       ? robs[4'h8].dest
-                                      : _GEN_72
+                                      : _GEN_237
                                           ? robs[4'h7].dest
-                                          : _GEN_71
+                                          : _GEN_236
                                               ? robs[4'h6].dest
-                                              : _GEN_70
+                                              : _GEN_235
                                                   ? robs[4'h5].dest
-                                                  : _GEN_69
+                                                  : _GEN_234
                                                       ? robs[4'h4].dest
-                                                      : _GEN_68
+                                                      : _GEN_233
                                                           ? robs[4'h3].dest
-                                                          : _GEN_67
+                                                          : _GEN_232
                                                               ? robs[4'h2].dest
-                                                              : _GEN_66
+                                                              : _GEN_231
                                                                   ? robs[4'h1].dest
-                                                                  : _GEN_65
+                                                                  : _GEN_230
                                                                       ? robs[4'h0].dest
-                                                                      : _GEN_63
-                                                                          ? (_GEN_54
-                                                                               ? (_GEN_44
-                                                                                    ? (_GEN_34
+                                                                      : _GEN_228
+                                                                          ? (_GEN_219
+                                                                               ? (_GEN_209
+                                                                                    ? (_GEN_199
                                                                                          ? 32'h0
-                                                                                         : _GEN_23)
-                                                                                    : robs[index_9].dest)
-                                                                               : robs[index_10].dest)
-                                                                          : robs[index_11].dest;
+                                                                                         : _GEN_188)
+                                                                                    : completed[index_9].dest)
+                                                                               : completed[index_10].dest)
+                                                                          : completed[index_11].dest;
   assign io_out_l = l;
   assign io_out_r = r;
   assign io_out_space = {28'h0, 4'hF - _io_out_space_T};
   assign io_out_robs = robs;
   assign io_out_halt =
     ~io_clear_valid
-    & (_GEN_56 & ~_GEN_57 & _GEN_59 & (&robs[index_11].dest) | _GEN_46 & ~_GEN_47
-       & _GEN_49 & (&robs[index_10].dest) | _GEN_36 & ~_GEN_37 & _GEN_39
-       & (&robs[index_9].dest) | _GEN_20 & ~_GEN_25 & _GEN_28 & (&_GEN_23));
+    & (_GEN_221 & ~_GEN_222 & _GEN_224 & (&completed[index_11].dest) | _GEN_211
+       & ~_GEN_212 & _GEN_214 & (&completed[index_10].dest) | _GEN_201 & ~_GEN_202
+       & _GEN_204 & (&completed[index_9].dest) | _GEN_185 & ~_GEN_190 & _GEN_193
+       & (&_GEN_188));
   assign io_out_predictor_valid =
     ~io_clear_valid
-    & (_GEN_56 & ~_GEN_61 & ~_GEN_52 | _GEN_46 & ~_GEN_51 & ~_GEN_42 | _GEN_36 & ~_GEN_41
-       & ~_GEN_32 | _GEN_31);
+    & (_GEN_221 & ~_GEN_226 & ~_GEN_217 | _GEN_211 & ~_GEN_216 & ~_GEN_207 | _GEN_201
+       & ~_GEN_206 & ~_GEN_197 | _GEN_196);
   assign io_out_predictor_addr =
     io_clear_valid
       ? 32'h0
-      : _GEN_64
-          ? (_GEN_55
-               ? (_GEN_45 ? (_GEN_35 ? 32'h0 : ~_GEN_24) : ~robs[index_9].type_)
-               : ~robs[index_10].type_)
-          : ~robs[index_11].type_;
+      : _GEN_229
+          ? (_GEN_220
+               ? (_GEN_210 ? (_GEN_200 ? 32'h0 : ~_GEN_189) : ~completed[index_9].type_)
+               : ~completed[index_10].type_)
+          : ~completed[index_11].type_;
   assign io_out_predictor_res =
     io_clear_valid
       ? 32'h0
-      : _GEN_64
-          ? (_GEN_55
-               ? (_GEN_45 ? (_GEN_35 ? 32'h0 : _GEN_22) : robs[index_9].value)
-               : robs[index_10].value)
-          : robs[index_11].value;
+      : _GEN_229
+          ? (_GEN_220
+               ? (_GEN_210 ? (_GEN_200 ? 32'h0 : _GEN_187) : completed[index_9].value)
+               : completed[index_10].value)
+          : completed[index_11].value;
 endmodule
 
 module ALU(
@@ -51071,11 +51104,16 @@ module CPU(
   reg  [2:0]        read_head;
   reg  [2:0]        read_tail;
   reg  [3:0]        read_count;
-  reg  [1:0]        Dcache_waiting;
-  reg  [31:0]       write_addr;
-  reg  [31:0]       write_data;
-  reg  [3:0]        write_mask;
-  reg               write_mmio;
+  reg  [3:0][31:0]  write_addrs;
+  reg  [3:0][31:0]  write_datas;
+  reg  [3:0][3:0]   write_masks;
+  reg  [3:0]        write_mmios;
+  reg  [1:0]        write_head;
+  reg  [1:0]        write_tail;
+  reg  [1:0]        write_send;
+  reg  [2:0]        write_count;
+  reg  [2:0]        write_pending_count;
+  reg               write_exit_queued;
   reg               aw_sent;
   reg               w_sent;
   reg  [3:0]        load_valid;
@@ -51105,9 +51143,10 @@ module CPU(
     _committer_io_out_flush | _issuer_io_out_pc_val_changed | io_flush_valid;
   wire              _issuer_io_clear_valid_T = _committer_io_out_flush | io_flush_valid;
   wire              read_r_fire = io_rvalid & (|read_count);
-  wire              _io_wvalid_T = Dcache_waiting == 2'h1;
-  wire              _io_awvalid_T_2 = _io_wvalid_T & ~aw_sent;
-  wire              _io_wvalid_T_2 = _io_wvalid_T & ~w_sent;
+  wire              _io_awvalid_T_1 = (|write_pending_count) & ~aw_sent;
+  wire              _io_wvalid_T_1 = (|write_pending_count) & ~w_sent;
+  wire              _io_bready_T = write_count > write_pending_count;
+  wire              write_b_fire = io_bvalid & _io_bready_T;
   struct packed {logic valid; logic [31:0] id; logic [31:0] dest; logic [31:0] value; }[5:0]
     cdbs;
   wire              _GEN_1 =
@@ -53094,9 +53133,8 @@ module CPU(
   wire              _GEN_563 = read_r_fire & _GEN_548 == 4'h7;
   wire              _GEN_564 = _GEN_563 & load_valid[2'h3] & load_stage[2'h3] == 2'h1;
   wire              _GEN_565 = _GEN_564 & _GEN_552 & ~load_returned[2'h3];
-  wire              _readBlockedByWrite_T_5 = Dcache_waiting == 2'h0;
-  wire              _GEN_566 =
-    ~(_readBlockedByWrite_T_5 | _io_wvalid_T) & io_bvalid & write_mmio;
+  wire              _GEN_566 = ~(write_count[2]) | write_b_fire;
+  wire              _GEN_567 = write_b_fire & write_mmios[write_head];
   wire [3:0]        rb_index_1 = _committer_io_out_l + 4'h1;
   wire [3:0]        rb_index_2 = _committer_io_out_l + 4'h2;
   wire [3:0]        rb_index_3 = _committer_io_out_l + 4'h3;
@@ -53120,7 +53158,7 @@ module CPU(
        {load_stage[2'h0] == 2'h2}};
   wire
     struct packed {logic [5:0] type_; logic [31:0] v1; logic [31:0] v2; logic [31:0] q1; logic [31:0] q2; logic [31:0] dest; logic [31:0] id; logic is_halt; }
-    _GEN_567 =
+    _GEN_568 =
     '{type_:
         (_GEN_482
            ? (_GEN_428 ? 6'h0 : _issuer_io_out_executer_RS[2'h2].type_)
@@ -53155,7 +53193,7 @@ module CPU(
            : _issuer_io_out_executer_RS[2'h3].is_halt)};
   wire
     struct packed {logic [5:0] type_; logic [31:0] v1; logic [31:0] v2; logic [31:0] q1; logic [31:0] q2; logic [31:0] dest; logic [31:0] id; logic is_halt; }
-    _GEN_568 =
+    _GEN_569 =
     '{type_:
         (_GEN_481
            ? (_GEN_427 ? 6'h0 : _issuer_io_out_executer_RS[2'h2].type_)
@@ -53190,7 +53228,7 @@ module CPU(
            : _issuer_io_out_executer_RS[2'h3].is_halt)};
   wire
     struct packed {logic [5:0] type_; logic [31:0] v1; logic [31:0] v2; logic [31:0] q1; logic [31:0] q2; logic [31:0] dest; logic [31:0] id; logic is_halt; }
-    _GEN_569 =
+    _GEN_570 =
     '{type_:
         (_GEN_480
            ? (_GEN_424
@@ -53242,7 +53280,7 @@ module CPU(
            : _issuer_io_out_executer_RS[2'h3].is_halt)};
   wire
     struct packed {logic [5:0] type_; logic [31:0] v1; logic [31:0] v2; logic [31:0] q1; logic [31:0] q2; logic [31:0] dest; logic [31:0] id; logic is_halt; }
-    _GEN_570 =
+    _GEN_571 =
     '{type_:
         (_GEN_479
            ? (_GEN_423
@@ -53310,7 +53348,7 @@ module CPU(
            : _issuer_io_out_executer_RS[2'h3].is_halt)};
   wire
     struct packed {logic [5:0] type_; logic [31:0] v1; logic [31:0] v2; logic [31:0] q1; logic [31:0] q2; logic [31:0] dest; logic [31:0] id; logic is_halt; }
-    _GEN_571 =
+    _GEN_572 =
     '{type_:
         (_GEN_487
            ? (_GEN_434 ? 6'h0 : _issuer_io_out_executer_RS[2'h2].type_)
@@ -53346,7 +53384,7 @@ module CPU(
            : _issuer_io_out_executer_RS[2'h3].is_halt)};
   wire
     struct packed {logic [5:0] type_; logic [31:0] v1; logic [31:0] v2; logic [31:0] q1; logic [31:0] q2; logic [31:0] dest; logic [31:0] id; logic is_halt; }
-    _GEN_572 =
+    _GEN_573 =
     '{type_:
         (_GEN_486
            ? (_GEN_433 ? 6'h0 : _issuer_io_out_executer_RS[2'h2].type_)
@@ -53381,7 +53419,7 @@ module CPU(
            : _issuer_io_out_executer_RS[2'h3].is_halt)};
   wire
     struct packed {logic [5:0] type_; logic [31:0] v1; logic [31:0] v2; logic [31:0] q1; logic [31:0] q2; logic [31:0] dest; logic [31:0] id; logic is_halt; }
-    _GEN_573 =
+    _GEN_574 =
     '{type_:
         (_GEN_485
            ? (_GEN_431
@@ -53433,7 +53471,7 @@ module CPU(
            : _issuer_io_out_executer_RS[2'h3].is_halt)};
   wire
     struct packed {logic [5:0] type_; logic [31:0] v1; logic [31:0] v2; logic [31:0] q1; logic [31:0] q2; logic [31:0] dest; logic [31:0] id; logic is_halt; }
-    _GEN_574 =
+    _GEN_575 =
     '{type_:
         (_GEN_484
            ? (_GEN_430
@@ -53499,404 +53537,409 @@ module CPU(
                      : _issuer_io_out_executer_RS[2'h1].is_halt)
                 : _issuer_io_out_executer_RS[2'h2].is_halt)
            : _issuer_io_out_executer_RS[2'h3].is_halt)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_575 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_576 =
     '{value: _GEN_340,
       prod:
         ((_GEN_339 ? _GEN_341 | _GEN_338 | _GEN_335 : _GEN_338 | _GEN_335)
            ? 32'hFFFFFFFF
            : regs[5'h1F].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_576 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_577 =
     '{value: _GEN_329,
       prod:
         ((_GEN_328 ? _GEN_330 | _GEN_327 | _GEN_324 : _GEN_327 | _GEN_324)
            ? 32'hFFFFFFFF
            : regs[5'h1E].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_577 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_578 =
     '{value: _GEN_318,
       prod:
         ((_GEN_317 ? _GEN_319 | _GEN_316 | _GEN_313 : _GEN_316 | _GEN_313)
            ? 32'hFFFFFFFF
            : regs[5'h1D].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_578 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_579 =
     '{value: _GEN_307,
       prod:
         ((_GEN_306 ? _GEN_308 | _GEN_305 | _GEN_302 : _GEN_305 | _GEN_302)
            ? 32'hFFFFFFFF
            : regs[5'h1C].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_579 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_580 =
     '{value: _GEN_296,
       prod:
         ((_GEN_295 ? _GEN_297 | _GEN_294 | _GEN_291 : _GEN_294 | _GEN_291)
            ? 32'hFFFFFFFF
            : regs[5'h1B].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_580 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_581 =
     '{value: _GEN_285,
       prod:
         ((_GEN_284 ? _GEN_286 | _GEN_283 | _GEN_280 : _GEN_283 | _GEN_280)
            ? 32'hFFFFFFFF
            : regs[5'h1A].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_581 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_582 =
     '{value: _GEN_274,
       prod:
         ((_GEN_273 ? _GEN_275 | _GEN_272 | _GEN_269 : _GEN_272 | _GEN_269)
            ? 32'hFFFFFFFF
            : regs[5'h19].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_582 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_583 =
     '{value: _GEN_263,
       prod:
         ((_GEN_262 ? _GEN_264 | _GEN_261 | _GEN_258 : _GEN_261 | _GEN_258)
            ? 32'hFFFFFFFF
            : regs[5'h18].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_583 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_584 =
     '{value: _GEN_252,
       prod:
         ((_GEN_251 ? _GEN_253 | _GEN_250 | _GEN_247 : _GEN_250 | _GEN_247)
            ? 32'hFFFFFFFF
            : regs[5'h17].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_584 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_585 =
     '{value: _GEN_241,
       prod:
         ((_GEN_240 ? _GEN_242 | _GEN_239 | _GEN_236 : _GEN_239 | _GEN_236)
            ? 32'hFFFFFFFF
            : regs[5'h16].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_585 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_586 =
     '{value: _GEN_230,
       prod:
         ((_GEN_229 ? _GEN_231 | _GEN_228 | _GEN_225 : _GEN_228 | _GEN_225)
            ? 32'hFFFFFFFF
            : regs[5'h15].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_586 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_587 =
     '{value: _GEN_219,
       prod:
         ((_GEN_218 ? _GEN_220 | _GEN_217 | _GEN_214 : _GEN_217 | _GEN_214)
            ? 32'hFFFFFFFF
            : regs[5'h14].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_587 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_588 =
     '{value: _GEN_208,
       prod:
         ((_GEN_207 ? _GEN_209 | _GEN_206 | _GEN_203 : _GEN_206 | _GEN_203)
            ? 32'hFFFFFFFF
            : regs[5'h13].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_588 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_589 =
     '{value: _GEN_197,
       prod:
         ((_GEN_196 ? _GEN_198 | _GEN_195 | _GEN_192 : _GEN_195 | _GEN_192)
            ? 32'hFFFFFFFF
            : regs[5'h12].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_589 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_590 =
     '{value: _GEN_186,
       prod:
         ((_GEN_185 ? _GEN_187 | _GEN_184 | _GEN_181 : _GEN_184 | _GEN_181)
            ? 32'hFFFFFFFF
            : regs[5'h11].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_590 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_591 =
     '{value: _GEN_175,
       prod:
         ((_GEN_174 ? _GEN_176 | _GEN_173 | _GEN_170 : _GEN_173 | _GEN_170)
            ? 32'hFFFFFFFF
            : regs[5'h10].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_591 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_592 =
     '{value: _GEN_164,
       prod:
         ((_GEN_163 ? _GEN_165 | _GEN_162 | _GEN_159 : _GEN_162 | _GEN_159)
            ? 32'hFFFFFFFF
            : regs[5'hF].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_592 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_593 =
     '{value: _GEN_153,
       prod:
         ((_GEN_152 ? _GEN_154 | _GEN_151 | _GEN_148 : _GEN_151 | _GEN_148)
            ? 32'hFFFFFFFF
            : regs[5'hE].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_593 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_594 =
     '{value: _GEN_142,
       prod:
         ((_GEN_141 ? _GEN_143 | _GEN_140 | _GEN_137 : _GEN_140 | _GEN_137)
            ? 32'hFFFFFFFF
            : regs[5'hD].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_594 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_595 =
     '{value: _GEN_131,
       prod:
         ((_GEN_130 ? _GEN_132 | _GEN_129 | _GEN_126 : _GEN_129 | _GEN_126)
            ? 32'hFFFFFFFF
            : regs[5'hC].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_595 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_596 =
     '{value: _GEN_120,
       prod:
         ((_GEN_119 ? _GEN_121 | _GEN_118 | _GEN_115 : _GEN_118 | _GEN_115)
            ? 32'hFFFFFFFF
            : regs[5'hB].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_596 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_597 =
     '{value: _GEN_109,
       prod:
         ((_GEN_108 ? _GEN_110 | _GEN_107 | _GEN_104 : _GEN_107 | _GEN_104)
            ? 32'hFFFFFFFF
            : regs[5'hA].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_597 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_598 =
     '{value: _GEN_98,
       prod:
         ((_GEN_97 ? _GEN_99 | _GEN_96 | _GEN_93 : _GEN_96 | _GEN_93)
            ? 32'hFFFFFFFF
            : regs[5'h9].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_598 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_599 =
     '{value: _GEN_87,
       prod:
         ((_GEN_86 ? _GEN_88 | _GEN_85 | _GEN_82 : _GEN_85 | _GEN_82)
            ? 32'hFFFFFFFF
            : regs[5'h8].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_599 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_600 =
     '{value: _GEN_76,
       prod:
         ((_GEN_75 ? _GEN_77 | _GEN_74 | _GEN_71 : _GEN_74 | _GEN_71)
            ? 32'hFFFFFFFF
            : regs[5'h7].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_600 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_601 =
     '{value: _GEN_65,
       prod:
         ((_GEN_64 ? _GEN_66 | _GEN_63 | _GEN_60 : _GEN_63 | _GEN_60)
            ? 32'hFFFFFFFF
            : regs[5'h6].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_601 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_602 =
     '{value: _GEN_54,
       prod:
         ((_GEN_53 ? _GEN_55 | _GEN_52 | _GEN_49 : _GEN_52 | _GEN_49)
            ? 32'hFFFFFFFF
            : regs[5'h5].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_602 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_603 =
     '{value: _GEN_43,
       prod:
         ((_GEN_42 ? _GEN_44 | _GEN_41 | _GEN_38 : _GEN_41 | _GEN_38)
            ? 32'hFFFFFFFF
            : regs[5'h4].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_603 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_604 =
     '{value: _GEN_32,
       prod:
         ((_GEN_31 ? _GEN_33 | _GEN_30 | _GEN_27 : _GEN_30 | _GEN_27)
            ? 32'hFFFFFFFF
            : regs[5'h3].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_604 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_605 =
     '{value: _GEN_21,
       prod:
         ((_GEN_20 ? _GEN_22 | _GEN_19 | _GEN_16 : _GEN_19 | _GEN_16)
            ? 32'hFFFFFFFF
            : regs[5'h2].prod)};
-  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_605 =
+  wire struct packed {logic [31:0] value; logic [31:0] prod; } _GEN_606 =
     '{value: _GEN_10,
       prod:
         ((_GEN_9 ? _GEN_11 | _GEN_8 | _GEN_5 : _GEN_8 | _GEN_5)
            ? 32'hFFFFFFFF
            : regs[5'h1].prod)};
   wire [3:0]        _load_valid_WIRE = '{1'h0, 1'h0, 1'h0, 1'h0};
-  wire              _GEN_606 =
+  wire              write_send_done =
+    (|write_pending_count) & (aw_sent | io_awready) & (w_sent | io_wready);
+  wire              _GEN_607 =
     _GEN_3 & _GEN_4 & ~_issuer_io_out_prod_valid[5'h1] | _GEN_1 & _GEN_2
     & ~_issuer_io_out_prod_valid[5'h1];
-  wire              _GEN_607 = _GEN_6 & _GEN_7 & ~_issuer_io_out_prod_valid[5'h1];
-  wire              _GEN_608 =
+  wire              _GEN_608 = _GEN_6 & _GEN_7 & ~_issuer_io_out_prod_valid[5'h1];
+  wire              _GEN_609 =
     _GEN_14 & _GEN_15 & ~_issuer_io_out_prod_valid[5'h2] | _GEN_12 & _GEN_13
     & ~_issuer_io_out_prod_valid[5'h2];
-  wire              _GEN_609 = _GEN_17 & _GEN_18 & ~_issuer_io_out_prod_valid[5'h2];
-  wire              _GEN_610 =
+  wire              _GEN_610 = _GEN_17 & _GEN_18 & ~_issuer_io_out_prod_valid[5'h2];
+  wire              _GEN_611 =
     _GEN_25 & _GEN_26 & ~_issuer_io_out_prod_valid[5'h3] | _GEN_23 & _GEN_24
     & ~_issuer_io_out_prod_valid[5'h3];
-  wire              _GEN_611 = _GEN_28 & _GEN_29 & ~_issuer_io_out_prod_valid[5'h3];
-  wire              _GEN_612 =
+  wire              _GEN_612 = _GEN_28 & _GEN_29 & ~_issuer_io_out_prod_valid[5'h3];
+  wire              _GEN_613 =
     _GEN_36 & _GEN_37 & ~_issuer_io_out_prod_valid[5'h4] | _GEN_34 & _GEN_35
     & ~_issuer_io_out_prod_valid[5'h4];
-  wire              _GEN_613 = _GEN_39 & _GEN_40 & ~_issuer_io_out_prod_valid[5'h4];
-  wire              _GEN_614 =
+  wire              _GEN_614 = _GEN_39 & _GEN_40 & ~_issuer_io_out_prod_valid[5'h4];
+  wire              _GEN_615 =
     _GEN_47 & _GEN_48 & ~_issuer_io_out_prod_valid[5'h5] | _GEN_45 & _GEN_46
     & ~_issuer_io_out_prod_valid[5'h5];
-  wire              _GEN_615 = _GEN_50 & _GEN_51 & ~_issuer_io_out_prod_valid[5'h5];
-  wire              _GEN_616 =
+  wire              _GEN_616 = _GEN_50 & _GEN_51 & ~_issuer_io_out_prod_valid[5'h5];
+  wire              _GEN_617 =
     _GEN_58 & _GEN_59 & ~_issuer_io_out_prod_valid[5'h6] | _GEN_56 & _GEN_57
     & ~_issuer_io_out_prod_valid[5'h6];
-  wire              _GEN_617 = _GEN_61 & _GEN_62 & ~_issuer_io_out_prod_valid[5'h6];
-  wire              _GEN_618 =
+  wire              _GEN_618 = _GEN_61 & _GEN_62 & ~_issuer_io_out_prod_valid[5'h6];
+  wire              _GEN_619 =
     _GEN_69 & _GEN_70 & ~_issuer_io_out_prod_valid[5'h7] | _GEN_67 & _GEN_68
     & ~_issuer_io_out_prod_valid[5'h7];
-  wire              _GEN_619 = _GEN_72 & _GEN_73 & ~_issuer_io_out_prod_valid[5'h7];
-  wire              _GEN_620 =
+  wire              _GEN_620 = _GEN_72 & _GEN_73 & ~_issuer_io_out_prod_valid[5'h7];
+  wire              _GEN_621 =
     _GEN_80 & _GEN_81 & ~_issuer_io_out_prod_valid[5'h8] | _GEN_78 & _GEN_79
     & ~_issuer_io_out_prod_valid[5'h8];
-  wire              _GEN_621 = _GEN_83 & _GEN_84 & ~_issuer_io_out_prod_valid[5'h8];
-  wire              _GEN_622 =
+  wire              _GEN_622 = _GEN_83 & _GEN_84 & ~_issuer_io_out_prod_valid[5'h8];
+  wire              _GEN_623 =
     _GEN_91 & _GEN_92 & ~_issuer_io_out_prod_valid[5'h9] | _GEN_89 & _GEN_90
     & ~_issuer_io_out_prod_valid[5'h9];
-  wire              _GEN_623 = _GEN_94 & _GEN_95 & ~_issuer_io_out_prod_valid[5'h9];
-  wire              _GEN_624 =
+  wire              _GEN_624 = _GEN_94 & _GEN_95 & ~_issuer_io_out_prod_valid[5'h9];
+  wire              _GEN_625 =
     _GEN_102 & _GEN_103 & ~_issuer_io_out_prod_valid[5'hA] | _GEN_100 & _GEN_101
     & ~_issuer_io_out_prod_valid[5'hA];
-  wire              _GEN_625 = _GEN_105 & _GEN_106 & ~_issuer_io_out_prod_valid[5'hA];
-  wire              _GEN_626 =
+  wire              _GEN_626 = _GEN_105 & _GEN_106 & ~_issuer_io_out_prod_valid[5'hA];
+  wire              _GEN_627 =
     _GEN_113 & _GEN_114 & ~_issuer_io_out_prod_valid[5'hB] | _GEN_111 & _GEN_112
     & ~_issuer_io_out_prod_valid[5'hB];
-  wire              _GEN_627 = _GEN_116 & _GEN_117 & ~_issuer_io_out_prod_valid[5'hB];
-  wire              _GEN_628 =
+  wire              _GEN_628 = _GEN_116 & _GEN_117 & ~_issuer_io_out_prod_valid[5'hB];
+  wire              _GEN_629 =
     _GEN_124 & _GEN_125 & ~_issuer_io_out_prod_valid[5'hC] | _GEN_122 & _GEN_123
     & ~_issuer_io_out_prod_valid[5'hC];
-  wire              _GEN_629 = _GEN_127 & _GEN_128 & ~_issuer_io_out_prod_valid[5'hC];
-  wire              _GEN_630 =
+  wire              _GEN_630 = _GEN_127 & _GEN_128 & ~_issuer_io_out_prod_valid[5'hC];
+  wire              _GEN_631 =
     _GEN_135 & _GEN_136 & ~_issuer_io_out_prod_valid[5'hD] | _GEN_133 & _GEN_134
     & ~_issuer_io_out_prod_valid[5'hD];
-  wire              _GEN_631 = _GEN_138 & _GEN_139 & ~_issuer_io_out_prod_valid[5'hD];
-  wire              _GEN_632 =
+  wire              _GEN_632 = _GEN_138 & _GEN_139 & ~_issuer_io_out_prod_valid[5'hD];
+  wire              _GEN_633 =
     _GEN_146 & _GEN_147 & ~_issuer_io_out_prod_valid[5'hE] | _GEN_144 & _GEN_145
     & ~_issuer_io_out_prod_valid[5'hE];
-  wire              _GEN_633 = _GEN_149 & _GEN_150 & ~_issuer_io_out_prod_valid[5'hE];
-  wire              _GEN_634 =
+  wire              _GEN_634 = _GEN_149 & _GEN_150 & ~_issuer_io_out_prod_valid[5'hE];
+  wire              _GEN_635 =
     _GEN_157 & _GEN_158 & ~_issuer_io_out_prod_valid[5'hF] | _GEN_155 & _GEN_156
     & ~_issuer_io_out_prod_valid[5'hF];
-  wire              _GEN_635 = _GEN_160 & _GEN_161 & ~_issuer_io_out_prod_valid[5'hF];
-  wire              _GEN_636 =
+  wire              _GEN_636 = _GEN_160 & _GEN_161 & ~_issuer_io_out_prod_valid[5'hF];
+  wire              _GEN_637 =
     _GEN_168 & _GEN_169 & ~_issuer_io_out_prod_valid[5'h10] | _GEN_166 & _GEN_167
     & ~_issuer_io_out_prod_valid[5'h10];
-  wire              _GEN_637 = _GEN_171 & _GEN_172 & ~_issuer_io_out_prod_valid[5'h10];
-  wire              _GEN_638 =
+  wire              _GEN_638 = _GEN_171 & _GEN_172 & ~_issuer_io_out_prod_valid[5'h10];
+  wire              _GEN_639 =
     _GEN_179 & _GEN_180 & ~_issuer_io_out_prod_valid[5'h11] | _GEN_177 & _GEN_178
     & ~_issuer_io_out_prod_valid[5'h11];
-  wire              _GEN_639 = _GEN_182 & _GEN_183 & ~_issuer_io_out_prod_valid[5'h11];
-  wire              _GEN_640 =
+  wire              _GEN_640 = _GEN_182 & _GEN_183 & ~_issuer_io_out_prod_valid[5'h11];
+  wire              _GEN_641 =
     _GEN_190 & _GEN_191 & ~_issuer_io_out_prod_valid[5'h12] | _GEN_188 & _GEN_189
     & ~_issuer_io_out_prod_valid[5'h12];
-  wire              _GEN_641 = _GEN_193 & _GEN_194 & ~_issuer_io_out_prod_valid[5'h12];
-  wire              _GEN_642 =
+  wire              _GEN_642 = _GEN_193 & _GEN_194 & ~_issuer_io_out_prod_valid[5'h12];
+  wire              _GEN_643 =
     _GEN_201 & _GEN_202 & ~_issuer_io_out_prod_valid[5'h13] | _GEN_199 & _GEN_200
     & ~_issuer_io_out_prod_valid[5'h13];
-  wire              _GEN_643 = _GEN_204 & _GEN_205 & ~_issuer_io_out_prod_valid[5'h13];
-  wire              _GEN_644 =
+  wire              _GEN_644 = _GEN_204 & _GEN_205 & ~_issuer_io_out_prod_valid[5'h13];
+  wire              _GEN_645 =
     _GEN_212 & _GEN_213 & ~_issuer_io_out_prod_valid[5'h14] | _GEN_210 & _GEN_211
     & ~_issuer_io_out_prod_valid[5'h14];
-  wire              _GEN_645 = _GEN_215 & _GEN_216 & ~_issuer_io_out_prod_valid[5'h14];
-  wire              _GEN_646 =
+  wire              _GEN_646 = _GEN_215 & _GEN_216 & ~_issuer_io_out_prod_valid[5'h14];
+  wire              _GEN_647 =
     _GEN_223 & _GEN_224 & ~_issuer_io_out_prod_valid[5'h15] | _GEN_221 & _GEN_222
     & ~_issuer_io_out_prod_valid[5'h15];
-  wire              _GEN_647 = _GEN_226 & _GEN_227 & ~_issuer_io_out_prod_valid[5'h15];
-  wire              _GEN_648 =
+  wire              _GEN_648 = _GEN_226 & _GEN_227 & ~_issuer_io_out_prod_valid[5'h15];
+  wire              _GEN_649 =
     _GEN_234 & _GEN_235 & ~_issuer_io_out_prod_valid[5'h16] | _GEN_232 & _GEN_233
     & ~_issuer_io_out_prod_valid[5'h16];
-  wire              _GEN_649 = _GEN_237 & _GEN_238 & ~_issuer_io_out_prod_valid[5'h16];
-  wire              _GEN_650 =
+  wire              _GEN_650 = _GEN_237 & _GEN_238 & ~_issuer_io_out_prod_valid[5'h16];
+  wire              _GEN_651 =
     _GEN_245 & _GEN_246 & ~_issuer_io_out_prod_valid[5'h17] | _GEN_243 & _GEN_244
     & ~_issuer_io_out_prod_valid[5'h17];
-  wire              _GEN_651 = _GEN_248 & _GEN_249 & ~_issuer_io_out_prod_valid[5'h17];
-  wire              _GEN_652 =
+  wire              _GEN_652 = _GEN_248 & _GEN_249 & ~_issuer_io_out_prod_valid[5'h17];
+  wire              _GEN_653 =
     _GEN_256 & _GEN_257 & ~_issuer_io_out_prod_valid[5'h18] | _GEN_254 & _GEN_255
     & ~_issuer_io_out_prod_valid[5'h18];
-  wire              _GEN_653 = _GEN_259 & _GEN_260 & ~_issuer_io_out_prod_valid[5'h18];
-  wire              _GEN_654 =
+  wire              _GEN_654 = _GEN_259 & _GEN_260 & ~_issuer_io_out_prod_valid[5'h18];
+  wire              _GEN_655 =
     _GEN_267 & _GEN_268 & ~_issuer_io_out_prod_valid[5'h19] | _GEN_265 & _GEN_266
     & ~_issuer_io_out_prod_valid[5'h19];
-  wire              _GEN_655 = _GEN_270 & _GEN_271 & ~_issuer_io_out_prod_valid[5'h19];
-  wire              _GEN_656 =
+  wire              _GEN_656 = _GEN_270 & _GEN_271 & ~_issuer_io_out_prod_valid[5'h19];
+  wire              _GEN_657 =
     _GEN_278 & _GEN_279 & ~_issuer_io_out_prod_valid[5'h1A] | _GEN_276 & _GEN_277
     & ~_issuer_io_out_prod_valid[5'h1A];
-  wire              _GEN_657 = _GEN_281 & _GEN_282 & ~_issuer_io_out_prod_valid[5'h1A];
-  wire              _GEN_658 =
+  wire              _GEN_658 = _GEN_281 & _GEN_282 & ~_issuer_io_out_prod_valid[5'h1A];
+  wire              _GEN_659 =
     _GEN_289 & _GEN_290 & ~_issuer_io_out_prod_valid[5'h1B] | _GEN_287 & _GEN_288
     & ~_issuer_io_out_prod_valid[5'h1B];
-  wire              _GEN_659 = _GEN_292 & _GEN_293 & ~_issuer_io_out_prod_valid[5'h1B];
-  wire              _GEN_660 =
+  wire              _GEN_660 = _GEN_292 & _GEN_293 & ~_issuer_io_out_prod_valid[5'h1B];
+  wire              _GEN_661 =
     _GEN_300 & _GEN_301 & ~_issuer_io_out_prod_valid[5'h1C] | _GEN_298 & _GEN_299
     & ~_issuer_io_out_prod_valid[5'h1C];
-  wire              _GEN_661 = _GEN_303 & _GEN_304 & ~_issuer_io_out_prod_valid[5'h1C];
-  wire              _GEN_662 =
+  wire              _GEN_662 = _GEN_303 & _GEN_304 & ~_issuer_io_out_prod_valid[5'h1C];
+  wire              _GEN_663 =
     _GEN_311 & _GEN_312 & ~_issuer_io_out_prod_valid[5'h1D] | _GEN_309 & _GEN_310
     & ~_issuer_io_out_prod_valid[5'h1D];
-  wire              _GEN_663 = _GEN_314 & _GEN_315 & ~_issuer_io_out_prod_valid[5'h1D];
-  wire              _GEN_664 =
+  wire              _GEN_664 = _GEN_314 & _GEN_315 & ~_issuer_io_out_prod_valid[5'h1D];
+  wire              _GEN_665 =
     _GEN_322 & _GEN_323 & ~_issuer_io_out_prod_valid[5'h1E] | _GEN_320 & _GEN_321
     & ~_issuer_io_out_prod_valid[5'h1E];
-  wire              _GEN_665 = _GEN_325 & _GEN_326 & ~_issuer_io_out_prod_valid[5'h1E];
-  wire              _GEN_666 =
+  wire              _GEN_666 = _GEN_325 & _GEN_326 & ~_issuer_io_out_prod_valid[5'h1E];
+  wire              _GEN_667 =
     _GEN_333 & _GEN_334 & ~_issuer_io_out_prod_valid[5'h1F] | _GEN_331 & _GEN_332
     & ~_issuer_io_out_prod_valid[5'h1F];
-  wire              _GEN_667 = _GEN_336 & _GEN_337 & ~_issuer_io_out_prod_valid[5'h1F];
+  wire              _GEN_668 = _GEN_336 & _GEN_337 & ~_issuer_io_out_prod_valid[5'h1F];
   wire              _read_discards_T_2 = read_discard | redirect & read_owner < 4'h4;
-  wire              _GEN_668 = redirect | fetch_start;
-  wire [3:0]        _GEN_669 = _committer_io_out_r - _committer_io_out_l;
+  wire              _GEN_669 = redirect | fetch_start;
+  wire [3:0]        _GEN_670 = _committer_io_out_r - _committer_io_out_l;
   wire [3:0]        rb_index;
-  wire              _GEN_670 =
-    _committer_io_out_commit_num == 3'h0 & (|_GEN_669)
+  wire              _GEN_671 =
+    _committer_io_out_commit_num == 3'h0 & (|_GEN_670)
     & _committer_io_out_robs[rb_index].id <= _committer_io_out_flushval
     & _committer_io_out_robs[rb_index].type_ == 32'h0;
-  wire              _GEN_671 =
-    _committer_io_out_commit_num < 3'h2 & (|(_GEN_669[3:1]))
+  wire              _GEN_672 =
+    _committer_io_out_commit_num < 3'h2 & (|(_GEN_670[3:1]))
     & _committer_io_out_robs[rb_index_1].id <= _committer_io_out_flushval
     & _committer_io_out_robs[rb_index_1].type_ == 32'h0;
-  wire              _GEN_672 =
-    _committer_io_out_commit_num < 3'h3 & _GEN_669 > 4'h2
+  wire              _GEN_673 =
+    _committer_io_out_commit_num < 3'h3 & _GEN_670 > 4'h2
     & _committer_io_out_robs[rb_index_2].id <= _committer_io_out_flushval
     & _committer_io_out_robs[rb_index_2].type_ == 32'h0;
-  wire              _GEN_673 =
-    ~(_committer_io_out_commit_num[2]) & (|(_GEN_669[3:2]))
+  wire              _GEN_674 =
+    ~(_committer_io_out_commit_num[2]) & (|(_GEN_670[3:2]))
     & _committer_io_out_robs[rb_index_3].id <= _committer_io_out_flushval
     & _committer_io_out_robs[rb_index_3].type_ == 32'h0;
-  wire              _GEN_674 =
-    _committer_io_out_commit_num < 3'h5 & _GEN_669 > 4'h4
+  wire              _GEN_675 =
+    _committer_io_out_commit_num < 3'h5 & _GEN_670 > 4'h4
     & _committer_io_out_robs[rb_index_4].id <= _committer_io_out_flushval
     & _committer_io_out_robs[rb_index_4].type_ == 32'h0;
-  wire              _GEN_675 =
-    _committer_io_out_commit_num[2:1] != 2'h3 & _GEN_669 > 4'h5
+  wire              _GEN_676 =
+    _committer_io_out_commit_num[2:1] != 2'h3 & _GEN_670 > 4'h5
     & _committer_io_out_robs[rb_index_5].id <= _committer_io_out_flushval
     & _committer_io_out_robs[rb_index_5].type_ == 32'h0;
-  wire              _GEN_676 =
-    _committer_io_out_commit_num != 3'h7 & _GEN_669 > 4'h6
+  wire              _GEN_677 =
+    _committer_io_out_commit_num != 3'h7 & _GEN_670 > 4'h6
     & _committer_io_out_robs[rb_index_6].id <= _committer_io_out_flushval
     & _committer_io_out_robs[rb_index_6].type_ == 32'h0;
-  wire              _GEN_677 =
-    _GEN_669[3] & _committer_io_out_robs[rb_index_7].id <= _committer_io_out_flushval
-    & _committer_io_out_robs[rb_index_7].type_ == 32'h0;
   wire              _GEN_678 =
-    _GEN_669 > 4'h8 & _committer_io_out_robs[rb_index_8].id <= _committer_io_out_flushval
-    & _committer_io_out_robs[rb_index_8].type_ == 32'h0;
+    _GEN_670[3] & _committer_io_out_robs[rb_index_7].id <= _committer_io_out_flushval
+    & _committer_io_out_robs[rb_index_7].type_ == 32'h0;
   wire              _GEN_679 =
-    _GEN_669 > 4'h9 & _committer_io_out_robs[rb_index_9].id <= _committer_io_out_flushval
-    & _committer_io_out_robs[rb_index_9].type_ == 32'h0;
+    _GEN_670 > 4'h8 & _committer_io_out_robs[rb_index_8].id <= _committer_io_out_flushval
+    & _committer_io_out_robs[rb_index_8].type_ == 32'h0;
   wire              _GEN_680 =
-    _GEN_669 > 4'hA & _committer_io_out_robs[rb_index_10].id <= _committer_io_out_flushval
-    & _committer_io_out_robs[rb_index_10].type_ == 32'h0;
+    _GEN_670 > 4'h9 & _committer_io_out_robs[rb_index_9].id <= _committer_io_out_flushval
+    & _committer_io_out_robs[rb_index_9].type_ == 32'h0;
   wire              _GEN_681 =
-    _GEN_669 > 4'hB & _committer_io_out_robs[rb_index_11].id <= _committer_io_out_flushval
-    & _committer_io_out_robs[rb_index_11].type_ == 32'h0;
+    _GEN_670 > 4'hA & _committer_io_out_robs[rb_index_10].id <= _committer_io_out_flushval
+    & _committer_io_out_robs[rb_index_10].type_ == 32'h0;
   wire              _GEN_682 =
-    _GEN_669 > 4'hC & _committer_io_out_robs[rb_index_12].id <= _committer_io_out_flushval
-    & _committer_io_out_robs[rb_index_12].type_ == 32'h0;
+    _GEN_670 > 4'hB & _committer_io_out_robs[rb_index_11].id <= _committer_io_out_flushval
+    & _committer_io_out_robs[rb_index_11].type_ == 32'h0;
   wire              _GEN_683 =
-    _GEN_669 > 4'hD & _committer_io_out_robs[rb_index_13].id <= _committer_io_out_flushval
-    & _committer_io_out_robs[rb_index_13].type_ == 32'h0;
+    _GEN_670 > 4'hC & _committer_io_out_robs[rb_index_12].id <= _committer_io_out_flushval
+    & _committer_io_out_robs[rb_index_12].type_ == 32'h0;
   wire              _GEN_684 =
-    (&_GEN_669) & _committer_io_out_robs[rb_index_14].id <= _committer_io_out_flushval
+    _GEN_670 > 4'hD & _committer_io_out_robs[rb_index_13].id <= _committer_io_out_flushval
+    & _committer_io_out_robs[rb_index_13].type_ == 32'h0;
+  wire              _GEN_685 =
+    (&_GEN_670) & _committer_io_out_robs[rb_index_14].id <= _committer_io_out_flushval
     & _committer_io_out_robs[rb_index_14].type_ == 32'h0;
-  wire [3:0][31:0]  _GEN_685 =
+  wire              _GEN_686 = write_tail == 2'h0;
+  wire              _GEN_687 = write_tail == 2'h1;
+  wire              _GEN_688 = write_tail == 2'h2;
+  wire [3:0][31:0]  _GEN_689 =
     {{{btb_applied[2'h1], _predictor_io_out[2'h1][30:0]}},
      {{btb_applied[2'h2], _predictor_io_out[2'h2][30:0]}},
      {{btb_applied[2'h3], _predictor_io_out[2'h3][30:0]}},
      {{btb_applied[2'h0], _predictor_io_out[2'h0][30:0]}}};
-  wire [3:0][31:0]  _GEN_686 =
+  wire [3:0][31:0]  _GEN_690 =
     {{{btb_applied[2'h2], _predictor_io_out[2'h2][30:0]}},
      {{btb_applied[2'h3], _predictor_io_out[2'h3][30:0]}},
      {{btb_applied[2'h0], _predictor_io_out[2'h0][30:0]}},
      {{btb_applied[2'h1], _predictor_io_out[2'h1][30:0]}}};
-  wire [3:0][31:0]  _GEN_687 =
+  wire [3:0][31:0]  _GEN_691 =
     {{{btb_applied[2'h3], _predictor_io_out[2'h3][30:0]}},
      {{btb_applied[2'h0], _predictor_io_out[2'h0][30:0]}},
      {{btb_applied[2'h1], _predictor_io_out[2'h1][30:0]}},
      {{btb_applied[2'h2], _predictor_io_out[2'h2][30:0]}}};
-  wire [3:0][31:0]  _GEN_688 =
+  wire [3:0][31:0]  _GEN_692 =
     {{{btb_applied[2'h0], _predictor_io_out[2'h0][30:0]}},
      {{btb_applied[2'h1], _predictor_io_out[2'h1][30:0]}},
      {{btb_applied[2'h2], _predictor_io_out[2'h2][30:0]}},
      {{btb_applied[2'h3], _predictor_io_out[2'h3][30:0]}}};
-  wire [3:0][31:0]  _GEN_689 =
+  wire [3:0][31:0]  _GEN_693 =
     {{fetch_predictor[2'h0]},
      {fetch_predictor[2'h3]},
      {fetch_predictor[2'h2]},
      {fetch_predictor[2'h1]}};
-  wire [3:0][31:0]  _GEN_690 =
+  wire [3:0][31:0]  _GEN_694 =
     {{fetch_predictor[2'h1]},
      {fetch_predictor[2'h0]},
      {fetch_predictor[2'h3]},
      {fetch_predictor[2'h2]}};
-  wire [3:0][31:0]  _GEN_691 =
+  wire [3:0][31:0]  _GEN_695 =
     {{fetch_predictor[2'h2]},
      {fetch_predictor[2'h1]},
      {fetch_predictor[2'h0]},
@@ -53904,68 +53947,74 @@ module CPU(
   wire              read_ar_fire = read_pending & io_arready;
   wire [1:0]        btb_lane =
     _GEN_496[0] ? 2'h0 : _GEN_496[1] ? 2'h1 : {1'h1, ~(_GEN_496[2])};
-  wire              _GEN_692 = fetch_active & _Icache_0_io_out_hit;
-  wire              _GEN_693 = fetch_active & _Icache_1_io_out_hit;
-  wire              _GEN_694 = fetch_active & _Icache_2_io_out_hit;
-  wire              _GEN_695 = fetch_active & _Icache_3_io_out_hit;
-  wire              _GEN_696 = load_dcache_slot == 2'h0;
-  wire              _GEN_697 = load_dcache_slot == 2'h1;
-  wire              _GEN_698 = load_dcache_slot == 2'h2;
-  wire              _GEN_699 = replay_slot == 2'h0;
-  wire              _GEN_700 = replay_slot == 2'h1;
-  wire              _GEN_701 = replay_slot == 2'h2;
-  wire              _GEN_702 = _lsu_lsuIO_out_valid & _lsu_lsuIO_out_id == 2'h0;
-  wire              _GEN_703 = _lsu_lsuIO_out_valid & _lsu_lsuIO_out_id == 2'h1;
-  wire              _GEN_704 = _lsu_lsuIO_out_valid & _lsu_lsuIO_out_id == 2'h2;
-  wire              _GEN_705 = _lsu_lsuIO_out_valid & (&_lsu_lsuIO_out_id);
-  wire              _GEN_706 = _GEN_543 | ~_GEN_702;
-  wire              _GEN_707 = _GEN_543 | ~_GEN_703;
-  wire              _GEN_708 = _GEN_543 | ~_GEN_704;
-  wire              _GEN_709 = _GEN_543 | ~_GEN_705;
-  wire              _GEN_710 =
+  wire              _GEN_696 = fetch_active & _Icache_0_io_out_hit;
+  wire              _GEN_697 = fetch_active & _Icache_1_io_out_hit;
+  wire              _GEN_698 = fetch_active & _Icache_2_io_out_hit;
+  wire              _GEN_699 = fetch_active & _Icache_3_io_out_hit;
+  wire              _GEN_700 = load_dcache_slot == 2'h0;
+  wire              _GEN_701 = load_dcache_slot == 2'h1;
+  wire              _GEN_702 = load_dcache_slot == 2'h2;
+  wire              _GEN_703 = replay_slot == 2'h0;
+  wire              _GEN_704 = replay_slot == 2'h1;
+  wire              _GEN_705 = replay_slot == 2'h2;
+  wire              _GEN_706 = _lsu_lsuIO_out_valid & _lsu_lsuIO_out_id == 2'h0;
+  wire              _GEN_707 = _lsu_lsuIO_out_valid & _lsu_lsuIO_out_id == 2'h1;
+  wire              _GEN_708 = _lsu_lsuIO_out_valid & _lsu_lsuIO_out_id == 2'h2;
+  wire              _GEN_709 = _lsu_lsuIO_out_valid & (&_lsu_lsuIO_out_id);
+  wire              _GEN_710 = _GEN_543 | ~_GEN_706;
+  wire              _GEN_711 = _GEN_543 | ~_GEN_707;
+  wire              _GEN_712 = _GEN_543 | ~_GEN_708;
+  wire              _GEN_713 = _GEN_543 | ~_GEN_709;
+  wire              _GEN_714 =
     fetch_active & _Icache_3_io_out_neednew & ~read_busy[4'h3] & ~redirect;
-  wire              _GEN_711 =
+  wire              _GEN_715 =
     fetch_active & _Icache_2_io_out_neednew & ~read_busy[4'h2] & ~redirect;
-  wire              _GEN_712 =
+  wire              _GEN_716 =
     fetch_active & _Icache_1_io_out_neednew & ~read_busy[4'h1] & ~redirect;
-  wire              _GEN_713 =
+  wire              _GEN_717 =
     fetch_active & _Icache_0_io_out_neednew & ~read_busy[4'h0] & ~redirect;
   wire [3:0]        _load_read_owner_T = {2'h0, load_dcache_slot} + 4'h4;
-  wire              _GEN_714 =
+  wire              _GEN_718 =
     load_dcache_active & _GEN_517 == 2'h0 & _Dcache_io_out_neednew;
-  wire [15:0]       _GEN_715 = {{7{read_busy[4'h0]}}, read_busy};
-  wire              _GEN_716 = _GEN_714 & ~_GEN_715[_load_read_owner_T];
-  wire              _GEN_717 =
+  wire [15:0]       _GEN_719 = {{7{read_busy[4'h0]}}, read_busy};
+  wire              _GEN_720 = _GEN_718 & ~_GEN_719[_load_read_owner_T];
+  wire              _GEN_721 =
     committer_waiting & _Dcache_io_out_neednew & ~read_busy[4'h8];
   wire [3:0]        read_selected_owner =
-    _GEN_717
+    _GEN_721
       ? 4'h8
-      : _GEN_716
+      : _GEN_720
           ? _load_read_owner_T
-          : _GEN_713 ? 4'h0 : _GEN_712 ? 4'h1 : _GEN_711 ? 4'h2 : _GEN_710 ? 4'h3 : 4'h0;
+          : _GEN_717 ? 4'h0 : _GEN_716 ? 4'h1 : _GEN_715 ? 4'h2 : _GEN_714 ? 4'h3 : 4'h0;
   wire [31:0]       read_selected_addr =
-    _GEN_717 | _GEN_716
+    _GEN_721 | _GEN_720
       ? _Dcache_io_out_addr
-      : _GEN_713
+      : _GEN_717
           ? _Icache_0_io_out_addr
-          : _GEN_712
+          : _GEN_716
               ? _Icache_1_io_out_addr
-              : _GEN_711
+              : _GEN_715
                   ? _Icache_2_io_out_addr
-                  : _GEN_710 ? _Icache_3_io_out_addr : 32'h0;
-  wire              _GEN_718 =
+                  : _GEN_714 ? _Icache_3_io_out_addr : 32'h0;
+  wire              _GEN_722 =
     (~read_pending | read_ar_fire)
     & ({1'h0, read_count} + {4'h0, read_pending} < 5'h8 | read_r_fire)
-    & (_GEN_717 | _GEN_716 | _GEN_713 | _GEN_712 | _GEN_711 | _GEN_710)
-    & ~((|Dcache_waiting) & read_selected_addr[31:2] == write_addr[31:2]
-        | _readBlockedByWrite_T_5 & _Dcache_io_out_wvalid
-        & read_selected_addr[31:2] == _Dcache_io_out_waddr[31:2]);
-  wire              _GEN_719 = _GEN_714 & read_selected_owner == _load_read_owner_T;
-  wire              _GEN_720 =
+    & (_GEN_721 | _GEN_720 | _GEN_717 | _GEN_716 | _GEN_715 | _GEN_714)
+    & ~((|({{{1'h0, 2'h3 - write_head} < write_count},
+            {{1'h0, 2'h2 - write_head} < write_count},
+            {{1'h0, 2'h1 - write_head} < write_count},
+            {{1'h0, 2'h0 - write_head} < write_count}}
+           & {{read_selected_addr[31:2] == write_addrs[2'h3][31:2]},
+              {read_selected_addr[31:2] == write_addrs[2'h2][31:2]},
+              {read_selected_addr[31:2] == write_addrs[2'h1][31:2]},
+              {read_selected_addr[31:2] == write_addrs[2'h0][31:2]}}))
+        | _Dcache_io_out_wvalid & read_selected_addr[31:2] == _Dcache_io_out_waddr[31:2]);
+  wire              _GEN_723 = _GEN_718 & read_selected_owner == _load_read_owner_T;
+  wire              _GEN_724 =
     _committer_io_out_store_valid & _committer_io_out_store_addr == 32'h80000000
-    & ~committer_waiting & _GEN_347 == 4'h0 & ~(|store_count) & ~_committer_io_out_flush
-    & ~io_flush_valid;
-  wire              _GEN_721 = _Dcache_io_out_wvalid | _GEN_720;
+    & ~write_exit_queued & ~committer_waiting & _GEN_347 == 4'h0 & ~(|store_count)
+    & ~_committer_io_out_flush & ~io_flush_valid;
+  wire              write_push = _GEN_566 & (_Dcache_io_out_wvalid | _GEN_724);
   always @(posedge clock) begin
     if (reset) begin
       regs <=
@@ -54010,8 +54059,12 @@ module CPU(
       read_head <= 3'h0;
       read_tail <= 3'h0;
       read_count <= 4'h0;
-      Dcache_waiting <= 2'h0;
-      write_mmio <= 1'h0;
+      write_head <= 2'h0;
+      write_tail <= 2'h0;
+      write_send <= 2'h0;
+      write_count <= 3'h0;
+      write_pending_count <= 3'h0;
+      write_exit_queued <= 1'h0;
       aw_sent <= 1'h0;
       w_sent <= 1'h0;
       load_valid <= _load_valid_WIRE;
@@ -54042,52 +54095,52 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h1
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h1
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h1
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h1
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'h1
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'h1
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h1
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h1
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h1
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h1
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h1
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h1
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h1
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h1
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h1
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h1
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h1
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h1
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_9
-                        ? _GEN_11 & ~_issuer_io_out_prod_valid[5'h1] | _GEN_607 | _GEN_606
-                        : _GEN_607 | _GEN_606)
+                        ? _GEN_11 & ~_issuer_io_out_prod_valid[5'h1] | _GEN_608 | _GEN_607
+                        : _GEN_608 | _GEN_607)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h1]
                            ? _issuer_io_out_prod[5'h1]
@@ -54098,52 +54151,52 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h2
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h2
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h2
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h2
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'h2
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'h2
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h2
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h2
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h2
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h2
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h2
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h2
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h2
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h2
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h2
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h2
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h2
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h2
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_20
-                        ? _GEN_22 & ~_issuer_io_out_prod_valid[5'h2] | _GEN_609 | _GEN_608
-                        : _GEN_609 | _GEN_608)
+                        ? _GEN_22 & ~_issuer_io_out_prod_valid[5'h2] | _GEN_610 | _GEN_609
+                        : _GEN_610 | _GEN_609)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h2]
                            ? _issuer_io_out_prod[5'h2]
@@ -54154,52 +54207,52 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h3
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h3
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h3
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h3
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'h3
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'h3
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h3
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h3
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h3
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h3
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h3
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h3
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h3
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h3
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h3
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h3
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h3
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h3
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_31
-                        ? _GEN_33 & ~_issuer_io_out_prod_valid[5'h3] | _GEN_611 | _GEN_610
-                        : _GEN_611 | _GEN_610)
+                        ? _GEN_33 & ~_issuer_io_out_prod_valid[5'h3] | _GEN_612 | _GEN_611
+                        : _GEN_612 | _GEN_611)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h3]
                            ? _issuer_io_out_prod[5'h3]
@@ -54210,52 +54263,52 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h4
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h4
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h4
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h4
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'h4
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'h4
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h4
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h4
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h4
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h4
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h4
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h4
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h4
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h4
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h4
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h4
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h4
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h4
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_42
-                        ? _GEN_44 & ~_issuer_io_out_prod_valid[5'h4] | _GEN_613 | _GEN_612
-                        : _GEN_613 | _GEN_612)
+                        ? _GEN_44 & ~_issuer_io_out_prod_valid[5'h4] | _GEN_614 | _GEN_613
+                        : _GEN_614 | _GEN_613)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h4]
                            ? _issuer_io_out_prod[5'h4]
@@ -54266,52 +54319,52 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h5
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h5
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h5
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h5
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'h5
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'h5
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h5
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h5
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h5
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h5
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h5
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h5
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h5
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h5
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h5
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h5
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h5
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h5
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_53
-                        ? _GEN_55 & ~_issuer_io_out_prod_valid[5'h5] | _GEN_615 | _GEN_614
-                        : _GEN_615 | _GEN_614)
+                        ? _GEN_55 & ~_issuer_io_out_prod_valid[5'h5] | _GEN_616 | _GEN_615
+                        : _GEN_616 | _GEN_615)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h5]
                            ? _issuer_io_out_prod[5'h5]
@@ -54322,52 +54375,52 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h6
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h6
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h6
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h6
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'h6
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'h6
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h6
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h6
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h6
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h6
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h6
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h6
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h6
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h6
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h6
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h6
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h6
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h6
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_64
-                        ? _GEN_66 & ~_issuer_io_out_prod_valid[5'h6] | _GEN_617 | _GEN_616
-                        : _GEN_617 | _GEN_616)
+                        ? _GEN_66 & ~_issuer_io_out_prod_valid[5'h6] | _GEN_618 | _GEN_617
+                        : _GEN_618 | _GEN_617)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h6]
                            ? _issuer_io_out_prod[5'h6]
@@ -54378,52 +54431,52 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h7
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h7
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h7
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h7
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'h7
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'h7
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h7
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h7
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h7
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h7
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h7
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h7
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h7
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h7
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h7
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h7
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h7
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h7
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_75
-                        ? _GEN_77 & ~_issuer_io_out_prod_valid[5'h7] | _GEN_619 | _GEN_618
-                        : _GEN_619 | _GEN_618)
+                        ? _GEN_77 & ~_issuer_io_out_prod_valid[5'h7] | _GEN_620 | _GEN_619
+                        : _GEN_620 | _GEN_619)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h7]
                            ? _issuer_io_out_prod[5'h7]
@@ -54434,52 +54487,52 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h8
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h8
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h8
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h8
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'h8
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'h8
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h8
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h8
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h8
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h8
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h8
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h8
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h8
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h8
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h8
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h8
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h8
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h8
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_86
-                        ? _GEN_88 & ~_issuer_io_out_prod_valid[5'h8] | _GEN_621 | _GEN_620
-                        : _GEN_621 | _GEN_620)
+                        ? _GEN_88 & ~_issuer_io_out_prod_valid[5'h8] | _GEN_622 | _GEN_621
+                        : _GEN_622 | _GEN_621)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h8]
                            ? _issuer_io_out_prod[5'h8]
@@ -54490,52 +54543,52 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h9
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h9
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h9
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h9
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'h9
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'h9
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h9
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h9
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h9
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h9
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h9
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h9
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h9
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h9
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h9
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h9
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h9
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h9
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_97
-                        ? _GEN_99 & ~_issuer_io_out_prod_valid[5'h9] | _GEN_623 | _GEN_622
-                        : _GEN_623 | _GEN_622)
+                        ? _GEN_99 & ~_issuer_io_out_prod_valid[5'h9] | _GEN_624 | _GEN_623
+                        : _GEN_624 | _GEN_623)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h9]
                            ? _issuer_io_out_prod[5'h9]
@@ -54546,53 +54599,53 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'hA
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'hA
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'hA
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'hA
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'hA
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'hA
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'hA
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'hA
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'hA
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'hA
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'hA
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'hA
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'hA
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'hA
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'hA
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'hA
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'hA
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'hA
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_108
-                        ? _GEN_110 & ~_issuer_io_out_prod_valid[5'hA] | _GEN_625
-                          | _GEN_624
-                        : _GEN_625 | _GEN_624)
+                        ? _GEN_110 & ~_issuer_io_out_prod_valid[5'hA] | _GEN_626
+                          | _GEN_625
+                        : _GEN_626 | _GEN_625)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'hA]
                            ? _issuer_io_out_prod[5'hA]
@@ -54603,53 +54656,53 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'hB
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'hB
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'hB
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'hB
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'hB
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'hB
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'hB
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'hB
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'hB
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'hB
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'hB
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'hB
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'hB
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'hB
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'hB
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'hB
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'hB
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'hB
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_119
-                        ? _GEN_121 & ~_issuer_io_out_prod_valid[5'hB] | _GEN_627
-                          | _GEN_626
-                        : _GEN_627 | _GEN_626)
+                        ? _GEN_121 & ~_issuer_io_out_prod_valid[5'hB] | _GEN_628
+                          | _GEN_627
+                        : _GEN_628 | _GEN_627)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'hB]
                            ? _issuer_io_out_prod[5'hB]
@@ -54660,53 +54713,53 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'hC
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'hC
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'hC
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'hC
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'hC
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'hC
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'hC
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'hC
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'hC
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'hC
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'hC
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'hC
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'hC
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'hC
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'hC
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'hC
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'hC
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'hC
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_130
-                        ? _GEN_132 & ~_issuer_io_out_prod_valid[5'hC] | _GEN_629
-                          | _GEN_628
-                        : _GEN_629 | _GEN_628)
+                        ? _GEN_132 & ~_issuer_io_out_prod_valid[5'hC] | _GEN_630
+                          | _GEN_629
+                        : _GEN_630 | _GEN_629)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'hC]
                            ? _issuer_io_out_prod[5'hC]
@@ -54717,53 +54770,53 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'hD
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'hD
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'hD
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'hD
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'hD
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'hD
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'hD
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'hD
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'hD
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'hD
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'hD
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'hD
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'hD
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'hD
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'hD
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'hD
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'hD
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'hD
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_141
-                        ? _GEN_143 & ~_issuer_io_out_prod_valid[5'hD] | _GEN_631
-                          | _GEN_630
-                        : _GEN_631 | _GEN_630)
+                        ? _GEN_143 & ~_issuer_io_out_prod_valid[5'hD] | _GEN_632
+                          | _GEN_631
+                        : _GEN_632 | _GEN_631)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'hD]
                            ? _issuer_io_out_prod[5'hD]
@@ -54774,53 +54827,53 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'hE
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'hE
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'hE
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'hE
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'hE
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'hE
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'hE
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'hE
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'hE
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'hE
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'hE
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'hE
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'hE
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'hE
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'hE
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'hE
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'hE
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'hE
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_152
-                        ? _GEN_154 & ~_issuer_io_out_prod_valid[5'hE] | _GEN_633
-                          | _GEN_632
-                        : _GEN_633 | _GEN_632)
+                        ? _GEN_154 & ~_issuer_io_out_prod_valid[5'hE] | _GEN_634
+                          | _GEN_633
+                        : _GEN_634 | _GEN_633)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'hE]
                            ? _issuer_io_out_prod[5'hE]
@@ -54831,53 +54884,53 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'hF
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'hF
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'hF
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'hF
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682 & _committer_io_out_robs[rb_index_12].dest == 32'hF
+                            : _GEN_683 & _committer_io_out_robs[rb_index_12].dest == 32'hF
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'hF
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'hF
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'hF
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'hF
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'hF
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'hF
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'hF
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'hF
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'hF
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'hF
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'hF
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'hF
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_163
-                        ? _GEN_165 & ~_issuer_io_out_prod_valid[5'hF] | _GEN_635
-                          | _GEN_634
-                        : _GEN_635 | _GEN_634)
+                        ? _GEN_165 & ~_issuer_io_out_prod_valid[5'hF] | _GEN_636
+                          | _GEN_635
+                        : _GEN_636 | _GEN_635)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'hF]
                            ? _issuer_io_out_prod[5'hF]
@@ -54888,54 +54941,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h10
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h10
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h10
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h10
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h10
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h10
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h10
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h10
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h10
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h10
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h10
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h10
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h10
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h10
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h10
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h10
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h10
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_174
-                        ? _GEN_176 & ~_issuer_io_out_prod_valid[5'h10] | _GEN_637
-                          | _GEN_636
-                        : _GEN_637 | _GEN_636)
+                        ? _GEN_176 & ~_issuer_io_out_prod_valid[5'h10] | _GEN_638
+                          | _GEN_637
+                        : _GEN_638 | _GEN_637)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h10]
                            ? _issuer_io_out_prod[5'h10]
@@ -54946,54 +54999,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h11
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h11
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h11
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h11
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h11
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h11
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h11
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h11
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h11
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h11
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h11
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h11
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h11
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h11
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h11
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h11
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h11
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_185
-                        ? _GEN_187 & ~_issuer_io_out_prod_valid[5'h11] | _GEN_639
-                          | _GEN_638
-                        : _GEN_639 | _GEN_638)
+                        ? _GEN_187 & ~_issuer_io_out_prod_valid[5'h11] | _GEN_640
+                          | _GEN_639
+                        : _GEN_640 | _GEN_639)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h11]
                            ? _issuer_io_out_prod[5'h11]
@@ -55004,54 +55057,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h12
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h12
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h12
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h12
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h12
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h12
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h12
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h12
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h12
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h12
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h12
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h12
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h12
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h12
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h12
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h12
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h12
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_196
-                        ? _GEN_198 & ~_issuer_io_out_prod_valid[5'h12] | _GEN_641
-                          | _GEN_640
-                        : _GEN_641 | _GEN_640)
+                        ? _GEN_198 & ~_issuer_io_out_prod_valid[5'h12] | _GEN_642
+                          | _GEN_641
+                        : _GEN_642 | _GEN_641)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h12]
                            ? _issuer_io_out_prod[5'h12]
@@ -55062,54 +55115,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h13
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h13
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h13
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h13
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h13
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h13
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h13
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h13
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h13
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h13
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h13
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h13
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h13
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h13
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h13
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h13
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h13
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_207
-                        ? _GEN_209 & ~_issuer_io_out_prod_valid[5'h13] | _GEN_643
-                          | _GEN_642
-                        : _GEN_643 | _GEN_642)
+                        ? _GEN_209 & ~_issuer_io_out_prod_valid[5'h13] | _GEN_644
+                          | _GEN_643
+                        : _GEN_644 | _GEN_643)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h13]
                            ? _issuer_io_out_prod[5'h13]
@@ -55120,54 +55173,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h14
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h14
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h14
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h14
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h14
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h14
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h14
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h14
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h14
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h14
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h14
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h14
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h14
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h14
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h14
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h14
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h14
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_218
-                        ? _GEN_220 & ~_issuer_io_out_prod_valid[5'h14] | _GEN_645
-                          | _GEN_644
-                        : _GEN_645 | _GEN_644)
+                        ? _GEN_220 & ~_issuer_io_out_prod_valid[5'h14] | _GEN_646
+                          | _GEN_645
+                        : _GEN_646 | _GEN_645)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h14]
                            ? _issuer_io_out_prod[5'h14]
@@ -55178,54 +55231,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h15
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h15
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h15
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h15
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h15
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h15
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h15
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h15
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h15
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h15
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h15
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h15
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h15
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h15
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h15
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h15
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h15
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_229
-                        ? _GEN_231 & ~_issuer_io_out_prod_valid[5'h15] | _GEN_647
-                          | _GEN_646
-                        : _GEN_647 | _GEN_646)
+                        ? _GEN_231 & ~_issuer_io_out_prod_valid[5'h15] | _GEN_648
+                          | _GEN_647
+                        : _GEN_648 | _GEN_647)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h15]
                            ? _issuer_io_out_prod[5'h15]
@@ -55236,54 +55289,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h16
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h16
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h16
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h16
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h16
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h16
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h16
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h16
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h16
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h16
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h16
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h16
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h16
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h16
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h16
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h16
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h16
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_240
-                        ? _GEN_242 & ~_issuer_io_out_prod_valid[5'h16] | _GEN_649
-                          | _GEN_648
-                        : _GEN_649 | _GEN_648)
+                        ? _GEN_242 & ~_issuer_io_out_prod_valid[5'h16] | _GEN_650
+                          | _GEN_649
+                        : _GEN_650 | _GEN_649)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h16]
                            ? _issuer_io_out_prod[5'h16]
@@ -55294,54 +55347,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h17
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h17
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h17
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h17
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h17
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h17
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h17
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h17
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h17
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h17
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h17
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h17
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h17
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h17
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h17
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h17
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h17
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_251
-                        ? _GEN_253 & ~_issuer_io_out_prod_valid[5'h17] | _GEN_651
-                          | _GEN_650
-                        : _GEN_651 | _GEN_650)
+                        ? _GEN_253 & ~_issuer_io_out_prod_valid[5'h17] | _GEN_652
+                          | _GEN_651
+                        : _GEN_652 | _GEN_651)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h17]
                            ? _issuer_io_out_prod[5'h17]
@@ -55352,54 +55405,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h18
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h18
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h18
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h18
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h18
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h18
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h18
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h18
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h18
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h18
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h18
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h18
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h18
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h18
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h18
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h18
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h18
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_262
-                        ? _GEN_264 & ~_issuer_io_out_prod_valid[5'h18] | _GEN_653
-                          | _GEN_652
-                        : _GEN_653 | _GEN_652)
+                        ? _GEN_264 & ~_issuer_io_out_prod_valid[5'h18] | _GEN_654
+                          | _GEN_653
+                        : _GEN_654 | _GEN_653)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h18]
                            ? _issuer_io_out_prod[5'h18]
@@ -55410,54 +55463,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h19
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h19
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h19
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h19
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h19
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h19
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h19
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h19
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h19
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h19
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h19
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h19
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h19
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h19
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h19
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h19
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h19
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_273
-                        ? _GEN_275 & ~_issuer_io_out_prod_valid[5'h19] | _GEN_655
-                          | _GEN_654
-                        : _GEN_655 | _GEN_654)
+                        ? _GEN_275 & ~_issuer_io_out_prod_valid[5'h19] | _GEN_656
+                          | _GEN_655
+                        : _GEN_656 | _GEN_655)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h19]
                            ? _issuer_io_out_prod[5'h19]
@@ -55468,54 +55521,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h1A
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h1A
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h1A
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h1A
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h1A
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h1A
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h1A
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h1A
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h1A
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h1A
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h1A
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h1A
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h1A
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h1A
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h1A
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h1A
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h1A
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_284
-                        ? _GEN_286 & ~_issuer_io_out_prod_valid[5'h1A] | _GEN_657
-                          | _GEN_656
-                        : _GEN_657 | _GEN_656)
+                        ? _GEN_286 & ~_issuer_io_out_prod_valid[5'h1A] | _GEN_658
+                          | _GEN_657
+                        : _GEN_658 | _GEN_657)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h1A]
                            ? _issuer_io_out_prod[5'h1A]
@@ -55526,54 +55579,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h1B
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h1B
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h1B
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h1B
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h1B
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h1B
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h1B
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h1B
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h1B
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h1B
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h1B
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h1B
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h1B
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h1B
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h1B
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h1B
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h1B
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_295
-                        ? _GEN_297 & ~_issuer_io_out_prod_valid[5'h1B] | _GEN_659
-                          | _GEN_658
-                        : _GEN_659 | _GEN_658)
+                        ? _GEN_297 & ~_issuer_io_out_prod_valid[5'h1B] | _GEN_660
+                          | _GEN_659
+                        : _GEN_660 | _GEN_659)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h1B]
                            ? _issuer_io_out_prod[5'h1B]
@@ -55584,54 +55637,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h1C
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h1C
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h1C
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h1C
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h1C
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h1C
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h1C
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h1C
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h1C
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h1C
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h1C
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h1C
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h1C
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h1C
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h1C
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h1C
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h1C
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_306
-                        ? _GEN_308 & ~_issuer_io_out_prod_valid[5'h1C] | _GEN_661
-                          | _GEN_660
-                        : _GEN_661 | _GEN_660)
+                        ? _GEN_308 & ~_issuer_io_out_prod_valid[5'h1C] | _GEN_662
+                          | _GEN_661
+                        : _GEN_662 | _GEN_661)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h1C]
                            ? _issuer_io_out_prod[5'h1C]
@@ -55642,54 +55695,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h1D
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h1D
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h1D
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h1D
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h1D
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h1D
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h1D
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h1D
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h1D
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h1D
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h1D
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h1D
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h1D
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h1D
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h1D
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h1D
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h1D
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_317
-                        ? _GEN_319 & ~_issuer_io_out_prod_valid[5'h1D] | _GEN_663
-                          | _GEN_662
-                        : _GEN_663 | _GEN_662)
+                        ? _GEN_319 & ~_issuer_io_out_prod_valid[5'h1D] | _GEN_664
+                          | _GEN_663
+                        : _GEN_664 | _GEN_663)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h1D]
                            ? _issuer_io_out_prod[5'h1D]
@@ -55700,54 +55753,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h1E
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h1E
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h1E
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h1E
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h1E
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h1E
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h1E
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h1E
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h1E
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h1E
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h1E
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h1E
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h1E
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h1E
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h1E
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h1E
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h1E
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_328
-                        ? _GEN_330 & ~_issuer_io_out_prod_valid[5'h1E] | _GEN_665
-                          | _GEN_664
-                        : _GEN_665 | _GEN_664)
+                        ? _GEN_330 & ~_issuer_io_out_prod_valid[5'h1E] | _GEN_666
+                          | _GEN_665
+                        : _GEN_666 | _GEN_665)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h1E]
                            ? _issuer_io_out_prod[5'h1E]
@@ -55758,54 +55811,54 @@ module CPU(
             (io_flush_valid
                ? 32'hFFFFFFFF
                : _committer_io_out_flush
-                   ? (_GEN_684 & _committer_io_out_robs[rb_index_14].dest == 32'h1F
+                   ? (_GEN_685 & _committer_io_out_robs[rb_index_14].dest == 32'h1F
                         ? _committer_io_out_robs[rb_index_14].id
-                        : _GEN_683 & _committer_io_out_robs[rb_index_13].dest == 32'h1F
+                        : _GEN_684 & _committer_io_out_robs[rb_index_13].dest == 32'h1F
                             ? _committer_io_out_robs[rb_index_13].id
-                            : _GEN_682
+                            : _GEN_683
                               & _committer_io_out_robs[rb_index_12].dest == 32'h1F
                                 ? _committer_io_out_robs[rb_index_12].id
-                                : _GEN_681
+                                : _GEN_682
                                   & _committer_io_out_robs[rb_index_11].dest == 32'h1F
                                     ? _committer_io_out_robs[rb_index_11].id
-                                    : _GEN_680
+                                    : _GEN_681
                                       & _committer_io_out_robs[rb_index_10].dest == 32'h1F
                                         ? _committer_io_out_robs[rb_index_10].id
-                                        : _GEN_679
+                                        : _GEN_680
                                           & _committer_io_out_robs[rb_index_9].dest == 32'h1F
                                             ? _committer_io_out_robs[rb_index_9].id
-                                            : _GEN_678
+                                            : _GEN_679
                                               & _committer_io_out_robs[rb_index_8].dest == 32'h1F
                                                 ? _committer_io_out_robs[rb_index_8].id
-                                                : _GEN_677
+                                                : _GEN_678
                                                   & _committer_io_out_robs[rb_index_7].dest == 32'h1F
                                                     ? _committer_io_out_robs[rb_index_7].id
-                                                    : _GEN_676
+                                                    : _GEN_677
                                                       & _committer_io_out_robs[rb_index_6].dest == 32'h1F
                                                         ? _committer_io_out_robs[rb_index_6].id
-                                                        : _GEN_675
+                                                        : _GEN_676
                                                           & _committer_io_out_robs[rb_index_5].dest == 32'h1F
                                                             ? _committer_io_out_robs[rb_index_5].id
-                                                            : _GEN_674
+                                                            : _GEN_675
                                                               & _committer_io_out_robs[rb_index_4].dest == 32'h1F
                                                                 ? _committer_io_out_robs[rb_index_4].id
-                                                                : _GEN_673
+                                                                : _GEN_674
                                                                   & _committer_io_out_robs[rb_index_3].dest == 32'h1F
                                                                     ? _committer_io_out_robs[rb_index_3].id
-                                                                    : _GEN_672
+                                                                    : _GEN_673
                                                                       & _committer_io_out_robs[rb_index_2].dest == 32'h1F
                                                                         ? _committer_io_out_robs[rb_index_2].id
-                                                                        : _GEN_671
+                                                                        : _GEN_672
                                                                           & _committer_io_out_robs[rb_index_1].dest == 32'h1F
                                                                             ? _committer_io_out_robs[rb_index_1].id
-                                                                            : _GEN_670
+                                                                            : _GEN_671
                                                                               & _committer_io_out_robs[rb_index].dest == 32'h1F
                                                                                 ? _committer_io_out_robs[rb_index].id
                                                                                 : 32'hFFFFFFFF)
                    : (_GEN_339
-                        ? _GEN_341 & ~_issuer_io_out_prod_valid[5'h1F] | _GEN_667
-                          | _GEN_666
-                        : _GEN_667 | _GEN_666)
+                        ? _GEN_341 & ~_issuer_io_out_prod_valid[5'h1F] | _GEN_668
+                          | _GEN_667
+                        : _GEN_668 | _GEN_667)
                        ? 32'hFFFFFFFF
                        : _issuer_io_out_prod_valid[5'h1F]
                            ? _issuer_io_out_prod[5'h1F]
@@ -55818,33 +55871,33 @@ module CPU(
                     : _issuer_io_out_new_pc_val)
                : fetch_complete ? fetch_next_pc : pc.value),
           prod: pc.prod};
-      halt <= _GEN_566 | halt | _committer_io_out_halt;
+      halt <= _GEN_567 | halt | _committer_io_out_halt;
       read_busy[4'h0] <=
-        _GEN_718 & read_selected_owner == 4'h0 | ~(read_r_fire & ~(|_GEN_548))
+        _GEN_722 & read_selected_owner == 4'h0 | ~(read_r_fire & ~(|_GEN_548))
         & read_busy[4'h0];
       read_busy[4'h1] <=
-        _GEN_718 & read_selected_owner == 4'h1 | ~(read_r_fire & _GEN_548 == 4'h1)
+        _GEN_722 & read_selected_owner == 4'h1 | ~(read_r_fire & _GEN_548 == 4'h1)
         & read_busy[4'h1];
       read_busy[4'h2] <=
-        _GEN_718 & read_selected_owner == 4'h2 | ~(read_r_fire & _GEN_548 == 4'h2)
+        _GEN_722 & read_selected_owner == 4'h2 | ~(read_r_fire & _GEN_548 == 4'h2)
         & read_busy[4'h2];
       read_busy[4'h3] <=
-        _GEN_718 & read_selected_owner == 4'h3 | ~(read_r_fire & _GEN_548 == 4'h3)
+        _GEN_722 & read_selected_owner == 4'h3 | ~(read_r_fire & _GEN_548 == 4'h3)
         & read_busy[4'h3];
       read_busy[4'h4] <=
-        _GEN_718 & read_selected_owner == 4'h4 | ~_GEN_550 & read_busy[4'h4];
+        _GEN_722 & read_selected_owner == 4'h4 | ~_GEN_550 & read_busy[4'h4];
       read_busy[4'h5] <=
-        _GEN_718 & read_selected_owner == 4'h5 | ~_GEN_556 & read_busy[4'h5];
+        _GEN_722 & read_selected_owner == 4'h5 | ~_GEN_556 & read_busy[4'h5];
       read_busy[4'h6] <=
-        _GEN_718 & read_selected_owner == 4'h6 | ~_GEN_559 & read_busy[4'h6];
+        _GEN_722 & read_selected_owner == 4'h6 | ~_GEN_559 & read_busy[4'h6];
       read_busy[4'h7] <=
-        _GEN_718 & read_selected_owner == 4'h7 | ~_GEN_563 & read_busy[4'h7];
+        _GEN_722 & read_selected_owner == 4'h7 | ~_GEN_563 & read_busy[4'h7];
       read_busy[4'h8] <=
-        _GEN_718 & read_selected_owner == 4'h8 | ~(read_r_fire & _GEN_548 == 4'h8)
+        _GEN_722 & read_selected_owner == 4'h8 | ~(read_r_fire & _GEN_548 == 4'h8)
         & read_busy[4'h8];
-      read_pending <= _GEN_718 | ~read_ar_fire & read_pending;
+      read_pending <= _GEN_722 | ~read_ar_fire & read_pending;
       read_discard <=
-        ~_GEN_718 & (redirect & read_pending & read_owner < 4'h4 | read_discard);
+        ~_GEN_722 & (redirect & read_pending & read_owner < 4'h4 | read_discard);
       if (read_ar_fire & read_tail == 3'h0)
         read_discards[3'h0] <= _read_discards_T_2;
       else
@@ -55895,71 +55948,76 @@ module CPU(
         else
           read_count <= read_count - 4'h1;
       end
-      if (_readBlockedByWrite_T_5) begin
-        if (_GEN_721)
-          Dcache_waiting <= 2'h1;
-        write_mmio <= ~_Dcache_io_out_wvalid & (_GEN_720 | write_mmio);
-        aw_sent <= ~_GEN_721 & aw_sent;
-        w_sent <= ~_GEN_721 & w_sent;
+      if (write_b_fire)
+        write_head <= write_head + 2'h1;
+      if (write_push)
+        write_tail <= write_tail + 2'h1;
+      if (write_send_done)
+        write_send <= write_send + 2'h1;
+      if (~(write_push == write_b_fire)) begin
+        if (write_push)
+          write_count <= write_count + 3'h1;
+        else
+          write_count <= write_count - 3'h1;
       end
-      else begin
-        if (_io_wvalid_T) begin
-          if ((aw_sent | io_awready) & (w_sent | io_wready))
-            Dcache_waiting <= 2'h2;
-        end
-        else if (io_bvalid)
-          Dcache_waiting <= 2'h0;
-        aw_sent <= _io_wvalid_T & _io_awvalid_T_2 & io_awready | aw_sent;
-        w_sent <= _io_wvalid_T & _io_wvalid_T_2 & io_wready | w_sent;
+      if (~(write_push == write_send_done)) begin
+        if (write_push)
+          write_pending_count <= write_pending_count + 3'h1;
+        else
+          write_pending_count <= write_pending_count - 3'h1;
       end
+      write_exit_queued <=
+        ~_GEN_567 & (_GEN_566 & ~_Dcache_io_out_wvalid & _GEN_724 | write_exit_queued);
+      aw_sent <= ~write_send_done & (_io_awvalid_T_1 & io_awready | aw_sent);
+      w_sent <= ~write_send_done & (_io_wvalid_T_1 & io_wready | w_sent);
       load_valid[2'h0] <=
-        _GEN_541 & ~_GEN_547 & _GEN_702
-        | (~_Dcache_io_out_done | committer_waiting | ~(load_dcache_active & _GEN_696))
+        _GEN_541 & ~_GEN_547 & _GEN_706
+        | (~_Dcache_io_out_done | committer_waiting | ~(load_dcache_active & _GEN_700))
         & load_valid[2'h0];
       load_valid[2'h1] <=
-        _GEN_541 & ~_GEN_547 & _GEN_703
-        | (~_Dcache_io_out_done | committer_waiting | ~(load_dcache_active & _GEN_697))
+        _GEN_541 & ~_GEN_547 & _GEN_707
+        | (~_Dcache_io_out_done | committer_waiting | ~(load_dcache_active & _GEN_701))
         & load_valid[2'h1];
       load_valid[2'h2] <=
-        _GEN_541 & ~_GEN_547 & _GEN_704
-        | (~_Dcache_io_out_done | committer_waiting | ~(load_dcache_active & _GEN_698))
+        _GEN_541 & ~_GEN_547 & _GEN_708
+        | (~_Dcache_io_out_done | committer_waiting | ~(load_dcache_active & _GEN_702))
         & load_valid[2'h2];
       load_valid[2'h3] <=
-        _GEN_541 & ~_GEN_547 & _GEN_705
+        _GEN_541 & ~_GEN_547 & _GEN_709
         | (~_Dcache_io_out_done | committer_waiting
            | ~(load_dcache_active & (&load_dcache_slot))) & load_valid[2'h3];
       load_returned[2'h0] <=
         _GEN_555
         | (_GEN_541
              ? ((|_GEN)
-                  ? replay_response & _GEN_699 | load_returned[2'h0]
-                  : _GEN_706 & load_returned[2'h0])
+                  ? replay_response & _GEN_703 | load_returned[2'h0]
+                  : _GEN_710 & load_returned[2'h0])
              : load_returned[2'h0]);
       load_returned[2'h1] <=
         _GEN_558
         | (_GEN_541
              ? ((|_GEN)
-                  ? replay_response & _GEN_700 | load_returned[2'h1]
-                  : _GEN_707 & load_returned[2'h1])
+                  ? replay_response & _GEN_704 | load_returned[2'h1]
+                  : _GEN_711 & load_returned[2'h1])
              : load_returned[2'h1]);
       load_returned[2'h2] <=
         _GEN_562
         | (_GEN_541
              ? ((|_GEN)
-                  ? replay_response & _GEN_701 | load_returned[2'h2]
-                  : _GEN_708 & load_returned[2'h2])
+                  ? replay_response & _GEN_705 | load_returned[2'h2]
+                  : _GEN_712 & load_returned[2'h2])
              : load_returned[2'h2]);
       load_returned[2'h3] <=
         _GEN_565
         | (_GEN_541
              ? ((|_GEN)
                   ? replay_response & (&replay_slot) | load_returned[2'h3]
-                  : _GEN_709 & load_returned[2'h3])
+                  : _GEN_713 & load_returned[2'h3])
              : load_returned[2'h3]);
       load_dcache_active <=
-        ~(_GEN_718 & _GEN_719)
+        ~(_GEN_722 & _GEN_723)
         & (_GEN_546 | (~_Dcache_io_out_done | committer_waiting) & load_dcache_active);
-      load_cancel <= _GEN_718 & _GEN_719;
+      load_cancel <= _GEN_722 & _GEN_723;
       if (store_pop) begin
         if (&store_head)
           store_head <= 2'h0;
@@ -55984,10 +56042,10 @@ module CPU(
         ~store_pop
         & (_Dcache_io_out_done & committer_waiting & (|_GEN_348) | store_retire_pending);
       fetch_active <= ~redirect & (fetch_start | ~fetch_complete & fetch_active);
-      fetch_done[2'h0] <= ~_GEN_668 & (_GEN_692 | fetch_done[2'h0]);
-      fetch_done[2'h1] <= ~_GEN_668 & (_GEN_693 | fetch_done[2'h1]);
-      fetch_done[2'h2] <= ~_GEN_668 & (_GEN_694 | fetch_done[2'h2]);
-      fetch_done[2'h3] <= ~_GEN_668 & (_GEN_695 | fetch_done[2'h3]);
+      fetch_done[2'h0] <= ~_GEN_669 & (_GEN_696 | fetch_done[2'h0]);
+      fetch_done[2'h1] <= ~_GEN_669 & (_GEN_697 | fetch_done[2'h1]);
+      fetch_done[2'h2] <= ~_GEN_669 & (_GEN_698 | fetch_done[2'h2]);
+      fetch_done[2'h3] <= ~_GEN_669 & (_GEN_699 | fetch_done[2'h3]);
       if (fetch_start)
         fetch_group_num <= (|_GEN_496) ? {29'h0, {1'h0, btb_lane} + 3'h1} : 32'h4;
       cdbs[3'h0] <=
@@ -56021,67 +56079,77 @@ module CPU(
           dest: (io_flush_valid ? 32'h0 : _bru_io_out_cdb.dest),
           value: (io_flush_valid ? 32'h0 : _bru_io_out_cdb.value)};
     end
-    if (_GEN_718) begin
+    if (_GEN_722) begin
       read_addr <= read_selected_addr;
       read_owner <= read_selected_owner;
     end
     if (read_ar_fire)
       read_owners[read_tail] <= read_owner;
-    if (_readBlockedByWrite_T_5) begin
+    if (_GEN_566) begin
       if (_Dcache_io_out_wvalid) begin
-        write_addr <= _Dcache_io_out_waddr;
-        write_data <= _Dcache_io_out_wdata;
-        write_mask <= 4'hF;
+        write_addrs[write_tail] <= _Dcache_io_out_waddr;
+        write_datas[write_tail] <= _Dcache_io_out_wdata;
+        write_masks[write_tail] <= 4'hF;
+        write_mmios[2'h0] <= ~_GEN_686 & write_mmios[2'h0];
+        write_mmios[2'h1] <= ~_GEN_687 & write_mmios[2'h1];
+        write_mmios[2'h2] <= ~_GEN_688 & write_mmios[2'h2];
+        write_mmios[2'h3] <= ~(&write_tail) & write_mmios[2'h3];
       end
-      else if (_GEN_720) begin
-        write_addr <= _committer_io_out_store_addr;
-        write_data <= _committer_io_out_store_value;
-        write_mask <= _committer_io_out_store_mask;
+      else begin
+        if (_GEN_724) begin
+          write_addrs[write_tail] <= _committer_io_out_store_addr;
+          write_datas[write_tail] <= _committer_io_out_store_value;
+          write_masks[write_tail] <= _committer_io_out_store_mask;
+        end
+        write_mmios[2'h0] <= _GEN_724 & _GEN_686 | write_mmios[2'h0];
+        write_mmios[2'h1] <= _GEN_724 & _GEN_687 | write_mmios[2'h1];
+        write_mmios[2'h2] <= _GEN_724 & _GEN_688 | write_mmios[2'h2];
+        write_mmios[2'h3] <= _GEN_724 & (&write_tail) | write_mmios[2'h3];
       end
     end
-    if (_GEN_718 & _GEN_719 & _GEN_696)
+    if (_GEN_722 & _GEN_723 & _GEN_700)
       load_stage[2'h0] <= 2'h1;
     else if (_GEN_551)
       load_stage[2'h0] <= 2'h2;
     else if (_GEN_541) begin
       if (|_GEN) begin
-        if (_GEN_699)
+        if (_GEN_703)
           load_stage[2'h0] <= 2'h3;
       end
-      else if (_GEN_706) begin
+      else if (_GEN_710) begin
       end
       else
         load_stage[2'h0] <= 2'h0;
     end
-    if (_GEN_718 & _GEN_719 & _GEN_697)
+    if (_GEN_722 & _GEN_723 & _GEN_701)
       load_stage[2'h1] <= 2'h1;
     else if (_GEN_557)
       load_stage[2'h1] <= 2'h2;
     else if (_GEN_541) begin
       if (|_GEN) begin
-        if (_GEN_700)
+        if (_GEN_704)
           load_stage[2'h1] <= 2'h3;
       end
-      else if (_GEN_707) begin
+      else if (_GEN_711) begin
       end
       else
         load_stage[2'h1] <= 2'h0;
     end
-    if (_GEN_718 & _GEN_719 & _GEN_698)
+    if (_GEN_722 & _GEN_723 & _GEN_702)
       load_stage[2'h2] <= 2'h1;
     else if (_GEN_560)
       load_stage[2'h2] <= 2'h2;
     else if (_GEN_541) begin
       if (|_GEN) begin
-        if (_GEN_701)
+        if (_GEN_705)
           load_stage[2'h2] <= 2'h3;
       end
-      else if (_GEN_708) begin
+      else if (_GEN_712) begin
       end
       else
         load_stage[2'h2] <= 2'h0;
     end
-    if (_GEN_718 & _GEN_719 & (&load_dcache_slot))
+    if (_GEN_722 & _GEN_723 & (&load_dcache_slot))
       load_stage[2'h3] <= 2'h1;
     else if (_GEN_564)
       load_stage[2'h3] <= 2'h2;
@@ -56090,24 +56158,24 @@ module CPU(
         if (&replay_slot)
           load_stage[2'h3] <= 2'h3;
       end
-      else if (_GEN_709) begin
+      else if (_GEN_713) begin
       end
       else
         load_stage[2'h3] <= 2'h0;
     end
-    if (~_GEN_541 | _GEN_547 | ~_GEN_702) begin
+    if (~_GEN_541 | _GEN_547 | ~_GEN_706) begin
     end
     else
       load_addr[2'h0] <= _lsu_lsuIO_out_addr;
-    if (~_GEN_541 | _GEN_547 | ~_GEN_703) begin
+    if (~_GEN_541 | _GEN_547 | ~_GEN_707) begin
     end
     else
       load_addr[2'h1] <= _lsu_lsuIO_out_addr;
-    if (~_GEN_541 | _GEN_547 | ~_GEN_704) begin
+    if (~_GEN_541 | _GEN_547 | ~_GEN_708) begin
     end
     else
       load_addr[2'h2] <= _lsu_lsuIO_out_addr;
-    if (~_GEN_541 | _GEN_547 | ~_GEN_705) begin
+    if (~_GEN_541 | _GEN_547 | ~_GEN_709) begin
     end
     else
       load_addr[2'h3] <= _lsu_lsuIO_out_addr;
@@ -56132,19 +56200,19 @@ module CPU(
       store_buffer_value[store_tail] <= _committer_io_out_store_value;
       store_buffer_mask[store_tail] <= _committer_io_out_store_mask;
     end
-    if (_GEN_692)
+    if (_GEN_696)
       fetch_data[2'h0] <= _Icache_0_io_out_rdata;
-    if (_GEN_693)
+    if (_GEN_697)
       fetch_data[2'h1] <= _Icache_1_io_out_rdata;
-    if (_GEN_694)
+    if (_GEN_698)
       fetch_data[2'h2] <= _Icache_2_io_out_rdata;
-    if (_GEN_695)
+    if (_GEN_699)
       fetch_data[2'h3] <= _Icache_3_io_out_rdata;
     if (fetch_start) begin
-      fetch_predictor[2'h0] <= _GEN_685[fetch_pc[3:2]];
-      fetch_predictor[2'h1] <= _GEN_686[fetch_pc[3:2]];
-      fetch_predictor[2'h2] <= _GEN_687[fetch_pc[3:2]];
-      fetch_predictor[2'h3] <= _GEN_688[fetch_pc[3:2]];
+      fetch_predictor[2'h0] <= _GEN_689[fetch_pc[3:2]];
+      fetch_predictor[2'h1] <= _GEN_690[fetch_pc[3:2]];
+      fetch_predictor[2'h2] <= _GEN_691[fetch_pc[3:2]];
+      fetch_predictor[2'h3] <= _GEN_692[fetch_pc[3:2]];
       if (|_GEN_496)
         fetch_next_pc <= _predictor_io_btb_target[btb_lane];
       else
@@ -56152,9 +56220,9 @@ module CPU(
     end
     if (fetch_complete) begin
       decode_predictor[2'h0] <= fetch_predictor[pc.value[3:2]];
-      decode_predictor[2'h1] <= _GEN_689[pc.value[3:2]];
-      decode_predictor[2'h2] <= _GEN_690[pc.value[3:2]];
-      decode_predictor[2'h3] <= _GEN_691[pc.value[3:2]];
+      decode_predictor[2'h1] <= _GEN_693[pc.value[3:2]];
+      decode_predictor[2'h2] <= _GEN_694[pc.value[3:2]];
+      decode_predictor[2'h3] <= _GEN_695[pc.value[3:2]];
     end
   end // always @(posedge)
   Cache Icache_0 (
@@ -56252,7 +56320,7 @@ module CPU(
     .io_new_valid      (read_r_fire & _GEN_548 == 4'h8),
     .io_new_data       (_GEN_518 ? _Dcache_io_new_data_T : io_rdata),
     .io_clear_status   (load_cancel),
-    .io_store_received (_readBlockedByWrite_T_5 & _Dcache_io_out_wvalid),
+    .io_store_received (_GEN_566 & _Dcache_io_out_wvalid),
     .io_out_ready      (_Dcache_io_out_ready),
     .io_out_done       (_Dcache_io_out_done),
     .io_out_neednew    (_Dcache_io_out_neednew),
@@ -56270,7 +56338,7 @@ module CPU(
     .io_in_robs             (_issuer_io_out_ROB),
     .io_cdbs                (cdbs),
     .io_clear_valid         (io_flush_valid),
-    .io_store_received      (_GEN_566 | store_push),
+    .io_store_received      (_GEN_567 | store_push),
     .io_out_store_valid     (_committer_io_out_store_valid),
     .io_out_store_addr      (_committer_io_out_store_addr),
     .io_out_store_value     (_committer_io_out_store_value),
@@ -56410,7 +56478,7 @@ module CPU(
     .reset                  (reset),
     .io_valid_num
       ((|(_issuer_io_out_valid[31:2])) & _GEN_478 ? _GEN_439 + 32'h1 : _GEN_439),
-    .io_rs                  ({{_GEN_567}, {_GEN_568}, {_GEN_569}, {_GEN_570}}),
+    .io_rs                  ({{_GEN_568}, {_GEN_569}, {_GEN_570}, {_GEN_571}}),
     .io_cdbs                (cdbs),
     .io_clear_valid         (io_flush_valid),
     .io_clear_id            (_committer_io_out_flushval),
@@ -56481,7 +56549,7 @@ module CPU(
       ((|(_issuer_io_out_valid[31:2])) & _issuer_io_out_executer_type[2'h3] == 32'h5
          ? _GEN_440 + 32'h1
          : _GEN_440),
-    .io_rs           ({{_GEN_571}, {_GEN_572}, {_GEN_573}, {_GEN_574}}),
+    .io_rs           ({{_GEN_572}, {_GEN_573}, {_GEN_574}, {_GEN_575}}),
     .io_cdbs         (cdbs),
     .io_clear_valid  (io_flush_valid),
     .io_clear_id     (_committer_io_out_flushval),
@@ -56581,8 +56649,7 @@ module CPU(
         {_alus_0_io_out_space}}),
     .io_committer_space    (_committer_io_out_space),
     .io_reg
-      ({{_GEN_575},
-        {_GEN_576},
+      ({{_GEN_576},
         {_GEN_577},
         {_GEN_578},
         {_GEN_579},
@@ -56612,6 +56679,7 @@ module CPU(
         {_GEN_603},
         {_GEN_604},
         {_GEN_605},
+        {_GEN_606},
         {regs[5'h0]}}),
     .io_robs               (_committer_io_out_robs),
     .io_predictor_result   (decode_predictor),
@@ -56697,12 +56765,12 @@ module CPU(
   assign io_araddr = read_addr;
   assign io_arvalid = read_pending;
   assign io_rready = |read_count;
-  assign io_awaddr = write_addr;
-  assign io_awvalid = _io_awvalid_T_2;
-  assign io_wdata = write_data;
-  assign io_wstrb = write_mask;
-  assign io_wvalid = _io_wvalid_T_2;
-  assign io_bready = Dcache_waiting == 2'h2;
+  assign io_awaddr = write_addrs[write_send];
+  assign io_awvalid = _io_awvalid_T_1;
+  assign io_wdata = write_datas[write_send];
+  assign io_wstrb = write_masks[write_send];
+  assign io_wvalid = _io_wvalid_T_1;
+  assign io_bready = _io_bready_T;
 endmodule
 
 module student_top(

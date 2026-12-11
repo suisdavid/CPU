@@ -1,13 +1,13 @@
 # 本地 IPC 测试和综合
 
-适用分支：`main`。2026-12-01 已按用户要求撤回 RAS 实验，整合基于 `9cd47fc`（Backup before RAS experiment）的已验证提前恢复版本。所有工程内命令均从仓库根目录执行，不是从 `CPU-chisel/` 执行。
+适用分支：`codex/ipc-20261211`。本检查点基于 `2a5e1d1`，加入 CDB 退休旁路及四项 AXI 写回队列，D-cache 保持 4 KiB，没有 RAS。所有工程内命令均从仓库根目录执行，不是从 `CPU-chisel/` 执行。
 
 ## 1. 代码和环境
 
 新克隆：
 
 ```bash
-git clone --branch main --recurse-submodules https://github.com/suisdavid/CPU.git
+git clone --branch codex/ipc-20261211 --recurse-submodules https://github.com/suisdavid/CPU.git
 cd CPU
 ```
 
@@ -15,8 +15,8 @@ cd CPU
 
 ```bash
 git fetch origin
-git switch main
-git pull --ff-only origin main
+git switch codex/ipc-20261211
+git pull --ff-only origin codex/ipc-20261211
 git submodule update --init --recursive
 ```
 
@@ -45,7 +45,7 @@ sv2v --version
 sta -version
 ```
 
-历史验证环境为 Scala 2.13.12、Chisel 6.4.0、firtool 1.62.0、Verilator 5.020。Scala/Chisel 版本由源码 directives 指定，`--jvm system` 使用容器的 JDK 21。课程 Dockerfile 固定 Yosys commit `70a11c6bf0e8dd669f56c7da3587f78b405138e2` 和对应 ABC。
+本检查点验证环境为 Scala 2.13.12、Chisel 6.4.0、firtool 1.62.0、Verilator 5.032；Docker 镜像为历史工具配置，本轮未重新构建镜像。Scala/Chisel 版本由源码 directives 指定，`--jvm system` 使用容器的 JDK 21。课程 Dockerfile 固定 Yosys commit `70a11c6bf0e8dd669f56c7da3587f78b405138e2` 和对应 ABC。
 
 ### OpenSTA 链接报 `lto1: internal compiler error`
 
@@ -71,7 +71,7 @@ make perf APPIMAGE= SIM=build/local/sim MAX_CYCLES=100000000 LATENCY=10 \
 
 默认集合由 `testcases/perf_*` 自动发现，包含且仅包含 `perf_median`、`perf_multiply`、`perf_qsort`、`perf_rsort`、`perf_towers` 和 `perf_vvadd`。`config.mk` 不再配置 correctness 程序作为默认 IPC benchmark。
 
-`SIM=` 复用刚刚构建的仿真器。终端列出六项的 instructions、cycles、IPC，最后一行是这六项的 `GEOMEAN`；文本保存在 `build/local/ipc.txt`。当前256 sets/4-way、BTB、store/load replay合并及提前误预测恢复版本在 `LATENCY=10` 下实测 GEOMEAN 为 **0.5869**，同设置的 `9cd47fc` 基线为 **0.5610**（+4.62%）。六项均少于默认 100 万周期；命令保留更高的周期上限以兼容后续修改。
+`SIM=` 复用刚刚构建的仿真器。终端列出六项的 instructions、cycles、IPC，最后一行是这六项的 `GEOMEAN`；文本保存在 `build/local/ipc.txt`。2026-12-11 检查点在 `LATENCY=10` 下实测 GEOMEAN 为 **0.83070833**，本次重测父提交 `2a5e1d1` 为 **0.76494971**（+8.60%）。六项均少于默认 100 万周期；命令保留更高的周期上限以兼容后续修改。
 
 只运行一个官方性能用例：
 
@@ -102,6 +102,20 @@ PY
 
 这些统计只覆盖已提交的**条件分支方向**，不包括 JAL/JALR 目标预测，也不直接表示 BTB 命中率。11 月 29 日 BTB 实验前后总方向准确率为 79.80% 与 79.83%，当时 `qsort` 为 71.46%，`towers` 为 65.13%；这是历史测量，不是本轮提前恢复版本的新预测准确率。因此当时 BTB 的 IPC 收益来自 fetch 目标重定向，而不是方向表准确率提高。
 
+### 流水线观察与写回背压
+
+将上面的统计命令前缀改成 `CPU_STATS=1 PREDICTOR_STATS=1`，并将最后的过滤条件改为 `x.startswith(('PIPELINE', 'PREDICTOR'))`，即可同时打印内部队列、load/replay、store 和写事务观察值。只使用 `scripts/testcase.py --kind perf` 会汇总 IPC 而不转发这些原始 stderr 行。计数按默认 16 项 ROB、4 个 LSU slot 定义；它们可重叠，`rob_unready` 是旁路前的寄存 ready，`issued` 包括错误路径，不能相加当作互斥停顿占比。标量化 RTL 若没有可访问字段会报告 `available=0`。
+
+```bash
+python3 tests/build_stress.py --verilator verilator --out build/stress-local --jobs 2
+python3 tests/regression.py --sim build/stress-local/sim --stress
+AXI_WRITE_DEPTH=4 python3 tests/regression.py --sim build/stress-local/sim --stress
+AXI_WRITE_DEPTH=4 AXI_B_DELAY=1000 AXI_WRITE_ON_B=1 python3 tests/regression.py --sim build/stress-local/sim --stress
+AXI_READ_DEPTH=1 python3 tests/regression.py --sim build/stress-local/sim --stress --seeds 0
+```
+
+`AXI_WRITE_DEPTH` 控制从机允许的未完成写响应数，默认 1；`AXI_B_DELAY` 默认 LATENCY+1，再叠加随机延迟；设置 `AXI_WRITE_ON_B` 后内存直到 B 握手才更新，用于检测 load 是否越过尚未完成的写回。仿真器 stderr 的 `max_outstanding_writes` 是实际覆盖数，不能用配置深度代替。每组完整回归为 21 个程序、6,681 项检查；定向程序为 1,661 项。
+
 正确性检查与上述六项性能统计分开：使用 CPU-Simulator 19 个既有测试中排除 `pi`、`qsort` 的 17 项，不添加新的 benchmark。`tests/regression.py` 中的定向和随机程序仅作功能回归：
 
 ```bash
@@ -115,13 +129,13 @@ for case_dir in testcases/correctness_*; do
 done
 ```
 
-正确性用例 `tak` 的历史周期数为 1,884,271，因此需要提高周期上限。若使用 Verilator 5.032，chiseltest 6 的模块测试出现缺少 `__pch.h.fast` / `__pch.h.slow` 的构建错误，可在这两条 Scala 测试命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='` 禁用不兼容的预编译头标志；本轮使用此设置通过测试。
+正确性用例 `tak` 的本检查点周期数为 1,149,947，因此需要提高周期上限。若使用 Verilator 5.032，chiseltest 6 的模块测试出现缺少 `__pch.h.fast` / `__pch.h.slow` 的构建错误，可在这两条 Scala 测试命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='` 禁用不兼容的预编译头标志；本轮 CommitterTests 使用此设置通过；算术和 LSU 独立测试沿用此前记录，本轮未重跑。
 
 ## 3. 课程默认综合：面积和时序
 
-### 有边界的 FakeRAM 估算（本次使用）
+### 有边界的 FakeRAM 估算（历史准备记录）
 
-本次使用 Docker `cpu2026-local`：Yosys 0.63 (`70a11c6bf`)、sv2v 0.0.13、Verilator 5.020、OpenSTA 3.1.0、Python 3.12.3。当前容器可用内存约 7.2 GiB，低于历史默认扁平化综合被杀的环境，**不能保证全设计综合在20分钟内完成，因此本次没有启动全量 Yosys/ABC 综合**。
+以下为 2026-11-29 的准备阶段记录；2026-12-11 未完成新的整机综合。历史使用 Docker `cpu2026-local`：Yosys 0.63 (`70a11c6bf`)、sv2v 0.0.13、Verilator 5.020、OpenSTA 3.1.0、Python 3.12.3。当前容器可用内存约 7.2 GiB，低于历史默认扁平化综合被杀的环境，**不能保证全设计综合在20分钟内完成，因此本次没有启动全量 Yosys/ABC 综合**。
 
 可以只生成 RTL、elaboration 和 RAM 清单；这些步骤本次耗时约139秒：
 
