@@ -480,3 +480,57 @@ AXI_READ_DEPTH=1 python3 tests/regression.py --sim build/stress-local/sim --stre
 ```
 
 官方 17 项正确性和 `CPU_STATS` 原始日志打印命令见 `docs/LOCAL_TESTING.md`。面积/时序命令保留，尚无完成结果。
+
+
+## 2026-12-11 第二轮：D-cache 仲裁提前启动 load
+
+2026-12-11 第二轮：基于 `070bc73`，在 `codex/ipc-20261211-next` 保存 D-cache 仲裁调整。六项官方性能几何平均 IPC **0.83070833 → 0.87541023（+5.38%）**。只在现有 `CPU.scala` 修改仲裁条件，未新增寄存状态，D-cache 仍为 4 KiB。IPC 尚未达到 1；整机面积是否 ≤36,000 µm² 及实际时序仍未验证。
+
+### 最终改动
+
+原顺序为 ready replay → committed store → 新 load。只要 store buffer 非空，即使旧 store 已可通过 LSU 的按字节转发供后续 load 使用，新 load 也必须先等后台 Cache store 查询/写入。这样会延后 load 的 Cache 命中结果和 miss 的 AXI 请求发起。
+
+本轮只修改 `CPU.scala` 的 store 分支条件：有等待中的 load 且 store buffer 未满时先接收 load；没有等待的 load，或 store buffer 已满时，仍先处理可执行的 store。ready replay 保持最高优先，full store buffer 的排空优先权保留，以释放退休端的空间。现有 LSU 的未知 store 地址阻挡、ROB/committed-buffer 字节转发、replay 合并、load slot 生命周期和分支恢复均未改动。
+
+没有新增文件、模块、寄存状态或队列项，没有改变 Cache/ROB/RS/预测器容量。最终源码仅包含这一处条件修改和解释注释，另同步生成 RTL；实验实现全部撤回。
+
+### 性能与实验对照
+
+候选是本轮实测；基线使用前一检查点 `070bc73` 的已验证结果，并复核保存的 `build/combined/sim` SHA-256 与其记录一致。本轮没有额外重跑基线六项。相同官方程序、预期输出、动态指令计数和 testcase 子模块 `29f980727f7d99a1842a58f34091c7579ba3fe85`，LATENCY=10、MAX_CYCLES=100000000。
+
+| 用例 | 070bc73 cycles | 当前 cycles | 当前 IPC |
+| --- | ---: | ---: | ---: |
+| perf_median | 11489 | 11572 | 0.6015 |
+| perf_multiply | 13867 | 13867 | 1.5665 |
+| perf_qsort | 193161 | 187008 | 0.7481 |
+| perf_rsort | 229746 | 205801 | 0.9510 |
+| perf_towers | 6640 | 6108 | 0.8641 |
+| perf_vvadd | 6408 | 5823 | 0.7769 |
+
+几何平均提升 5.3812%。`median` 周期增加约 0.72%，`multiply` 不变，其余四项改善；不是全部 benchmark 都单调改善。
+
+| 实验（均基于 070bc73） | 几何平均 IPC | 结论 |
+| --- | ---: | --- |
+| 写回队列最新同字数据转发给 Cache miss | 0.83077102 | 仅 +0.0075%，不保留额外数据选择逻辑 |
+| 取指提前占用现有缓冲、按预测组长度等待 | 0.83126814 | 仅 +0.0674%，撤回 |
+| PBIT=6、KBIT=6，保持 4096 个 PHT 计数器 | 0.82405817 | 回退，恢复原配置 |
+| PBIT=7、KBIT=5，保持 4096 个 PHT 计数器 | 0.83035450 | 回退，恢复原配置 |
+| 有空余 store buffer 容量时 load 优先 | 0.87541023 | 最终保留 |
+| 无论 store buffer 是否满都 load 优先 | 0.87764919 | 仅比保留策略再高约 0.26%，保留满队列时的 store 排空优先权 |
+
+以上实验均通过定向程序和六项性能输出；只有最终保留策略进行了本轮完整 17 项正确性和随机 AXI 回归。不要将其他实验的性能记录解释为完整功能验证。
+
+可选 `CPU_STATS` 观察中，`rsort` 的 `rob_full` 从 137,182 降到 112,451，`issue_blocked` 从 137,197 降到 112,466；`store_busy` 为 34,038，几乎未变。这支持收益主要来自读写调度重叠和降低 ROB 背压，而不是减少 store 工作量。`replay_wait` 从 26,437 增至 29,281，不能把所有观察计数都解释为同时下降。`qsort` 的方向误预测从 10,742 增至 10,864，但总周期仍下降；这些计数可重叠，不是互斥的停顿归因。
+
+### 验证与边界
+
+- 既定 correctness 17/17 通过，仍排除 `correctness_pi`、`correctness_qsort`；六项 `perf_*` 输出通过。`correctness_tak` 从 1,149,947 降到 964,820 周期。
+- 普通整机、默认独立随机 AXI 背压、`AXI_WRITE_DEPTH=4 AXI_B_DELAY=1000 AXI_WRITE_ON_B=1` 三组回归各通过 21 个程序、6,681 项寄存器/内存检查。
+- `AXI_READ_DEPTH=1` 从机通过 1,661 项定向检查。
+- 额外总线 seed `20261212`，长 B 延迟且在 B 握手才写入内存：1,661 项通过，实际 `max_outstanding_writes=4`、`max_outstanding_reads=4`。
+- 本轮没有重跑未修改的 Committer/算术/LSU 独立模块测试，没有验证 scalar area 输入。交互由上述整机回归覆盖。
+- 最后恢复 Config、Predictor 和仿真器源码，只保留仲裁条件；重新生成的默认 RTL 与测试用 RTL SHA-256 完全一致：`90f310d011105d0eecd9a66fd99ae2cb9a7e32e0991d6b742f653dc50f3cc302`。`git diff --check` 通过。
+
+工具继续为 Scala 2.13.12、Chisel 6.4.0、firtool 1.62.0、Verilator 5.032。详细数据见 `measurements/ipc.json` 的 `load_arbitration_2026_12_11`；复现使用 `docs/LOCAL_TESTING.md` 中的 `codex/ipc-20261211-next` 分支及相同命令。
+
+总面积和时序仍无新的完整结果。新增寄存状态为 0 bit，Cache data+tag SRAM 的既有模型小计仍约 11,265.52 µm²；组合仲裁逻辑仍可能影响映射面积和关键路径。未据此宣称满足 36,000 µm²，也未把 IPC 增益当作实际频率下的吞吐量增益。下一步仍应针对 load 等待和分支误预测测量具体改动，避免重复保留本轮已证明收益很小的转发或取指方案。

@@ -54,7 +54,7 @@
   "measurement_date": "2026-11-24",
   "verilator": "5.020",
   "command": "python3 scripts/testcase.py --kind perf --sim build/sim --max-cycles 100000000 --latency 10",
-  "latest_measurement_key": "local_optimization_2026_12_11",
+  "latest_measurement_key": "load_arbitration_2026_12_11",
   "local_optimization_2026_12_10": {
     "baseline_commit": "32831f3c00246ab498acb37cf50a9895cf0abd9f",
     "branch": "codex/ipc-verified-20261210",
@@ -666,6 +666,626 @@
         }
       },
       "definitions": "Overlapping observations, not exclusive stall attribution. rob_unready uses registered ROB ready before CDB bypass; issued includes wrong-path instructions. Default 16-entry ROB and four LSU slots."
+    }
+  },
+  "load_arbitration_2026_12_11": {
+    "baseline_commit": "070bc73d8b78e13f1715426007180114325f98a8",
+    "branch": "codex/ipc-20261211-next",
+    "measurement_date": "2026-12-11",
+    "rtl_sha256": "90f310d011105d0eecd9a66fd99ae2cb9a7e32e0991d6b742f653dc50f3cc302",
+    "simulator_sha256": "eedec2dbd3c50cb09bb1edc2b8a326ea72a47bf0ab027d302cfa014fbf79b4d9",
+    "baseline_rtl_sha256": "fdbc78d3ddce3189b16f293d26dab53ba252bdfbbce8acdb8eab7cf2d58d704a",
+    "baseline_retested_this_round": false,
+    "baseline_simulator_sha256_rechecked": true,
+    "baseline_source": "Previously verified 070bc73 checkpoint in this conversation; saved binary hash matches its measurement record.",
+    "scala": "2.13.12",
+    "chisel": "6.4.0",
+    "firtool": "1.62.0",
+    "verilator": "5.032",
+    "latency": 10,
+    "max_cycles": 100000000,
+    "testcases_commit": "29f980727f7d99a1842a58f34091c7579ba3fe85",
+    "instructions_source": "Unmodified official testcase metrics.json; includes final MMIO store",
+    "geomean_ipc": 0.8754102292854599,
+    "baseline_geomean_ipc": 0.8307083312900723,
+    "relative_gain_percent": 5.381178484868032,
+    "cases": [
+      {
+        "case": "perf_median",
+        "dynamic_instructions": 6961,
+        "cycles": 11572,
+        "ipc": 0.6015381956446595,
+        "passed": true
+      },
+      {
+        "case": "perf_multiply",
+        "dynamic_instructions": 21722,
+        "cycles": 13867,
+        "ipc": 1.5664527295016946,
+        "passed": true
+      },
+      {
+        "case": "perf_qsort",
+        "dynamic_instructions": 139900,
+        "cycles": 187008,
+        "ipc": 0.7480963381245722,
+        "passed": true
+      },
+      {
+        "case": "perf_rsort",
+        "dynamic_instructions": 195719,
+        "cycles": 205801,
+        "ipc": 0.9510109280324197,
+        "passed": true
+      },
+      {
+        "case": "perf_towers",
+        "dynamic_instructions": 5278,
+        "cycles": 6108,
+        "ipc": 0.8641126391617551,
+        "passed": true
+      },
+      {
+        "case": "perf_vvadd",
+        "dynamic_instructions": 4524,
+        "cycles": 5823,
+        "ipc": 0.7769191138588356,
+        "passed": true
+      }
+    ],
+    "baseline_cases": [
+      {
+        "case": "perf_median",
+        "dynamic_instructions": 6961,
+        "cycles": 11489,
+        "ipc": 0.6058838889372443,
+        "passed": true
+      },
+      {
+        "case": "perf_multiply",
+        "dynamic_instructions": 21722,
+        "cycles": 13867,
+        "ipc": 1.5664527295016946,
+        "passed": true
+      },
+      {
+        "case": "perf_qsort",
+        "dynamic_instructions": 139900,
+        "cycles": 193161,
+        "ipc": 0.7242662856373698,
+        "passed": true
+      },
+      {
+        "case": "perf_rsort",
+        "dynamic_instructions": 195719,
+        "cycles": 229746,
+        "ipc": 0.8518929600515351,
+        "passed": true
+      },
+      {
+        "case": "perf_towers",
+        "dynamic_instructions": 5278,
+        "cycles": 6640,
+        "ipc": 0.7948795180722892,
+        "passed": true
+      },
+      {
+        "case": "perf_vvadd",
+        "dynamic_instructions": 4524,
+        "cycles": 6408,
+        "ipc": 0.7059925093632958,
+        "passed": true
+      }
+    ],
+    "experiments": {
+      "forward": {
+        "geomean_ipc": 0.8307710211642546,
+        "relative_gain_percent": 0.007546556573601038,
+        "cases": [
+          {
+            "case": "perf_median",
+            "dynamic_instructions": 6961,
+            "cycles": 11489,
+            "ipc": 0.6058838889372443,
+            "passed": true
+          },
+          {
+            "case": "perf_multiply",
+            "dynamic_instructions": 21722,
+            "cycles": 13867,
+            "ipc": 1.5664527295016946,
+            "passed": true
+          },
+          {
+            "case": "perf_qsort",
+            "dynamic_instructions": 139900,
+            "cycles": 193161,
+            "ipc": 0.7242662856373698,
+            "passed": true
+          },
+          {
+            "case": "perf_rsort",
+            "dynamic_instructions": 195719,
+            "cycles": 229642,
+            "ipc": 0.852278764337534,
+            "passed": true
+          },
+          {
+            "case": "perf_towers",
+            "dynamic_instructions": 5278,
+            "cycles": 6640,
+            "ipc": 0.7948795180722892,
+            "passed": true
+          },
+          {
+            "case": "perf_vvadd",
+            "dynamic_instructions": 4524,
+            "cycles": 6408,
+            "ipc": 0.7059925093632958,
+            "passed": true
+          }
+        ]
+      },
+      "fetch": {
+        "geomean_ipc": 0.8312681405437695,
+        "relative_gain_percent": 0.06738938717851806,
+        "cases": [
+          {
+            "case": "perf_median",
+            "dynamic_instructions": 6961,
+            "cycles": 11488,
+            "ipc": 0.6059366295264624,
+            "passed": true
+          },
+          {
+            "case": "perf_multiply",
+            "dynamic_instructions": 21722,
+            "cycles": 13852,
+            "ipc": 1.5681490037539705,
+            "passed": true
+          },
+          {
+            "case": "perf_qsort",
+            "dynamic_instructions": 139900,
+            "cycles": 193043,
+            "ipc": 0.724709002657439,
+            "passed": true
+          },
+          {
+            "case": "perf_rsort",
+            "dynamic_instructions": 195719,
+            "cycles": 229746,
+            "ipc": 0.8518929600515351,
+            "passed": true
+          },
+          {
+            "case": "perf_towers",
+            "dynamic_instructions": 5278,
+            "cycles": 6625,
+            "ipc": 0.7966792452830189,
+            "passed": true
+          },
+          {
+            "case": "perf_vvadd",
+            "dynamic_instructions": 4524,
+            "cycles": 6408,
+            "ipc": 0.7059925093632958,
+            "passed": true
+          }
+        ]
+      },
+      "pred66": {
+        "geomean_ipc": 0.8240581733069099,
+        "relative_gain_percent": -0.8005406630308909,
+        "cases": [
+          {
+            "case": "perf_median",
+            "dynamic_instructions": 6961,
+            "cycles": 11629,
+            "ipc": 0.5985897325651389,
+            "passed": true
+          },
+          {
+            "case": "perf_multiply",
+            "dynamic_instructions": 21722,
+            "cycles": 13847,
+            "ipc": 1.5687152451794613,
+            "passed": true
+          },
+          {
+            "case": "perf_qsort",
+            "dynamic_instructions": 139900,
+            "cycles": 195010,
+            "ipc": 0.7173991077380647,
+            "passed": true
+          },
+          {
+            "case": "perf_rsort",
+            "dynamic_instructions": 195719,
+            "cycles": 229753,
+            "ipc": 0.8518670050010229,
+            "passed": true
+          },
+          {
+            "case": "perf_towers",
+            "dynamic_instructions": 5278,
+            "cycles": 6585,
+            "ipc": 0.8015186028853455,
+            "passed": true
+          },
+          {
+            "case": "perf_vvadd",
+            "dynamic_instructions": 4524,
+            "cycles": 6645,
+            "ipc": 0.6808126410835215,
+            "passed": true
+          }
+        ]
+      },
+      "pred75": {
+        "geomean_ipc": 0.8303544973400884,
+        "relative_gain_percent": -0.0425942459773343,
+        "cases": [
+          {
+            "case": "perf_median",
+            "dynamic_instructions": 6961,
+            "cycles": 11446,
+            "ipc": 0.60816005591473,
+            "passed": true
+          },
+          {
+            "case": "perf_multiply",
+            "dynamic_instructions": 21722,
+            "cycles": 13908,
+            "ipc": 1.5618349151567443,
+            "passed": true
+          },
+          {
+            "case": "perf_qsort",
+            "dynamic_instructions": 139900,
+            "cycles": 194079,
+            "ipc": 0.720840482483937,
+            "passed": true
+          },
+          {
+            "case": "perf_rsort",
+            "dynamic_instructions": 195719,
+            "cycles": 229762,
+            "ipc": 0.8518336365456429,
+            "passed": true
+          },
+          {
+            "case": "perf_towers",
+            "dynamic_instructions": 5278,
+            "cycles": 6620,
+            "ipc": 0.7972809667673716,
+            "passed": true
+          },
+          {
+            "case": "perf_vvadd",
+            "dynamic_instructions": 4524,
+            "cycles": 6418,
+            "ipc": 0.7048924898722343,
+            "passed": true
+          }
+        ]
+      },
+      "load-priority": {
+        "geomean_ipc": 0.8754102292854599,
+        "relative_gain_percent": 5.381178484868032,
+        "cases": [
+          {
+            "case": "perf_median",
+            "dynamic_instructions": 6961,
+            "cycles": 11572,
+            "ipc": 0.6015381956446595,
+            "passed": true
+          },
+          {
+            "case": "perf_multiply",
+            "dynamic_instructions": 21722,
+            "cycles": 13867,
+            "ipc": 1.5664527295016946,
+            "passed": true
+          },
+          {
+            "case": "perf_qsort",
+            "dynamic_instructions": 139900,
+            "cycles": 187008,
+            "ipc": 0.7480963381245722,
+            "passed": true
+          },
+          {
+            "case": "perf_rsort",
+            "dynamic_instructions": 195719,
+            "cycles": 205801,
+            "ipc": 0.9510109280324197,
+            "passed": true
+          },
+          {
+            "case": "perf_towers",
+            "dynamic_instructions": 5278,
+            "cycles": 6108,
+            "ipc": 0.8641126391617551,
+            "passed": true
+          },
+          {
+            "case": "perf_vvadd",
+            "dynamic_instructions": 4524,
+            "cycles": 5823,
+            "ipc": 0.7769191138588356,
+            "passed": true
+          }
+        ]
+      },
+      "load-first": {
+        "geomean_ipc": 0.877649185605728,
+        "relative_gain_percent": 5.6507022438017085,
+        "cases": [
+          {
+            "case": "perf_median",
+            "dynamic_instructions": 6961,
+            "cycles": 11572,
+            "ipc": 0.6015381956446595,
+            "passed": true
+          },
+          {
+            "case": "perf_multiply",
+            "dynamic_instructions": 21722,
+            "cycles": 13867,
+            "ipc": 1.5664527295016946,
+            "passed": true
+          },
+          {
+            "case": "perf_qsort",
+            "dynamic_instructions": 139900,
+            "cycles": 187007,
+            "ipc": 0.748100338490003,
+            "passed": true
+          },
+          {
+            "case": "perf_rsort",
+            "dynamic_instructions": 195719,
+            "cycles": 205703,
+            "ipc": 0.9514640039279932,
+            "passed": true
+          },
+          {
+            "case": "perf_towers",
+            "dynamic_instructions": 5278,
+            "cycles": 6018,
+            "ipc": 0.8770355599867066,
+            "passed": true
+          },
+          {
+            "case": "perf_vvadd",
+            "dynamic_instructions": 4524,
+            "cycles": 5823,
+            "ipc": 0.7769191138588356,
+            "passed": true
+          }
+        ]
+      }
+    },
+    "experiment_decisions": {
+      "forward": "Dropped: +0.0075%, additional forwarding selection logic not justified.",
+      "fetch": "Dropped: +0.0674%, negligible gain.",
+      "pred66": "Dropped: -0.8005%.",
+      "pred75": "Dropped: -0.0426%.",
+      "load-priority": "Retained: prefer pending load if store FIFO has spare capacity, drain store first when full; replay stays highest priority.",
+      "load-first": "Dropped: only +0.2558% over retained policy, while removing store drain priority at a full FIFO."
+    },
+    "cache": {
+      "icache_total_data_bytes": 16384,
+      "dcache_data_bytes": 4096,
+      "ways": 4,
+      "sets_per_bank": 256,
+      "word_bytes": 4
+    },
+    "added_declared_state_bits": 0,
+    "validation": {
+      "correctness_passed": 17,
+      "correctness_failed": 0,
+      "correctness_cases": [
+        {
+          "case": "correctness_add_to_100",
+          "cycles": 351,
+          "passed": true
+        },
+        {
+          "case": "correctness_array_test1",
+          "cycles": 538,
+          "passed": true
+        },
+        {
+          "case": "correctness_array_test2",
+          "cycles": 601,
+          "passed": true
+        },
+        {
+          "case": "correctness_basicopt1",
+          "cycles": 310321,
+          "passed": true
+        },
+        {
+          "case": "correctness_bulgarian",
+          "cycles": 156787,
+          "passed": true
+        },
+        {
+          "case": "correctness_expr",
+          "cycles": 650,
+          "passed": true
+        },
+        {
+          "case": "correctness_gcd",
+          "cycles": 483,
+          "passed": true
+        },
+        {
+          "case": "correctness_hanoi",
+          "cycles": 4666,
+          "passed": true
+        },
+        {
+          "case": "correctness_lvalue2",
+          "cycles": 290,
+          "passed": true
+        },
+        {
+          "case": "correctness_magic",
+          "cycles": 360992,
+          "passed": true
+        },
+        {
+          "case": "correctness_manyarguments",
+          "cycles": 286,
+          "passed": true
+        },
+        {
+          "case": "correctness_multiarray",
+          "cycles": 1755,
+          "passed": true
+        },
+        {
+          "case": "correctness_naive",
+          "cycles": 286,
+          "passed": true
+        },
+        {
+          "case": "correctness_queens",
+          "cycles": 264463,
+          "passed": true
+        },
+        {
+          "case": "correctness_statement_test",
+          "cycles": 1183,
+          "passed": true
+        },
+        {
+          "case": "correctness_superloop",
+          "cycles": 419037,
+          "passed": true
+        },
+        {
+          "case": "correctness_tak",
+          "cycles": 964820,
+          "passed": true
+        }
+      ],
+      "correctness_excluded": [
+        "correctness_pi",
+        "correctness_qsort"
+      ],
+      "performance_passed": 6,
+      "normal_programs": 21,
+      "normal_checks": 6681,
+      "random_axi_programs": 21,
+      "random_axi_checks": 6681,
+      "deferred_visibility": {
+        "write_depth": 4,
+        "b_delay": 1000,
+        "write_on_b": true,
+        "programs": 21,
+        "checks": 6681
+      },
+      "single_outstanding_read": {
+        "read_depth": 1,
+        "programs": 1,
+        "checks": 1661
+      },
+      "extra_deferred_visibility_seed": {
+        "seed": 20261212,
+        "checks": 1661,
+        "max_outstanding_writes": 4,
+        "max_outstanding_reads": 4
+      },
+      "default_rtl_regeneration_sha256_matched": true,
+      "module_tests_rerun": false,
+      "scalar_area_input_tested_this_round": false
+    },
+    "area": {
+      "budget_um2": 36000,
+      "whole_cpu_um2": null,
+      "budget_verified": false,
+      "timing_verified": false,
+      "icache_data_and_tag_sram_um2": 8943.6192768,
+      "dcache_data_and_tag_sram_um2": 2321.9011584,
+      "scope": "Cache/queue/register capacities unchanged. Added combinational arbitration condition only; no new whole-CPU synthesis or timing result."
+    },
+    "pipeline_profile": {
+      "perf_qsort": {
+        "available": 1,
+        "cycles": 187008,
+        "issued": 249233,
+        "rob_full": 51247,
+        "rob_unready": 132761,
+        "issue_empty": 35798,
+        "issue_blocked": 61763,
+        "fetch_wait": 68409,
+        "fetch_blocked": 57936,
+        "redirects": 11886,
+        "load_wait": 52929,
+        "replay_wait": 12759,
+        "store_busy": 13758,
+        "write_busy": 22826,
+        "rob_occupancy": 1752863,
+        "read_occupancy": 115632
+      },
+      "perf_rsort": {
+        "available": 1,
+        "cycles": 205801,
+        "issued": 195880,
+        "rob_full": 112451,
+        "rob_unready": 162819,
+        "issue_empty": 1302,
+        "issue_blocked": 112466,
+        "fetch_wait": 154318,
+        "fetch_blocked": 153098,
+        "redirects": 73,
+        "load_wait": 106864,
+        "replay_wait": 29281,
+        "store_busy": 34038,
+        "write_busy": 86211,
+        "rob_occupancy": 2873289,
+        "read_occupancy": 241476
+      },
+      "perf_towers": {
+        "available": 1,
+        "cycles": 6108,
+        "issued": 5422,
+        "rob_full": 1567,
+        "rob_unready": 3058,
+        "issue_empty": 1570,
+        "issue_blocked": 1721,
+        "fetch_wait": 4440,
+        "fetch_blocked": 3020,
+        "redirects": 88,
+        "load_wait": 0,
+        "replay_wait": 0,
+        "store_busy": 1620,
+        "write_busy": 13,
+        "rob_occupancy": 62134,
+        "read_occupancy": 3996
+      },
+      "perf_vvadd": {
+        "available": 1,
+        "cycles": 5823,
+        "issued": 4543,
+        "rob_full": 3399,
+        "rob_unready": 4925,
+        "issue_empty": 331,
+        "issue_blocked": 3399,
+        "fetch_wait": 4569,
+        "fetch_blocked": 4209,
+        "redirects": 24,
+        "load_wait": 5006,
+        "replay_wait": 906,
+        "store_busy": 300,
+        "write_busy": 13,
+        "rob_occupancy": 78960,
+        "read_occupancy": 11856
+      }
     }
   }
 }

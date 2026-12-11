@@ -439,6 +439,8 @@ class CPU extends Module{
     }
     // A new query may follow a load hit immediately; its active assignment must
     // take priority over the completing query above.
+    // Start pending loads while committed stores still have buffering space.
+    // A full store FIFO drains first so retirement can continue.
     when(!committer_waiting && Dcache.io.out_ready && !flush && !io.flush_valid){
       when(replay_slots.asUInt.orR){
         Dcache.io.load_valid:=true.B
@@ -452,7 +454,8 @@ class CPU extends Module{
           lsu.lsuIO.addr_value:=load_data(replay_slot) >> Cat(load_addr(replay_slot)(1,0),0.U(3.W))
           load_returned(replay_slot):=true.B
         }
-      }.elsewhen(!store_retire_pending && store_count=/=0.U){
+      }.elsewhen(!store_retire_pending && store_count=/=0.U &&
+        (!lsu.lsuIO.out_valid || store_count===storeBufferWidth.U)){
         Dcache.io.store_valid:=true.B
         Dcache.io.addr:=store_buffer_addr(store_head)&"hfffffffc".U
         Dcache.io.wdata:=store_buffer_value(store_head) << Cat(store_buffer_addr(store_head)(1,0),0.U(3.W))

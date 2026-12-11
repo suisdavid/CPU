@@ -1,13 +1,13 @@
 # 本地 IPC 测试和综合
 
-适用分支：`codex/ipc-20261211`。本检查点基于 `2a5e1d1`，加入 CDB 退休旁路及四项 AXI 写回队列，D-cache 保持 4 KiB，没有 RAS。所有工程内命令均从仓库根目录执行，不是从 `CPU-chisel/` 执行。
+适用分支：`codex/ipc-20261211-next`。本检查点基于 `070bc73`，在已有 CDB 退休旁路与四项 AXI 写回队列之上，调整 D-cache 仲裁以提前启动 load；D-cache 保持 4 KiB，没有 RAS。所有工程内命令均从仓库根目录执行，不是从 `CPU-chisel/` 执行。
 
 ## 1. 代码和环境
 
 新克隆：
 
 ```bash
-git clone --branch codex/ipc-20261211 --recurse-submodules https://github.com/suisdavid/CPU.git
+git clone --branch codex/ipc-20261211-next --recurse-submodules https://github.com/suisdavid/CPU.git
 cd CPU
 ```
 
@@ -15,8 +15,8 @@ cd CPU
 
 ```bash
 git fetch origin
-git switch codex/ipc-20261211
-git pull --ff-only origin codex/ipc-20261211
+git switch codex/ipc-20261211-next
+git pull --ff-only origin codex/ipc-20261211-next
 git submodule update --init --recursive
 ```
 
@@ -71,7 +71,7 @@ make perf APPIMAGE= SIM=build/local/sim MAX_CYCLES=100000000 LATENCY=10 \
 
 默认集合由 `testcases/perf_*` 自动发现，包含且仅包含 `perf_median`、`perf_multiply`、`perf_qsort`、`perf_rsort`、`perf_towers` 和 `perf_vvadd`。`config.mk` 不再配置 correctness 程序作为默认 IPC benchmark。
 
-`SIM=` 复用刚刚构建的仿真器。终端列出六项的 instructions、cycles、IPC，最后一行是这六项的 `GEOMEAN`；文本保存在 `build/local/ipc.txt`。2026-12-11 检查点在 `LATENCY=10` 下实测 GEOMEAN 为 **0.83070833**，本次重测父提交 `2a5e1d1` 为 **0.76494971**（+8.60%）。六项均少于默认 100 万周期；命令保留更高的周期上限以兼容后续修改。
+`SIM=` 复用刚刚构建的仿真器。终端列出六项的 instructions、cycles、IPC，最后一行是这六项的 `GEOMEAN`；文本保存在 `build/local/ipc.txt`。2026-12-11 第二轮检查点在 `LATENCY=10` 下实测 GEOMEAN 为 **0.87541023**；父提交 `070bc73` 的已验证记录为 **0.83070833**（+5.38%），本轮复核保存的基线仿真器摘要未变化。六项均少于默认 100 万周期；命令保留更高的周期上限以兼容后续修改。
 
 只运行一个官方性能用例：
 
@@ -129,7 +129,7 @@ for case_dir in testcases/correctness_*; do
 done
 ```
 
-正确性用例 `tak` 的本检查点周期数为 1,149,947，因此需要提高周期上限。若使用 Verilator 5.032，chiseltest 6 的模块测试出现缺少 `__pch.h.fast` / `__pch.h.slow` 的构建错误，可在这两条 Scala 测试命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='` 禁用不兼容的预编译头标志；本轮 CommitterTests 使用此设置通过；算术和 LSU 独立测试沿用此前记录，本轮未重跑。
+正确性用例 `tak` 的本检查点周期数为 964,820；统一复现命令仍保留 1 亿周期上限。若使用 Verilator 5.032，chiseltest 6 的模块测试出现缺少 `__pch.h.fast` / `__pch.h.slow` 的构建错误，可在这两条 Scala 测试命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='` 禁用不兼容的预编译头标志；前一检查点的 CommitterTests 使用此设置通过；第二轮仅修改 CPU 仲裁，未重跑独立模块测试，使用完整整机回归验证交互。
 
 ## 3. 课程默认综合：面积和时序
 

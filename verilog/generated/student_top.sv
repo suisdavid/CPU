@@ -53105,7 +53105,9 @@ module CPU(
     ~committer_waiting & _Dcache_io_out_ready & ~_committer_io_out_flush
     & ~io_flush_valid;
   wire              _GEN_542 = _GEN_541 & (|_GEN) & replay_response;
-  wire              _GEN_543 = ~store_retire_pending & (|store_count);
+  wire              _GEN_543 =
+    ~store_retire_pending & (|store_count)
+    & (~_lsu_lsuIO_out_valid | store_count == 3'h4);
   wire              _GEN_544 = _GEN_541 & ~(|_GEN) & _GEN_543;
   wire [62:0]       _Dcache_io_wdata_T_2 =
     {31'h0, _GEN_344} << {58'h0, _store_head_hazard_T_95[1:0], 3'h0};
