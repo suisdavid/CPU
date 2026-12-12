@@ -52,6 +52,34 @@ object CommitterTests extends App {
     }
     d.io.out_commit_num.expect(0.U);d.io.out_l.expect(d.io.out_r.peek())
 
+    // Fill all 15 usable slots behind a missing head. Four CDB/ready
+    // retirements release four slots at this edge, three at reused indices.
+    clear()
+    val full=(0 until ROBWidth-1).map(i=>Entry(500+i,7,i,ready=i!=0))
+    for(chunk<-full.grouped(issueWidth)){enqueue(chunk:_*);d.clock.step();idle()}
+    d.io.out_space.expect(0.U)
+    d.io.cdbs(0).valid.poke(true.B);d.io.cdbs(0).id.poke(500.U)
+    d.io.cdbs(0).dest.poke(7.S);d.io.cdbs(0).value.poke(0.U)
+    d.io.out_space.expect(issueWidth.U);d.io.out_commit_num.expect(issueWidth.U)
+    val refill=(0 until issueWidth).map(i=>Entry(600+i,8,200+i))
+    enqueue(refill:_*);d.clock.step();idle()
+    for(chunk<-(full.drop(issueWidth)++refill).grouped(issueWidth)){
+      d.io.out_commit_num.expect(chunk.size.U)
+      chunk.zipWithIndex.foreach{case(e,i)=>wb(i,e)}
+      d.clock.step()
+    }
+    d.io.out_l.expect(d.io.out_r.peek())
+
+    // A store leaving RS must be visible for forwarding before FIFO acceptance.
+    clear();enqueue(Entry(700,0,0,4,ready=false));d.clock.step();idle()
+    val store=d.io.cdbs(ALU_NUM)
+    store.valid.poke(true.B);store.id.poke(700.U)
+    store.dest.poke(0x1004.S);store.value.poke(0x5678.U)
+    d.io.out_robs(0).ready.expect(true.B);d.io.out_robs(0).dest.expect(0x1004.S)
+    d.io.out_robs(0).value.expect(0x5678.U);d.io.out_commit_num.expect(0.U)
+    d.clock.step();idle();d.io.out_store_valid.expect(true.B)
+    d.io.out_store_addr.expect(0x1004.U);d.io.out_store_value.expect(0x5678.U)
+
     // Start a full group at slot 15, so the lane indices cross 15 -> 0.
     clear()
     for(n<-0 until ROBWidth-1){

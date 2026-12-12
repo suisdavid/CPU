@@ -244,7 +244,9 @@ class Cache(val offsetBIT: Int) extends Module{//issueWidth Icache, 1 Dcache
     }
     // Accept a new query after an idle cycle or a load hit. Stores, allocation
     // and refill write SRAM above, so they cannot share that cycle with a query.
-    val cancel_waiting=io.clear_status && !lstStore && waiting===1.U
+    // A redirected fetch cancels either the SRAM lookup or an outstanding
+    // refill. The old response is discarded by the ordered read owner FIFO.
+    val cancel_waiting=io.clear_status && !lstStore && waiting=/=2.U && !write_data
     io.out_ready:=(waiting===0.U && !write_data && !io.clear_status &&
       (!(lstLoad||lstStore) || (lstLoad && io.out_done))) || cancel_waiting
     when(io.out_ready && (io.load_valid || io.store_valid)){

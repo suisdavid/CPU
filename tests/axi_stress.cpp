@@ -36,6 +36,49 @@ bool predictorUpdate(Root*, uint32_t& res, ...) {
     return false;
 }
 
+// Observe the default four-bank, four-load configuration without changing
+// bus behavior. Older RTL can still run when these signals are absent.
+struct PrefetchStats {
+  bool available=false;
+  uint64_t requests=0, joined=0, shared=0, killed_ready=0, killed_pending=0;
+  template<typename Root> auto sample(Root* r,int)
+    -> decltype(r->student_top__DOT__cpu__DOT__prefetch_invalidate,
+                r->student_top__DOT__cpu__DOT__prefetch_valid,
+                r->student_top__DOT__cpu__DOT__load_returns,
+                r->student_top__DOT__cpu__DOT__read_busy,
+                r->student_top__DOT__cpu__DOT__read_ar_fire,
+                r->student_top__DOT__cpu__DOT__read_owner,
+                r->student_top__DOT__cpu__DOT__read_r_fire,
+                r->student_top__DOT__cpu__DOT__read_owners,
+                r->student_top__DOT__cpu__DOT__read_head,void()) {
+    available=true;
+    constexpr unsigned first_prefetch=9; // 4 instruction, 4 load, 1 store
+    requests+=r->student_top__DOT__cpu__DOT__read_ar_fire &&
+              r->student_top__DOT__cpu__DOT__read_owner>=first_prefetch;
+    if(r->student_top__DOT__cpu__DOT__read_r_fire) {
+      unsigned owner=(r->student_top__DOT__cpu__DOT__read_owners >>
+                     (4*r->student_top__DOT__cpu__DOT__read_head)) & 15;
+      if(owner>=first_prefetch) {
+        unsigned loads=__builtin_popcount(r->student_top__DOT__cpu__DOT__load_returns);
+        joined+=loads;
+        shared+=loads>1;
+      }
+    }
+    unsigned invalid=r->student_top__DOT__cpu__DOT__prefetch_invalidate &
+                     r->student_top__DOT__cpu__DOT__prefetch_valid;
+    unsigned busy=r->student_top__DOT__cpu__DOT__read_busy>>first_prefetch;
+    killed_pending+=__builtin_popcount(invalid & busy);
+    killed_ready+=__builtin_popcount(invalid & ~busy);
+  }
+  template<typename Root> void sample(Root*,long) {}
+  void print() const {
+    std::cerr << "PREFETCH available=" << available << " requests=" << requests
+              << " joined_loads=" << joined << " shared_returns=" << shared
+              << " invalidated_ready=" << killed_ready
+              << " invalidated_pending=" << killed_pending << '\n';
+  }
+};
+
 static void require(bool condition, const char* message) {
   if (!condition) throw std::runtime_error(message);
 }
@@ -83,6 +126,8 @@ int main(int argc, char** argv) {
     uint32_t write_addr=0, write_data=0; unsigned write_mask=0;
     size_t max_writes=0;
     uint64_t separated=0, instruction_during_data=0, data_during_data=0;
+    PrefetchStats prefetch;
+    const bool prefetch_stats=std::getenv("PREFETCH_STATS")!=nullptr;
     size_t max_reads=0, max_data_reads=0;
     const bool predictor_stats = std::getenv("PREDICTOR_STATS") != nullptr;
     uint64_t branches=0, mispredicts=0, taken=0, gshare_correct=0, local_correct=0;
@@ -97,6 +142,7 @@ int main(int argc, char** argv) {
       // Capture each word once; hold both RVALID and RDATA until its handshake.
       d.rdata = reads.empty() ? 0 : reads.front().data;
       d.clock=0; d.eval();
+      if(prefetch_stats)prefetch.sample(d.rootp,0);
       uint32_t predictor_res=0;
       if(predictor_stats && predictorUpdate(d.rootp,predictor_res,0)) {
         const uint32_t res=predictor_res;
@@ -166,6 +212,7 @@ int main(int argc, char** argv) {
       if(exit_now) {
         std::cout << exit_value << '\n';
         std::cerr << "CPU2026 cycles=" << cycle+1 << "\nAXI separated_handshakes=" << separated << '\n';
+        if(prefetch_stats)prefetch.print();
         std::cerr << "AXI max_outstanding_writes=" << max_writes << '\n';
         std::cerr << "AXI max_outstanding_reads=" << max_reads
                   << " max_outstanding_data=" << max_data_reads

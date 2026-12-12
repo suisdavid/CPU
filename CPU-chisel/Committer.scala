@@ -71,8 +71,11 @@ class Committer extends Module{
   val recovery_index = WireDefault(l)
   io.out_l:=l
   io.out_r:=r
-  io.out_space:=(ROBWidth-1).U-(r-l)
-  io.out_robs:=robs
+  // Issuer may use slots released at this edge. Enqueue wins on reuse.
+  io.out_space:=(ROBWidth-1).U-(r-l)+io.out_commit_num
+  // Share the retirement bypass with LSU forwarding. A store leaving
+  // the RS is visible until the store FIFO takes over at the next edge.
+  io.out_robs:=completed
   io.out_reg_valid.foreach(_:=false.B)
   io.out_store_valid:=false.B
   io.out_halt:=false.B
@@ -124,14 +127,6 @@ class Committer extends Module{
         }
       }
     }
-    for (i<-0 until issueWidth)//receiving ROBs
-    {
-      when (i.U<io.valid_num){
-        robs(ringIndex(r,i.U)):=io.in_robs(i)
-        recovered(ringIndex(r,i.U)):=false.B
-      }
-    }
-    r:=r+io.valid_num
     for(i<-0 until issueWidth){
         val index=ringIndex(l,i.U)
         when (proceed(i) && i.U<(r-l) && completed(index).ready){//commit a ready prefix
@@ -181,6 +176,14 @@ class Committer extends Module{
         }
         when(retired(i)){robs(index).ready:=false.B}
     }
+    for (i<-0 until issueWidth)//receiving ROBs
+    {
+      when (i.U<io.valid_num){
+        robs(ringIndex(r,i.U)):=io.in_robs(i)
+        recovered(ringIndex(r,i.U)):=false.B
+      }
+    }
+    r:=r+io.valid_num
     l:=l+io.out_commit_num
     // The BRU broadcasts through the registered CDB. Only live, unresolved ROB
     // entries may redirect; a stale result from a squashed branch is ignored.

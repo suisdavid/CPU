@@ -1,5 +1,14 @@
 # CPU 交接进度
 
+2026-12-12，分支 `codex/ipc-prefetch-20261212`，基线 `39a0eac`。相同六项官方性能测试的几何平均 IPC 从 **0.87541 提高到 1.13614（+29.78%）**，六项用例的周期数都下降。D-cache 仍为 4 KiB，四个 I-cache bank 合计 16 KiB。整机面积上限为 36,000 µm²，尚无完整综合与时序结果。
+
+- 已达到六项几何平均 IPC ≥ 1 的目标。`qsort`、`towers` 的单项 IPC 仍低于 1。
+- 在既有取指、译码、ROB 和 LSU 中缩短交接。四项预取缓冲与正式读请求共享原八项 AXI 读队列。没有增大 Cache、ROB 或 RS，也没有加入 RAS。
+- 既定正确性用例 17/17 通过，按原范围排除 `correctness_pi` 和 `correctness_qsort`。六项性能测试均检查输出，包含 `perf_qsort`。普通回归、随机 AXI 背压、长延迟 B 且写入推迟至 B 握手三组各通过 21 个程序、6,786 项检查。单读请求从机通过 1,766 项定向检查。`CommitterTests`、`LsuTests` 通过。
+- [测量记录](CPU-chisel/measurements/ipc.json) 的最新键为 `stream_prefetch_2026_12_12`。[修改说明](CPU-chisel/REPAIR_NOTES.md) 记录了实验选项、实际总线覆盖和面积边界。
+
+## 历史检查点
+
 2026-12-11 第二轮：基于 `070bc73`，在 `codex/ipc-20261211-next` 保存 D-cache 仲裁调整。六项官方性能几何平均 IPC **0.83070833 → 0.87541023（+5.38%）**。只在现有 `CPU.scala` 修改仲裁条件，未新增寄存状态，D-cache 仍为 4 KiB。IPC 尚未达到 1；整机面积是否 ≤36,000 µm² 及实际时序仍未验证。
 
 ## 2026-12-11 第二轮：优先启动等待中的 load

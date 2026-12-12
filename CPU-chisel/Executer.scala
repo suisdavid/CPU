@@ -823,7 +823,16 @@ class LSU extends Executer(memoryOrdering=true){
           val alloc_id=PriorityEncoder(available.asUInt)
           load_local(alloc_id):= !needs_memory
           load_valid(alloc_id):=true.B
-          load_issued(alloc_id):=false.B
+          // An older buffered request always wins. A just-completed LSU slot
+          // can still belong to a CPU replay, so never bypass on its reuse.
+          val bypass=needs_memory && !request_slots.asUInt.orR &&
+            !(response_fire && response_id===alloc_id)
+          when(bypass){
+            lsuIO.out_valid:=true.B
+            lsuIO.out_id:=alloc_id
+            lsuIO.out_addr:=L
+          }
+          load_issued(alloc_id):=bypass && lsuIO.addr_received
           load_discard(alloc_id):=false.B
           load_rs(alloc_id):=temp_rs
           load_addr(alloc_id):=L

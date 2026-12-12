@@ -43,6 +43,14 @@ struct PipelineStats {
     uint64_t cycles=0, issued=0, rob_full=0, rob_unready=0, issue_empty=0, issue_blocked=0;
     uint64_t fetch_wait=0, fetch_blocked=0, redirects=0, load_wait=0, replay_wait=0;
     uint64_t store_busy=0, write_busy=0, rob_occupancy=0, read_occupancy=0;
+    template<typename Root> static auto fetchBlocked(Root* r,unsigned,int)
+      -> decltype(r->student_top__DOT__cpu__DOT__fetch_space,bool()) {
+        return !r->student_top__DOT__cpu__DOT__fetch_space;
+    }
+    // With direct decode Verilator can inline the four-free-entry check.
+    template<typename Root> static bool fetchBlocked(Root*,unsigned queued,long) {
+        return queued>11;
+    }
     template<typename Root> static auto writeBusy(Root* r,int)
       -> decltype(r->student_top__DOT__cpu__DOT__write_count,bool()) {
         return r->student_top__DOT__cpu__DOT__write_count!=0;
@@ -63,7 +71,7 @@ struct PipelineStats {
         issued+=issue;rob_occupancy+=used;rob_full+=used==15;
         rob_unready+=used && !bit(129*head);issue_empty+=queued==0;issue_blocked+=queued && !issue;
         fetch_wait+=r->student_top__DOT__cpu__DOT__fetch_active && !r->student_top__DOT__cpu__DOT__fetch_complete;
-        fetch_blocked+=!r->student_top__DOT__cpu__DOT__fetch_space;
+        fetch_blocked+=fetchBlocked(r,queued,0);
         redirects+=r->student_top__DOT__cpu__DOT__redirect;
         bool wait=false,replay=false;
         for(unsigned i=0;i<4;++i) if((r->student_top__DOT__cpu__DOT__load_valid>>i)&1u) {

@@ -1,13 +1,13 @@
 # 本地 IPC 测试和综合
 
-适用分支：`codex/ipc-20261211-next`。本检查点基于 `070bc73`，在已有 CDB 退休旁路与四项 AXI 写回队列之上，调整 D-cache 仲裁以提前启动 load；D-cache 保持 4 KiB，没有 RAS。所有工程内命令均从仓库根目录执行，不是从 `CPU-chisel/` 执行。
+分支 `codex/ipc-prefetch-20261212` 基于 `39a0eac`，包含四槽流式预取、重定向当拍取指、直接译码、ROB 退休槽位复用及 LSU 和 AXI 读地址直送。D-cache 为 4 KiB。所有工程内命令均从仓库根目录执行。
 
 ## 1. 代码和环境
 
 新克隆：
 
 ```bash
-git clone --branch codex/ipc-20261211-next --recurse-submodules https://github.com/suisdavid/CPU.git
+git clone --branch codex/ipc-prefetch-20261212 --recurse-submodules https://github.com/suisdavid/CPU.git
 cd CPU
 ```
 
@@ -15,8 +15,8 @@ cd CPU
 
 ```bash
 git fetch origin
-git switch codex/ipc-20261211-next
-git pull --ff-only origin codex/ipc-20261211-next
+git switch codex/ipc-prefetch-20261212
+git pull --ff-only origin codex/ipc-prefetch-20261212
 git submodule update --init --recursive
 ```
 
@@ -71,7 +71,7 @@ make perf APPIMAGE= SIM=build/local/sim MAX_CYCLES=100000000 LATENCY=10 \
 
 默认集合由 `testcases/perf_*` 自动发现，包含且仅包含 `perf_median`、`perf_multiply`、`perf_qsort`、`perf_rsort`、`perf_towers` 和 `perf_vvadd`。`config.mk` 不再配置 correctness 程序作为默认 IPC benchmark。
 
-`SIM=` 复用刚刚构建的仿真器。终端列出六项的 instructions、cycles、IPC，最后一行是这六项的 `GEOMEAN`；文本保存在 `build/local/ipc.txt`。2026-12-11 第二轮检查点在 `LATENCY=10` 下实测 GEOMEAN 为 **0.87541023**；父提交 `070bc73` 的已验证记录为 **0.83070833**（+5.38%），本轮复核保存的基线仿真器摘要未变化。六项均少于默认 100 万周期；命令保留更高的周期上限以兼容后续修改。
+`SIM=` 复用构建好的仿真器。2026-12-12 使用 `LATENCY=10`、`MAX_CYCLES=100000000` 重测基线与候选，六项官方性能几何平均 IPC 从 **0.87541023 增至 1.13614484（+29.78%）**。测试集固定在 `29f980727f7d99a1842a58f34091c7579ba3fe85`。逐项结果和对照见 [性能记录](../CPU-chisel/PERFORMANCE.md)。
 
 只运行一个官方性能用例：
 
@@ -114,12 +114,31 @@ AXI_WRITE_DEPTH=4 AXI_B_DELAY=1000 AXI_WRITE_ON_B=1 python3 tests/regression.py 
 AXI_READ_DEPTH=1 python3 tests/regression.py --sim build/stress-local/sim --stress --seeds 0
 ```
 
-`AXI_WRITE_DEPTH` 控制从机允许的未完成写响应数，默认 1；`AXI_B_DELAY` 默认 LATENCY+1，再叠加随机延迟；设置 `AXI_WRITE_ON_B` 后内存直到 B 握手才更新，用于检测 load 是否越过尚未完成的写回。仿真器 stderr 的 `max_outstanding_writes` 是实际覆盖数，不能用配置深度代替。每组完整回归为 21 个程序、6,681 项检查；定向程序为 1,661 项。
+`AXI_WRITE_DEPTH` 控制从机允许的未完成写响应数，默认 1；`AXI_B_DELAY` 默认 LATENCY+1，再叠加随机延迟；设置 `AXI_WRITE_ON_B` 后内存直到 B 握手才更新，用于检测 load 是否越过尚未完成的写回。仿真器 stderr 的 `max_outstanding_writes` 是实际覆盖数，不能用配置深度代替。每组完整回归为 21 个程序、6,786 项检查；定向程序为 1,766 项。
+
+要核对预取合并、失效和总线覆盖，可用下面的命令直接读取压力仿真器的 stderr。计数器仅适用于默认的四取指 bank、四个 load 槽位和当前 RTL 信号布局。`available=0` 表示内部信号不可用。
+
+```bash
+PREFETCH_STATS=1 AXI_WRITE_ON_B=1 python3 - <<'PY'
+import os, subprocess, sys
+sys.path.insert(0, "tests")
+from regression import directed, SUCCESS
+image = directed().finish()
+for seed, rd, wr, delay in [(20261213, 4, 4, 1000), (20261214, 1, 1, 12), (20261215, 8, 4, 150)]:
+    env = dict(os.environ, AXI_READ_DEPTH=str(rd), AXI_WRITE_DEPTH=str(wr), AXI_B_DELAY=str(delay))
+    result = subprocess.run(["build/stress-local/sim", str(seed)], input=image,
+                            text=True, capture_output=True, env=env, check=True)
+    assert result.stdout.strip() == str(SUCCESS)
+    print(seed, result.stderr)
+PY
+```
 
 正确性检查与上述六项性能统计分开：使用 CPU-Simulator 19 个既有测试中排除 `pi`、`qsort` 的 17 项，不添加新的 benchmark。`tests/regression.py` 中的定向和随机程序仅作功能回归：
 
 ```bash
 scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.CommitterTests
+scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.LsuTests
+# 可选的算术模块回归
 scala-cli run CPU-chisel --server=false --jvm system -M cpu2026.ModuleTests
 python3 tests/regression.py --sim build/local/sim
 for case_dir in testcases/correctness_*; do
@@ -129,13 +148,13 @@ for case_dir in testcases/correctness_*; do
 done
 ```
 
-正确性用例 `tak` 的本检查点周期数为 964,820；统一复现命令仍保留 1 亿周期上限。若使用 Verilator 5.032，chiseltest 6 的模块测试出现缺少 `__pch.h.fast` / `__pch.h.slow` 的构建错误，可在这两条 Scala 测试命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='` 禁用不兼容的预编译头标志；前一检查点的 CommitterTests 使用此设置通过；第二轮仅修改 CPU 仲裁，未重跑独立模块测试，使用完整整机回归验证交互。
+本版 `correctness_tak` 为 837,775 周期。Verilator 5.032 与 chiseltest 6 配合时，模块测试若缺少 `__pch.h.fast` 或 `__pch.h.slow`，可在命令前加 `MAKEFLAGS='VK_PCH_I_FAST= VK_PCH_I_SLOW='`。本轮使用此设置通过 CommitterTests 和 LsuTests。
 
 ## 3. 课程默认综合：面积和时序
 
 ### 有边界的 FakeRAM 估算（历史准备记录）
 
-以下为 2026-11-29 的准备阶段记录；2026-12-11 未完成新的整机综合。历史使用 Docker `cpu2026-local`：Yosys 0.63 (`70a11c6bf`)、sv2v 0.0.13、Verilator 5.020、OpenSTA 3.1.0、Python 3.12.3。当前容器可用内存约 7.2 GiB，低于历史默认扁平化综合被杀的环境，**不能保证全设计综合在20分钟内完成，因此本次没有启动全量 Yosys/ABC 综合**。
+以下为 2026-11-29 的准备阶段记录。2026-12-12 未进行新的整机综合。历史使用 Docker `cpu2026-local`：Yosys 0.63 (`70a11c6bf`)、sv2v 0.0.13、Verilator 5.020、OpenSTA 3.1.0、Python 3.12.3。当前容器可用内存约 7.2 GiB，低于历史默认扁平化综合被杀的环境，**不能保证全设计综合在20分钟内完成，因此本次没有启动全量 Yosys/ABC 综合**。
 
 可以只生成 RTL、elaboration 和 RAM 清单；这些步骤本次耗时约139秒：
 

@@ -54,7 +54,7 @@
   "measurement_date": "2026-11-24",
   "verilator": "5.020",
   "command": "python3 scripts/testcase.py --kind perf --sim build/sim --max-cycles 100000000 --latency 10",
-  "latest_measurement_key": "load_arbitration_2026_12_11",
+  "latest_measurement_key": "stream_prefetch_2026_12_12",
   "local_optimization_2026_12_10": {
     "baseline_commit": "32831f3c00246ab498acb37cf50a9895cf0abd9f",
     "branch": "codex/ipc-verified-20261210",
@@ -1285,6 +1285,715 @@
         "write_busy": 13,
         "rob_occupancy": 78960,
         "read_occupancy": 11856
+      }
+    }
+  },
+  "stream_prefetch_2026_12_12": {
+    "scala": "2.13.12",
+    "chisel": "6.4.0",
+    "firtool": "1.62.0",
+    "verilator": "5.032",
+    "latency": 10,
+    "max_cycles": 100000000,
+    "testcases_commit": "29f980727f7d99a1842a58f34091c7579ba3fe85",
+    "instructions_source": "Unmodified official testcase metrics.json; includes final MMIO store",
+    "cache": {
+      "icache_total_data_bytes": 16384,
+      "dcache_data_bytes": 4096,
+      "ways": 4,
+      "sets_per_bank": 256,
+      "word_bytes": 4
+    },
+    "baseline_commit": "39a0eaccf65a4597c985ac2c2775e8aa2ac1470d",
+    "branch": "codex/ipc-prefetch-20261212",
+    "measurement_date": "2026-12-12",
+    "rtl_sha256": "662b53750107f48f03555972e6d5086265d76819e79b4a49917c9227589cc639",
+    "simulator_sha256": "12d246acaaff4230bb22a5f1fc3d77dfa4bc5c52f1498161fb6f5fdf1081f0c6",
+    "stress_simulator_sha256": "6032d25a765588a0794e79a0d8c6361e3b50eb648002be3c61649c3e904edf87",
+    "baseline_rtl_sha256": "90f310d011105d0eecd9a66fd99ae2cb9a7e32e0991d6b742f653dc50f3cc302",
+    "baseline_retested_this_round": true,
+    "baseline_geomean_ipc": 0.8754102292854599,
+    "geomean_ipc": 1.1361448430217393,
+    "relative_gain_percent": 29.784277703620177,
+    "cases": [
+      {
+        "case": "perf_median",
+        "dynamic_instructions": 6961,
+        "cycles": 6916,
+        "ipc": 1.0065066512434933,
+        "passed": true
+      },
+      {
+        "case": "perf_multiply",
+        "dynamic_instructions": 21722,
+        "cycles": 10771,
+        "ipc": 2.0167115402469595,
+        "passed": true
+      },
+      {
+        "case": "perf_qsort",
+        "dynamic_instructions": 139900,
+        "cycles": 145927,
+        "ipc": 0.9586985273458647,
+        "passed": true
+      },
+      {
+        "case": "perf_rsort",
+        "dynamic_instructions": 195719,
+        "cycles": 169533,
+        "ipc": 1.1544596037349661,
+        "passed": true
+      },
+      {
+        "case": "perf_towers",
+        "dynamic_instructions": 5278,
+        "cycles": 5892,
+        "ipc": 0.8957909029192125,
+        "passed": true
+      },
+      {
+        "case": "perf_vvadd",
+        "dynamic_instructions": 4524,
+        "cycles": 4233,
+        "ipc": 1.0687455705173636,
+        "passed": true
+      }
+    ],
+    "baseline_cases": [
+      {
+        "case": "perf_median",
+        "dynamic_instructions": 6961,
+        "cycles": 11572,
+        "ipc": 0.6015381956446595,
+        "passed": true
+      },
+      {
+        "case": "perf_multiply",
+        "dynamic_instructions": 21722,
+        "cycles": 13867,
+        "ipc": 1.5664527295016946,
+        "passed": true
+      },
+      {
+        "case": "perf_qsort",
+        "dynamic_instructions": 139900,
+        "cycles": 187008,
+        "ipc": 0.7480963381245722,
+        "passed": true
+      },
+      {
+        "case": "perf_rsort",
+        "dynamic_instructions": 195719,
+        "cycles": 205801,
+        "ipc": 0.9510109280324197,
+        "passed": true
+      },
+      {
+        "case": "perf_towers",
+        "dynamic_instructions": 5278,
+        "cycles": 6108,
+        "ipc": 0.8641126391617551,
+        "passed": true
+      },
+      {
+        "case": "perf_vvadd",
+        "dynamic_instructions": 4524,
+        "cycles": 5823,
+        "ipc": 0.7769191138588356,
+        "passed": true
+      }
+    ],
+    "experiments": [
+      {
+        "variant": "next",
+        "base": "39a0eac",
+        "change": "Two prefetch slots, +4 B on a demand read reservation, explicit waiter masks",
+        "geomean_ipc": 0.8930170318235924,
+        "cycles": [
+          10838,
+          13229,
+          185765,
+          204465,
+          6108,
+          5860
+        ],
+        "rtl_sha256": "2a89cabdac69549ff99c3c81610d1046b65fab054ae655db7c1a85b78a1871d5"
+      },
+      {
+        "variant": "pair",
+        "base": "39a0eac",
+        "change": "Two slots, other word in same 8 B pair, explicit waiter masks",
+        "geomean_ipc": 0.9090157249438687,
+        "cycles": [
+          10665,
+          13175,
+          184308,
+          193963,
+          6108,
+          5711
+        ],
+        "rtl_sha256": "5279d719ef4d16dca0db45ad1008c748358919c9c6e40c138587f2ac7e2746c2"
+      },
+      {
+        "variant": "release",
+        "base": "pair",
+        "change": "Accept a second Cache query when detaching the miss (rejected)",
+        "geomean_ipc": 0.9052977126935016,
+        "cycles": [
+          10709,
+          13607,
+          183861,
+          194368,
+          6108,
+          5646
+        ],
+        "rtl_sha256": "bcb3d9cdbd42cf7582951b4d8ec2f9f51c8c23e7d20df68a5f65d4f6c9cc7418"
+      },
+      {
+        "variant": "decode",
+        "base": "pair",
+        "change": "Decode into the existing issue queue",
+        "geomean_ipc": 0.9288458539157662,
+        "cycles": [
+          10376,
+          12506,
+          174518,
+          193919,
+          6047,
+          5797
+        ],
+        "rtl_sha256": "5278cbca7108d361305703e7a38309d0cde9c6a58170cc6e16fc7f15cc045f22"
+      },
+      {
+        "variant": "redirect",
+        "base": "decode",
+        "change": "Start the redirect target lookup in the redirect cycle",
+        "geomean_ipc": 0.9566483344131675,
+        "cycles": [
+          9988,
+          11797,
+          165199,
+          193889,
+          6008,
+          5688
+        ],
+        "rtl_sha256": "d64af19ea081394edf09492ab995368c013d5a51e0e8b3f10774fc115bd173a6"
+      },
+      {
+        "variant": "agu",
+        "base": "pair",
+        "change": "Offer a new LSU address immediately if no older request is queued",
+        "geomean_ipc": 0.9190144586074337,
+        "cycles": [
+          10855,
+          12971,
+          179255,
+          187885,
+          6091,
+          5681
+        ],
+        "rtl_sha256": "82eaa9ef22c80c86a89d8662f5363d2dbcf11a4a9906ba2fdbb569e55e236132"
+      },
+      {
+        "variant": "rob",
+        "base": "pair",
+        "change": "Share completed ROB data and reuse retiring slots",
+        "geomean_ipc": 0.9224252004714261,
+        "cycles": [
+          10690,
+          13005,
+          178894,
+          187949,
+          6069,
+          5657
+        ],
+        "rtl_sha256": "54ae66f3bcb60b9724e98a143a938332ecb5c0d0de80df0061c824c846b0bdbb"
+      },
+      {
+        "variant": "combo",
+        "base": "redirect",
+        "change": "Add ROB changes",
+        "geomean_ipc": 0.9754711434802306,
+        "cycles": [
+          9751,
+          11653,
+          159685,
+          187910,
+          5969,
+          5638
+        ],
+        "rtl_sha256": "4c8f4e12fe9e43870b1c12f34f63396740597a66422fd834222976351a34069b"
+      },
+      {
+        "variant": "early",
+        "base": "combo",
+        "change": "Add LSU address bypass",
+        "geomean_ipc": 0.9875577993341206,
+        "cycles": [
+          9568,
+          11487,
+          154892,
+          186334,
+          5961,
+          5636
+        ],
+        "rtl_sha256": "ee38e34c74f2f68357d1bd882d89d5ce7be5d0970640ad78f17c3b6b85ced79f"
+      },
+      {
+        "variant": "fast",
+        "base": "early",
+        "change": "Direct AR when credit is free, hold under backpressure",
+        "geomean_ipc": 1.0050465741886596,
+        "cycles": [
+          9521,
+          11479,
+          151984,
+          181525,
+          5892,
+          5399
+        ],
+        "rtl_sha256": "79e1cc045fb054abc69b1953e4460e42030fce82c6e5449cd012bec781d41cca"
+      },
+      {
+        "variant": "stream",
+        "base": "early",
+        "change": "Four slots, +8 B on demand miss or use of prefetched data",
+        "geomean_ipc": 1.1085276372350201,
+        "cycles": [
+          7036,
+          10809,
+          148185,
+          174220,
+          5961,
+          4552
+        ],
+        "rtl_sha256": "24180a647f6ef6e96cc2e612153f0a804466d199ec5265ff5b4055437d0df829"
+      },
+      {
+        "variant": "small",
+        "base": "fast",
+        "change": "Two slots, +8 B on demand miss or use of prefetched data",
+        "geomean_ipc": 1.0556509366859708,
+        "cycles": [
+          7079,
+          11959,
+          152895,
+          184159,
+          5892,
+          5086
+        ],
+        "rtl_sha256": "1a75a6639ef57aaec406018161a98b581ea1723bce3708a1c9f446594c079342"
+      },
+      {
+        "variant": "flow",
+        "base": "fast",
+        "change": "Four slots, +8 B on demand miss or use of prefetched data (selected)",
+        "geomean_ipc": 1.1361448430217393,
+        "cycles": [
+          6916,
+          10771,
+          145927,
+          169533,
+          5892,
+          4233
+        ],
+        "rtl_sha256": "662b53750107f48f03555972e6d5086265d76819e79b4a49917c9227589cc639"
+      }
+    ],
+    "experiment_scope": "Cycle arrays follow cases order. All experiments checked the six performance outputs. Full regression and correctness results below refer only to flow.",
+    "prefetch": {
+      "slots": 4,
+      "lookahead_bytes": 8,
+      "word_bytes": 4,
+      "read_fifo_entries": 8,
+      "declared_state_bits": 305
+    },
+    "removed_decode_register_bits": 416,
+    "net_declared_state_bits": -111,
+    "validation": {
+      "correctness_passed": 17,
+      "correctness_failed": 0,
+      "correctness_cases": [
+        {
+          "case": "correctness_add_to_100",
+          "cycles": 312,
+          "passed": true
+        },
+        {
+          "case": "correctness_array_test1",
+          "cycles": 489,
+          "passed": true
+        },
+        {
+          "case": "correctness_array_test2",
+          "cycles": 538,
+          "passed": true
+        },
+        {
+          "case": "correctness_basicopt1",
+          "cycles": 290531,
+          "passed": true
+        },
+        {
+          "case": "correctness_bulgarian",
+          "cycles": 135932,
+          "passed": true
+        },
+        {
+          "case": "correctness_expr",
+          "cycles": 601,
+          "passed": true
+        },
+        {
+          "case": "correctness_gcd",
+          "cycles": 448,
+          "passed": true
+        },
+        {
+          "case": "correctness_hanoi",
+          "cycles": 3892,
+          "passed": true
+        },
+        {
+          "case": "correctness_lvalue2",
+          "cycles": 263,
+          "passed": true
+        },
+        {
+          "case": "correctness_magic",
+          "cycles": 318956,
+          "passed": true
+        },
+        {
+          "case": "correctness_manyarguments",
+          "cycles": 259,
+          "passed": true
+        },
+        {
+          "case": "correctness_multiarray",
+          "cycles": 1626,
+          "passed": true
+        },
+        {
+          "case": "correctness_naive",
+          "cycles": 259,
+          "passed": true
+        },
+        {
+          "case": "correctness_queens",
+          "cycles": 228781,
+          "passed": true
+        },
+        {
+          "case": "correctness_statement_test",
+          "cycles": 1089,
+          "passed": true
+        },
+        {
+          "case": "correctness_superloop",
+          "cycles": 379147,
+          "passed": true
+        },
+        {
+          "case": "correctness_tak",
+          "cycles": 837775,
+          "passed": true
+        }
+      ],
+      "correctness_excluded": [
+        "correctness_pi",
+        "correctness_qsort"
+      ],
+      "performance_passed": 6,
+      "normal_programs": 21,
+      "normal_checks": 6786,
+      "random_axi_programs": 21,
+      "random_axi_checks": 6786,
+      "deferred_visibility": {
+        "write_depth": 4,
+        "b_delay": 1000,
+        "write_on_b": true,
+        "programs": 21,
+        "checks": 6786
+      },
+      "single_outstanding_read": {
+        "read_depth": 1,
+        "programs": 1,
+        "checks": 1766
+      },
+      "extra_directed": [
+        {
+          "seed": 20261213,
+          "read_depth": 4,
+          "write_depth": 4,
+          "b_delay": 1000,
+          "write_on_b": true,
+          "checks": 1766,
+          "cycles": 144917,
+          "separated_handshakes": 174,
+          "available": 1,
+          "requests": 111,
+          "joined_loads": 4,
+          "shared_returns": 1,
+          "invalidated_ready": 7,
+          "invalidated_pending": 2,
+          "max_outstanding_writes": 4,
+          "max_outstanding_reads": 4,
+          "max_outstanding_data": 4,
+          "instruction_during_data": 329,
+          "data_during_data": 108
+        },
+        {
+          "seed": 20261214,
+          "read_depth": 1,
+          "write_depth": 1,
+          "b_delay": 12,
+          "write_on_b": true,
+          "checks": 1766,
+          "cycles": 282627,
+          "separated_handshakes": 182,
+          "available": 1,
+          "requests": 116,
+          "joined_loads": 1,
+          "shared_returns": 0,
+          "invalidated_ready": 3,
+          "invalidated_pending": 3,
+          "max_outstanding_writes": 1,
+          "max_outstanding_reads": 1,
+          "max_outstanding_data": 1,
+          "instruction_during_data": 0,
+          "data_during_data": 0
+        },
+        {
+          "seed": 20261215,
+          "read_depth": 8,
+          "write_depth": 4,
+          "b_delay": 150,
+          "write_on_b": true,
+          "checks": 1766,
+          "cycles": 126564,
+          "separated_handshakes": 172,
+          "available": 1,
+          "requests": 120,
+          "joined_loads": 1,
+          "shared_returns": 0,
+          "invalidated_ready": 4,
+          "invalidated_pending": 2,
+          "max_outstanding_writes": 4,
+          "max_outstanding_reads": 8,
+          "max_outstanding_data": 5,
+          "instruction_during_data": 350,
+          "data_during_data": 161
+        }
+      ],
+      "modules_passed": [
+        "CommitterTests",
+        "LsuTests"
+      ],
+      "default_rtl_regeneration_sha256_matched": true,
+      "scalar_area_input_tested_this_round": false
+    },
+    "area": {
+      "budget_um2": 36000,
+      "whole_cpu_um2": null,
+      "budget_verified": false,
+      "timing_verified": false,
+      "icache_data_and_tag_sram_um2": 8943.6192768,
+      "dcache_data_and_tag_sram_um2": 2321.9011584,
+      "scope": "Unchanged cache macros. Declared register counts exclude combinational paths, optimization and technology mapping. No new whole-chip area or timing result."
+    },
+    "pipeline_profile": {
+      "perf_median": {
+        "pipeline": {
+          "available": 1,
+          "cycles": 6916,
+          "issued": 11591,
+          "rob_full": 3493,
+          "rob_unready": 4778,
+          "issue_empty": 843,
+          "issue_blocked": 1469,
+          "fetch_wait": 2110,
+          "fetch_blocked": 1348,
+          "redirects": 460,
+          "load_wait": 1226,
+          "replay_wait": 405,
+          "store_busy": 402,
+          "write_busy": 45,
+          "rob_occupancy": 69406,
+          "read_occupancy": 10788
+        },
+        "predictor": {
+          "branches": 2275,
+          "mispredicts": 447,
+          "accuracy": 80.35,
+          "taken": 54.59
+        },
+        "predictor_components": {
+          "local_accuracy": 79.03,
+          "gshare_accuracy": 77.93,
+          "gshare_selected": 43.74,
+          "disagreements": 22.2
+        }
+      },
+      "perf_multiply": {
+        "pipeline": {
+          "available": 1,
+          "cycles": 10771,
+          "issued": 26900,
+          "rob_full": 802,
+          "rob_unready": 6592,
+          "issue_empty": 1070,
+          "issue_blocked": 948,
+          "fetch_wait": 1334,
+          "fetch_blocked": 263,
+          "redirects": 672,
+          "load_wait": 332,
+          "replay_wait": 107,
+          "store_busy": 107,
+          "write_busy": 13,
+          "rob_occupancy": 83214,
+          "read_occupancy": 4944
+        },
+        "predictor": {
+          "branches": 6701,
+          "mispredicts": 666,
+          "accuracy": 90.06,
+          "taken": 89.76
+        },
+        "predictor_components": {
+          "local_accuracy": 89.66,
+          "gshare_accuracy": 88.64,
+          "gshare_selected": 27.29,
+          "disagreements": 7.43
+        }
+      },
+      "perf_qsort": {
+        "pipeline": {
+          "available": 1,
+          "cycles": 145927,
+          "issued": 266378,
+          "rob_full": 69678,
+          "rob_unready": 108976,
+          "issue_empty": 12382,
+          "issue_blocked": 42860,
+          "fetch_wait": 48407,
+          "fetch_blocked": 36798,
+          "redirects": 11955,
+          "load_wait": 37564,
+          "replay_wait": 8925,
+          "store_busy": 13758,
+          "write_busy": 21986,
+          "rob_occupancy": 1531888,
+          "read_occupancy": 148128
+        },
+        "predictor": {
+          "branches": 37664,
+          "mispredicts": 11003,
+          "accuracy": 70.79,
+          "taken": 50.88
+        },
+        "predictor_components": {
+          "local_accuracy": 71.76,
+          "gshare_accuracy": 60.93,
+          "gshare_selected": 24.6,
+          "disagreements": 37.12
+        }
+      },
+      "perf_rsort": {
+        "pipeline": {
+          "available": 1,
+          "cycles": 169533,
+          "issued": 195911,
+          "rob_full": 168138,
+          "rob_unready": 119522,
+          "issue_empty": 1132,
+          "issue_blocked": 84512,
+          "fetch_wait": 118115,
+          "fetch_blocked": 116975,
+          "redirects": 80,
+          "load_wait": 83014,
+          "replay_wait": 22146,
+          "store_busy": 34031,
+          "write_busy": 87960,
+          "rob_occupancy": 2526323,
+          "read_occupancy": 301968
+        },
+        "predictor": {
+          "branches": 11794,
+          "mispredicts": 73,
+          "accuracy": 99.38,
+          "taken": 65.03
+        },
+        "predictor_components": {
+          "local_accuracy": 99.35,
+          "gshare_accuracy": 99.14,
+          "gshare_selected": 29.27,
+          "disagreements": 0.53
+        }
+      },
+      "perf_towers": {
+        "pipeline": {
+          "available": 1,
+          "cycles": 5892,
+          "issued": 5419,
+          "rob_full": 4088,
+          "rob_unready": 2955,
+          "issue_empty": 1327,
+          "issue_blocked": 1777,
+          "fetch_wait": 4341,
+          "fetch_blocked": 3049,
+          "redirects": 80,
+          "load_wait": 12,
+          "replay_wait": 1,
+          "store_busy": 1620,
+          "write_busy": 13,
+          "rob_occupancy": 66532,
+          "read_occupancy": 3756
+        },
+        "predictor": {
+          "branches": 195,
+          "mispredicts": 59,
+          "accuracy": 69.74,
+          "taken": 50.77
+        },
+        "predictor_components": {
+          "local_accuracy": 69.74,
+          "gshare_accuracy": 61.03,
+          "gshare_selected": 2.05,
+          "disagreements": 9.74
+        }
+      },
+      "perf_vvadd": {
+        "pipeline": {
+          "available": 1,
+          "cycles": 4233,
+          "issued": 4540,
+          "rob_full": 3925,
+          "rob_unready": 3273,
+          "issue_empty": 268,
+          "issue_blocked": 2152,
+          "fetch_wait": 3002,
+          "fetch_blocked": 2716,
+          "redirects": 21,
+          "load_wait": 2621,
+          "replay_wait": 711,
+          "store_busy": 300,
+          "write_busy": 13,
+          "rob_occupancy": 59837,
+          "read_occupancy": 13056
+        },
+        "predictor": {
+          "branches": 901,
+          "mispredicts": 18,
+          "accuracy": 98.0,
+          "taken": 66.48
+        },
+        "predictor_components": {
+          "local_accuracy": 98.0,
+          "gshare_accuracy": 97.11,
+          "gshare_selected": 0.0,
+          "disagreements": 0.89
+        }
       }
     }
   }

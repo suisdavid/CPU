@@ -279,6 +279,44 @@ def directed():
     for index,reg,value in [(target_init,8,target_a),(toggle_init,9,target_a^target_b)]:
         init=Program();init.li(reg,value);p.code[index:index+2]=init.code
     p.check(10,60)
+    # Interleaved streams consume words eight bytes ahead of the initial misses.
+    for k in range(8):
+        a=0x800000+k*0x100; b=0x900000+k*0x100
+        av=0x12340000+k; bv=0x56780000+k
+        p.emit_data(a,av,0,av+16); p.emit_data(b,bv,0,bv+16)
+        p.li(20,a); p.li(21,b)
+        p.emit(i(3,10,2,20,0),i(3,11,2,21,0),i(3,12,2,20,8),i(3,13,2,21,8))
+        for rd,value in [(10,av),(11,bv),(12,av+16),(13,bv+16)]: p.check(rd,value)
+    # Vary the distance from the miss to a store on the predicted word. The
+    # store must win whether or not the speculative response has arrived.
+    for k,padding in enumerate([0,1,4,16]*3):
+        a=0xa00000+k*0x100; value=0x11223344; byte=0x80+k
+        p.emit_data(a,k+1,0,value); p.li(20,a); p.li(5,byte)
+        p.emit(i(3,10,2,20,0))
+        for _ in range(padding): p.emit(i(0x13,0,0,0,0))
+        p.emit(st(0,20,5,9),i(3,11,2,20,8))
+        p.check(10,k+1); p.check(11,(value&~0xff00)|(byte<<8))
+    # A dirty Cache word can be newer than a speculative RAM read. Test both
+    # a hit and a later miss after store-only conflicts evict the dirty word.
+    for k in range(8):
+        a=0xb00000+k*0x100; fresh=0xcaf00000+k
+        p.emit_data(a,k+1,0,0xdeadbeef); p.li(20,a); p.li(5,fresh)
+        p.emit(st(2,20,5,8)); p.li(6,0x7fffffff); p.li(7,3)
+        p.emit(r(15,4,6,7,1),i(3,10,2,20,0),r(22,7,10,10,1),r(21,0,20,22))
+        if k>=4:
+            for alias in range(1,5):
+                p.li(23,a+8+4096*alias); p.li(5,0x24680000+alias)
+                p.emit(st(2,23,5))
+        p.emit(i(3,11,2,21,8)); p.check(10,k+1); p.check(11,fresh)
+    # All readers of a shared R need their own shift, extension and LSU tag.
+    for k in range(8):
+        a=0xc00000+k*64
+        p.emit_data(a,k,0,0x80ff7f01); p.li(20,a)
+        p.emit(i(3,10,2,20,0),i(3,11,2,20,8),i(3,12,0,20,11),i(3,13,5,20,10))
+        for rd,value in [(10,k),(11,0x80ff7f01),(12,0xffffff80),(13,0x80ff)]: p.check(rd,value)
+    # At the last RAM word the independent AXI slave rejects any out-of-range AR.
+    p.emit_data(0x0ffffffc,0xab123456); p.li(20,0x0ffffffc)
+    p.emit(i(3,10,2,20,0)); p.check(10,0xab123456)
     return p
 
 def random_program(seed):

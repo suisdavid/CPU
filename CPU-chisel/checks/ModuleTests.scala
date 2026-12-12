@@ -117,6 +117,18 @@ object LsuTests extends App {
     def response(slot:Int,value:BigInt):Unit={
       d.lsuIO.addr_valid.poke(true.B);d.lsuIO.addr_id.poke(slot.U);d.lsuIO.addr_value.poke(value.U)
     }
+    // Handshake immediately after address generation, before a slot request
+    // would normally appear. The accepted request must not be sent again.
+    fresh();enqueue(8,0x1800);d.lsuIO.out_addr.expect(0x1800.U)
+    val direct=ack();d.lsuIO.out_valid.expect(false.B)
+    response(direct,0x1234);d.io.out_cdb.id.expect(8.U);d.io.out_cdb.valid.expect(true.B)
+    d.io.out_cdb.value.expect(0x1234.U);d.clock.step()
+    d.lsuIO.addr_valid.poke(false.B);d.io.out_cdb.valid.expect(false.B)
+    // A stalled address is retained and an incoming request cannot replace it.
+    fresh();enqueue(9,0x1900);d.lsuIO.out_valid.expect(true.B)
+    val held=d.lsuIO.out_id.peek().litValue
+    enqueue(10,0x1904);d.lsuIO.out_addr.expect(0x1900.U);d.lsuIO.out_id.expect(held.U)
+    ack();d.lsuIO.out_addr.expect(0x1904.U);ack();d.lsuIO.out_valid.expect(false.B)
     fresh()
     val slots=(0 until loadConcurrency).map(i=>pending(10+i,0x1000+4*i))
     enqueue(50,0x2000)
