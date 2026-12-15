@@ -1,4 +1,4 @@
-# RISC-V CPU Template
+# Four-Wide Out-of-Order RV32IM CPU
 
 [![Target: RV32IM](https://img.shields.io/badge/target-RV32IM-283272)](https://msyksphinz-self.github.io/riscv-isadoc/)
 [![Simulator: Verilator](https://img.shields.io/badge/simulator-Verilator-4B7BE5)](https://www.veripool.org/verilator/)
@@ -7,7 +7,9 @@
 
 [English](README-EN.md) | [简体中文](README-ZH.md)
 
-> Replace this with your own README when you start working on your CPU.
+> [Project report (中文)](REPORT.md) · [Benchmark results](docs/report-ipc.csv)
+>
+> The report compares the original design, `main` and the [timing branch](https://github.com/suisdavid/CPU/tree/codex/timing-20261213). The 540.37 MHz estimate applies to the timing branch at `0a8b2d9`.
 
 ## Getting Started
 

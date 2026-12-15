@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1136" height="628" viewBox="0 0 1136 628" role="img" aria-labelledby="title desc">
+<title id="title">参数改变对六项 IPC 的影响</title>
+<desc id="desc">相对 0a8b2d9 默认配置的 IPC 百分比变化。每个数字均带符号，降幅最大的是单发射上限对 multiply 的影响，平均增幅最大的是 8 KiB 数据缓存。</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="Arial, DejaVu Sans, Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif">
+<text x="26" y="38" text-anchor="start" fill="#182e47" font-size="25" font-weight="700">改变一个参数后，哪些程序的 IPC 变化最大？</text>
+<text x="27" y="69" text-anchor="start" fill="#455d73" font-size="16" font-weight="400">相对 0a8b2d9 默认配置的变化（%）   ·   LATENCY = 10   ·   最右列按六项 IPC 几何平均值计算</text>
+<text x="27" y="110" text-anchor="start" fill="#182e47" font-size="17" font-weight="700">实验配置</text>
+<text x="291" y="110" text-anchor="middle" fill="#182e47" font-size="17" font-weight="700">median</text>
+<text x="417" y="110" text-anchor="middle" fill="#182e47" font-size="17" font-weight="700">multiply</text>
+<text x="543" y="110" text-anchor="middle" fill="#182e47" font-size="17" font-weight="700">qsort</text>
+<text x="669" y="110" text-anchor="middle" fill="#182e47" font-size="17" font-weight="700">rsort</text>
+<text x="795" y="110" text-anchor="middle" fill="#182e47" font-size="17" font-weight="700">towers</text>
+<text x="921" y="110" text-anchor="middle" fill="#182e47" font-size="17" font-weight="700">vvadd</text>
+<text x="1055" y="110" text-anchor="middle" fill="#182e47" font-size="17" font-weight="700">几何平均</text>
+<text x="27" y="151" text-anchor="start" fill="#182e47" font-size="17" font-weight="400">发射上限 1 条/拍</text>
+<rect x="230" y="126" width="122" height="37" rx="4" fill="#963412"/>
+<text x="291" y="151" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">−15.75</text>
+<rect x="356" y="126" width="122" height="37" rx="4" fill="#963412"/>
+<text x="417" y="151" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">−55.99</text>
+<rect x="482" y="126" width="122" height="37" rx="4" fill="#963412"/>
+<text x="543" y="151" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">−23.30</text>
+<rect x="608" y="126" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="669" y="151" text-anchor="middle" fill="#702903" font-size="18" font-weight="400">−9.77</text>
+<rect x="734" y="126" width="122" height="37" rx="4" fill="#963412"/>
+<text x="795" y="151" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">−12.56</text>
+<rect x="860" y="126" width="122" height="37" rx="4" fill="#963412"/>
+<text x="921" y="151" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">−21.42</text>
+<rect x="994" y="126" width="122" height="37" rx="4" fill="#963412"/>
+<text x="1055" y="151" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700">−25.12</text>
+<text x="27" y="193" text-anchor="start" fill="#182e47" font-size="17" font-weight="400">发射上限 2 条/拍</text>
+<rect x="230" y="168" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="291" y="193" text-anchor="middle" fill="#702903" font-size="18" font-weight="400">−2.89</text>
+<rect x="356" y="168" width="122" height="37" rx="4" fill="#963412"/>
+<text x="417" y="193" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">−22.77</text>
+<rect x="482" y="168" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="543" y="193" text-anchor="middle" fill="#702903" font-size="18" font-weight="400">−5.14</text>
+<rect x="608" y="168" width="122" height="37" rx="4" fill="#dcf1ee"/>
+<text x="669" y="193" text-anchor="middle" fill="#155348" font-size="18" font-weight="400">+0.09</text>
+<rect x="734" y="168" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="795" y="193" text-anchor="middle" fill="#702903" font-size="18" font-weight="400">−4.51</text>
+<rect x="860" y="168" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="921" y="193" text-anchor="middle" fill="#702903" font-size="18" font-weight="400">−1.39</text>
+<rect x="994" y="168" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="1055" y="193" text-anchor="middle" fill="#702903" font-size="18" font-weight="700">−6.44</text>
+<text x="27" y="243" text-anchor="start" fill="#182e47" font-size="17" font-weight="400">ROB 8 项</text>
+<rect x="230" y="218" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="291" y="243" text-anchor="middle" fill="#702903" font-size="18" font-weight="400">−5.23</text>
+<rect x="356" y="218" width="122" height="37" rx="4" fill="#963412"/>
+<text x="417" y="243" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">−14.24</text>
+<rect x="482" y="218" width="122" height="37" rx="4" fill="#963412"/>
+<text x="543" y="243" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">−11.58</text>
+<rect x="608" y="218" width="122" height="37" rx="4" fill="#963412"/>
+<text x="669" y="243" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">−12.07</text>
+<rect x="734" y="218" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="795" y="243" text-anchor="middle" fill="#702903" font-size="18" font-weight="400">−3.98</text>
+<rect x="860" y="218" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="921" y="243" text-anchor="middle" fill="#702903" font-size="18" font-weight="400">−7.30</text>
+<rect x="994" y="218" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="1055" y="243" text-anchor="middle" fill="#702903" font-size="18" font-weight="700">−9.15</text>
+<text x="27" y="285" text-anchor="start" fill="#182e47" font-size="17" font-weight="400">ROB 32 项</text>
+<rect x="230" y="260" width="122" height="37" rx="4" fill="#dcf1ee"/>
+<text x="291" y="285" text-anchor="middle" fill="#155348" font-size="18" font-weight="400">+0.47</text>
+<rect x="356" y="260" width="122" height="37" rx="4" fill="#fcece4"/>
+<text x="417" y="285" text-anchor="middle" fill="#70321a" font-size="18" font-weight="400">−0.16</text>
+<rect x="482" y="260" width="122" height="37" rx="4" fill="#fcece4"/>
+<text x="543" y="285" text-anchor="middle" fill="#70321a" font-size="18" font-weight="400">−0.31</text>
+<rect x="608" y="260" width="122" height="37" rx="4" fill="#afe4dc"/>
+<text x="669" y="285" text-anchor="middle" fill="#0a473f" font-size="18" font-weight="400">+1.46</text>
+<rect x="734" y="260" width="122" height="37" rx="4" fill="#dcf1ee"/>
+<text x="795" y="285" text-anchor="middle" fill="#155348" font-size="18" font-weight="400">+0.81</text>
+<rect x="860" y="260" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="921" y="285" text-anchor="middle" fill="#702903" font-size="18" font-weight="400">−1.70</text>
+<rect x="994" y="260" width="122" height="37" rx="4" fill="#dcf1ee"/>
+<text x="1055" y="285" text-anchor="middle" fill="#155348" font-size="18" font-weight="700">+0.09</text>
+<text x="27" y="327" text-anchor="start" fill="#182e47" font-size="17" font-weight="400">每个保留站 8 项</text>
+<rect x="230" y="302" width="122" height="37" rx="4" fill="#afe4dc"/>
+<text x="291" y="327" text-anchor="middle" fill="#0a473f" font-size="18" font-weight="400">+1.68</text>
+<rect x="356" y="302" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="417" y="327" text-anchor="middle" fill="#546a80" font-size="18" font-weight="400">0.00</text>
+<rect x="482" y="302" width="122" height="37" rx="4" fill="#dcf1ee"/>
+<text x="543" y="327" text-anchor="middle" fill="#155348" font-size="18" font-weight="400">+0.47</text>
+<rect x="608" y="302" width="122" height="37" rx="4" fill="#fcece4"/>
+<text x="669" y="327" text-anchor="middle" fill="#70321a" font-size="18" font-weight="400">−0.16</text>
+<rect x="734" y="302" width="122" height="37" rx="4" fill="#dcf1ee"/>
+<text x="795" y="327" text-anchor="middle" fill="#155348" font-size="18" font-weight="400">+0.25</text>
+<rect x="860" y="302" width="122" height="37" rx="4" fill="#dcf1ee"/>
+<text x="921" y="327" text-anchor="middle" fill="#155348" font-size="18" font-weight="400">+0.08</text>
+<rect x="994" y="302" width="122" height="37" rx="4" fill="#dcf1ee"/>
+<text x="1055" y="327" text-anchor="middle" fill="#155348" font-size="18" font-weight="700">+0.38</text>
+<text x="27" y="377" text-anchor="start" fill="#182e47" font-size="17" font-weight="400">在途 load 2 槽</text>
+<rect x="230" y="352" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="291" y="377" text-anchor="middle" fill="#702903" font-size="18" font-weight="400">−4.32</text>
+<rect x="356" y="352" width="122" height="37" rx="4" fill="#fcece4"/>
+<text x="417" y="377" text-anchor="middle" fill="#70321a" font-size="18" font-weight="400">−0.51</text>
+<rect x="482" y="352" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="543" y="377" text-anchor="middle" fill="#702903" font-size="18" font-weight="400">−7.51</text>
+<rect x="608" y="352" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="669" y="377" text-anchor="middle" fill="#702903" font-size="18" font-weight="400">−8.78</text>
+<rect x="734" y="352" width="122" height="37" rx="4" fill="#afe4dc"/>
+<text x="795" y="377" text-anchor="middle" fill="#0a473f" font-size="18" font-weight="400">+2.00</text>
+<rect x="860" y="352" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="921" y="377" text-anchor="middle" fill="#702903" font-size="18" font-weight="400">−5.07</text>
+<rect x="994" y="352" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="1055" y="377" text-anchor="middle" fill="#702903" font-size="18" font-weight="700">−4.11</text>
+<text x="27" y="419" text-anchor="start" fill="#182e47" font-size="17" font-weight="400">在途 load 8 槽</text>
+<rect x="230" y="394" width="122" height="37" rx="4" fill="#fcece4"/>
+<text x="291" y="419" text-anchor="middle" fill="#70321a" font-size="18" font-weight="400">−0.29</text>
+<rect x="356" y="394" width="122" height="37" rx="4" fill="#fcece4"/>
+<text x="417" y="419" text-anchor="middle" fill="#70321a" font-size="18" font-weight="400">−0.15</text>
+<rect x="482" y="394" width="122" height="37" rx="4" fill="#fcece4"/>
+<text x="543" y="419" text-anchor="middle" fill="#70321a" font-size="18" font-weight="400">−0.28</text>
+<rect x="608" y="394" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="669" y="419" text-anchor="middle" fill="#546a80" font-size="18" font-weight="400">0.00</text>
+<rect x="734" y="394" width="122" height="37" rx="4" fill="#afe4dc"/>
+<text x="795" y="419" text-anchor="middle" fill="#0a473f" font-size="18" font-weight="400">+2.05</text>
+<rect x="860" y="394" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="921" y="419" text-anchor="middle" fill="#546a80" font-size="18" font-weight="400">0.00</text>
+<rect x="994" y="394" width="122" height="37" rx="4" fill="#dcf1ee"/>
+<text x="1055" y="419" text-anchor="middle" fill="#155348" font-size="18" font-weight="700">+0.22</text>
+<text x="27" y="469" text-anchor="start" fill="#182e47" font-size="17" font-weight="400">I-cache 8 KiB</text>
+<rect x="230" y="444" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="291" y="469" text-anchor="middle" fill="#546a80" font-size="18" font-weight="400">0.00</text>
+<rect x="356" y="444" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="417" y="469" text-anchor="middle" fill="#546a80" font-size="18" font-weight="400">0.00</text>
+<rect x="482" y="444" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="543" y="469" text-anchor="middle" fill="#546a80" font-size="18" font-weight="400">0.00</text>
+<rect x="608" y="444" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="669" y="469" text-anchor="middle" fill="#546a80" font-size="18" font-weight="400">0.00</text>
+<rect x="734" y="444" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="795" y="469" text-anchor="middle" fill="#546a80" font-size="18" font-weight="400">0.00</text>
+<rect x="860" y="444" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="921" y="469" text-anchor="middle" fill="#546a80" font-size="18" font-weight="400">0.00</text>
+<rect x="994" y="444" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="1055" y="469" text-anchor="middle" fill="#546a80" font-size="18" font-weight="700">0.00</text>
+<text x="27" y="511" text-anchor="start" fill="#182e47" font-size="17" font-weight="400">D-cache 2 KiB</text>
+<rect x="230" y="486" width="122" height="37" rx="4" fill="#963412"/>
+<text x="291" y="511" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">−11.02</text>
+<rect x="356" y="486" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="417" y="511" text-anchor="middle" fill="#546a80" font-size="18" font-weight="400">0.00</text>
+<rect x="482" y="486" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="543" y="511" text-anchor="middle" fill="#702903" font-size="18" font-weight="400">−5.99</text>
+<rect x="608" y="486" width="122" height="37" rx="4" fill="#963412"/>
+<text x="669" y="511" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">−11.58</text>
+<rect x="734" y="486" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="795" y="511" text-anchor="middle" fill="#546a80" font-size="18" font-weight="400">0.00</text>
+<rect x="860" y="486" width="122" height="37" rx="4" fill="#963412"/>
+<text x="921" y="511" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">−23.88</text>
+<rect x="994" y="486" width="122" height="37" rx="4" fill="#f6c9b0"/>
+<text x="1055" y="511" text-anchor="middle" fill="#702903" font-size="18" font-weight="700">−9.13</text>
+<text x="27" y="553" text-anchor="start" fill="#182e47" font-size="17" font-weight="400">D-cache 8 KiB</text>
+<rect x="230" y="528" width="122" height="37" rx="4" fill="#096d62"/>
+<text x="291" y="553" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">+5.84</text>
+<rect x="356" y="528" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="417" y="553" text-anchor="middle" fill="#546a80" font-size="18" font-weight="400">0.00</text>
+<rect x="482" y="528" width="122" height="37" rx="4" fill="#096d62"/>
+<text x="543" y="553" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">+9.86</text>
+<rect x="608" y="528" width="122" height="37" rx="4" fill="#096d62"/>
+<text x="669" y="553" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="400">+8.27</text>
+<rect x="734" y="528" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="795" y="553" text-anchor="middle" fill="#546a80" font-size="18" font-weight="400">0.00</text>
+<rect x="860" y="528" width="122" height="37" rx="4" fill="#eef2f6"/>
+<text x="921" y="553" text-anchor="middle" fill="#546a80" font-size="18" font-weight="400">0.00</text>
+<rect x="994" y="528" width="122" height="37" rx="4" fill="#afe4dc"/>
+<text x="1055" y="553" text-anchor="middle" fill="#0a473f" font-size="18" font-weight="700">+3.91</text>
+<text x="27" y="605" text-anchor="start" fill="#455d73" font-size="15" font-weight="400">逐格标注百分比，保留两位小数。</text>
+<rect x="792" y="590" width="20" height="18" rx="4" fill="#963412"/>
+<text x="820" y="605" text-anchor="start" fill="#455d73" font-size="15" font-weight="400">下降</text>
+<rect x="904" y="590" width="20" height="18" rx="4" fill="#eef2f6"/>
+<text x="932" y="605" text-anchor="start" fill="#455d73" font-size="15" font-weight="400">约为零</text>
+<rect x="1016" y="590" width="20" height="18" rx="4" fill="#096d62"/>
+<text x="1044" y="605" text-anchor="start" fill="#455d73" font-size="15" font-weight="400">上升</text>
+</g>
+</svg>

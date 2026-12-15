@@ -1,4 +1,4 @@
-# RISC-V CPU 模板
+# RV32IM 四发射乱序处理器
 
 [![Target: RV32IM](https://img.shields.io/badge/target-RV32IM-283272)](https://msyksphinz-self.github.io/riscv-isadoc/)
 [![Simulator: Verilator](https://img.shields.io/badge/simulator-Verilator-4B7BE5)](https://www.veripool.org/verilator/)
@@ -7,7 +7,9 @@
 
 [English](README-EN.md) | [简体中文](README-ZH.md)
 
-> 开始编写你的 CPU 时，请用你自己的 README 替换本文档。
+> [实验报告](REPORT.md) · [逐项测试数据](docs/report-ipc.csv)
+>
+> 报告对比了初始设计、`main` 和[时序优化分支](https://github.com/suisdavid/CPU/tree/codex/timing-20261213)。540.37 MHz 对应优化分支的 `0a8b2d9`。
 
 ## 快速上手
 
